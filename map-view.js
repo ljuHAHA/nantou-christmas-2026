@@ -33,6 +33,13 @@ window.tripMapView = (() => {
       const heading = element('strong', 'popup-date', trip.days[stop.dayIndex].label + ' · 第 ' + stop.number + ' 站');
       box.append(heading);
       stop.events.forEach(event => box.append(element('div', '', event.time + '　' + event.title)));
+      const first = stop.events[0];
+      if (first.detail) box.append(element('small', '', first.detail));
+      if (place.description) box.append(element('p', '', place.description));
+      if (validAmount(first.stayMinutes)) box.append(element('p', '', '預估停留 ' + formatDuration(first.stayMinutes)));
+      const arrival = element('div', 'popup-arrival', '車程待確認');
+      box.append(arrival);
+      arrivalText(trip.days[stop.dayIndex], first).then(text => { arrival.textContent = '抵達交通 · ' + text; });
     }
     const params = new URLSearchParams({api: '1', destination: place.coords.join(','), destination_place_id: place.placeId});
     box.append(external('Google Maps 導航 ↗', 'https://www.google.com/maps/dir/?' + params, 'place-nav'));
@@ -112,6 +119,7 @@ window.tripMapView = (() => {
     tiles.on('loading', () => { tileFailure = false; });
     tiles.on('tileerror', () => { tileFailure = true; byId('tile-note').hidden = false; });
     tiles.on('load', () => { byId('tile-note').hidden = !tileFailure; });
+    byId('tile-retry').addEventListener('click', () => tiles.redraw());
     tiles.addTo(map);
     lines = L.layerGroup().addTo(map);
     markers = L.layerGroup().addTo(map);
@@ -236,7 +244,11 @@ window.tripMapView = (() => {
     const unlocated = trip.days[dayIndex].events.filter(event => !event.map && !event.place);
     if (unlocated.length) {
       section.append(element('h4', '', '未指定定位的行程'));
-      for (const event of unlocated) section.append(element('p', 'unlocated', event.time + '　' + event.title));
+      for (const event of unlocated) {
+        const row = element('p', 'unlocated', event.time + '　' + event.title);
+        row.prepend(icon(event.icon === 'bus' ? 'return' : event.icon));
+        section.append(row);
+      }
     }
     guide.append(section);
   }
@@ -272,5 +284,13 @@ window.tripMapView = (() => {
     fit();
   }
 
-  return {show, updateProgress, get ready() { return !!map; }};
+  function focusEvent(event) {
+    const key = event.map || event.place;
+    const pin = pins.get(key);
+    if (!pin) return;
+    map.setView(trip.places[key].coords, 15, {animate: false});
+    pin.marker.openPopup();
+  }
+
+  return {show, updateProgress, focusEvent, get ready() { return !!map; }};
 })();

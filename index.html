@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#193e34">
   <meta name="description" content="2026 年 12 月 25、26 日湘涵組南投聖誕遊。查看集合地圖、每日行程、房間與搭車資訊。">
   <title>🎄 湘涵組｜南投聖誕遊 🎁</title>
@@ -10,11 +10,19 @@
   <link rel="stylesheet" href="./style.css?v=60813cbe00">
   <script defer src="./trip-data.js?v=29913539ad"></script>
   <script defer src="./member-data.js?v=3ec42af4bd"></script>
+  <script defer src="./guide-data.js?v=dev"></script>
   <script defer src="./travel-core.js?v=dev"></script>
   <script defer src="./app.js?v=e7f4b11638"></script>
+  <script defer src="./personal.js?v=dev"></script>
+  <script defer src="./guide-ui.js?v=dev"></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m2 11 10-8 10 8M5 10v11h14V10M10 21v-7h4v7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m7 12 3 3 7-7"/></symbol>
+    <symbol id="i-road" viewBox="0 0 24 24"><path d="m8 3-5 18m13-18 5 18M12 4v3m0 3v4m0 3v3"/></symbol>
+    <symbol id="i-parking" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></symbol>
+    <symbol id="i-return" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M4 9h10a6 6 0 0 1 0 12"/></symbol>
     <symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 2-5 7h2.8L5 15h3l-3 4h14l-3-4h3l-4.8-6H17zM12 19v3"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2.6-10-2v15c4-.6 7 0 10 2 3-2 6-2.6 10-2V4c-4-.6-7 0-10 2Zm0 0v15"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v1"/></symbol>
@@ -47,6 +55,7 @@
           <span><svg class="icon"><use href="#i-cal"/></svg><b>2026.12.25 — 12.26</b></span>
           <span><svg class="icon"><use href="#i-bed"/></svg>四蒔旅宿</span>
         </div>
+        <div class="countdown"><p id="phase-label"></p><div id="count-units" role="timer" aria-label="距離出發倒數"></div></div>
       </div>
       <div class="postmark" aria-hidden="true"><b>NANTOU</b><svg class="icon"><use href="#i-mountain"/></svg><small>TAIWAN</small></div>
     </section>
@@ -61,18 +70,21 @@
             <svg class="ticket-bus icon" aria-hidden="true"><use href="#i-bus"/></svg>
           </div>
           <div class="ticket-foot"><a id="meet-map" class="departure-map" target="_blank" rel="noopener noreferrer"><span>📍 開啟地圖</span><svg class="icon"><use href="#i-external"/></svg></a></div>
-          <p class="upcoming-summary" id="upcoming-summary" hidden><strong>下一站</strong><span id="upcoming-text"></span></p>
+          <div class="upcoming-summary" id="upcoming-summary" hidden></div>
         </section>
         <section class="members" id="members" aria-labelledby="members-title">
-          <h2 id="members-title"><svg class="icon"><use href="#i-users"/></svg>組員查詢</h2>
+          <h2 id="members-title"><svg class="icon"><use href="#i-users"/></svg>我的旅行資訊</h2>
+          <form id="person-form" class="inline-form"><label class="sr-only" for="member-search">搜尋組員名字</label><input type="search" id="member-search" placeholder="輸入姓名，查集合、搭車與房間" autocomplete="off" maxlength="60"><button>查詢</button></form>
+          <p id="person-message" aria-live="polite"></p><div id="suggestions" aria-label="符合的組員"></div>
+          <div id="personal-card" hidden></div>
+          <h3 id="allocation-title">搭車與住宿</h3>
           <div class="member-links" id="member-links"></div>
           <section id="member-panel" class="member-panel" aria-label="組員查詢結果" hidden>
-            <label for="member-search">搜尋組員名字</label>
-            <input type="search" id="member-search" placeholder="輸入名字" autocomplete="off">
             <p id="member-count" class="member-count" role="status"></p>
             <ul id="member-list" class="member-list"></ul>
           </section>
         </section>
+        <nav id="quick-nav" class="quick-nav" aria-label="首頁快速導覽"></nav>
       </aside>
 
       <section class="itinerary" id="itinerary" aria-labelledby="schedule-title">
@@ -82,20 +94,22 @@
           <button id="map-mode" type="button" aria-pressed="false" aria-controls="map-panel"><svg class="icon"><use href="#i-pin"/></svg>地圖模式</button>
         </div>
         <div class="tabs" role="tablist" aria-label="行程日期" id="tabs"></div>
-        <div id="schedule-panel" role="tabpanel" tabindex="0"><ol id="timeline" class="timeline"></ol></div>
+        <div id="schedule-panel" role="tabpanel" tabindex="0"><div class="day-progress"><label for="day-meter" id="day-status"></label><progress id="day-meter" value="0" max="1"></progress></div><ol id="timeline" class="timeline"></ol></div>
         <section id="map-panel" aria-label="互動式旅遊地圖" hidden>
           <div id="map-scopes" class="map-scopes" role="group" aria-label="地圖日期"></div>
           <p id="map-progress" class="map-progress"></p>
           <div id="map-frame" class="map-frame" hidden>
             <div class="map-tools">
               <button id="map-fit" type="button">回到完整路線</button>
+              <button id="map-current" type="button" disabled>目前行程</button><button id="map-next" type="button" disabled>下一站</button>
               <button id="map-full" type="button" aria-pressed="false">全螢幕</button>
             </div>
             <div id="travel-map" aria-label="行程景點與路線" tabindex="0"></div>
             <p id="road-note" class="map-notice" role="status" hidden>道路服務暫時無法提供路線，點線為站間示意。</p>
-            <p id="tile-note" class="map-notice" role="status" hidden>底圖暫時無法完整載入，可點下方站點開啟 Google Maps。</p>
+            <p id="tile-note" class="map-notice" role="status" hidden>底圖暫時無法完整載入，可點下方站點開啟 Google Maps。<button id="tile-retry" type="button">重新載入底圖</button></p>
           </div>
           <p class="map-notice" id="map-loading" role="status" hidden></p>
+          <button id="map-retry" class="plain-action" type="button" hidden>重新載入地圖</button>
           <div id="map-backup" hidden></div>
           <div id="map-guide"></div>
         </section>
@@ -103,13 +117,31 @@
     </div>
     <section class="reminders" aria-labelledby="reminder-title">
       <div class="heading-main"><svg class="icon"><use href="#i-tree"/></svg><h2 id="reminder-title">出遊貼心提醒</h2></div>
+      <p class="eyebrow">已確認的出遊安排</p>
       <div class="reminder-grid">
-        <article><svg class="icon"><use href="#i-bed"/></svg><h3>個人盥洗用品</h3><p>需自備牙刷、牙膏。</p><p>民宿有提供洗髮乳、沐浴乳、浴毛巾及吹風機。</p></article>
+        <article><svg class="icon"><use href="#i-bed"/></svg><h3>個人盥洗用品</h3><p>需自備牙刷、牙膏。</p><p><span data-provided></span></p></article>
         <article><svg class="icon"><use href="#i-car"/></svg><h3>交通油資</h3><p>各車油錢由同車成員自行均分。</p></article>
-        <article><svg class="icon"><use href="#i-gift"/></svg><h3>聖誕交換禮物</h3><p>請準備 NT$500 以上的禮物，須為全新品、非贈品。</p></article>
+        <article id="christmas"><svg class="icon"><use href="#i-gift"/></svg><h3>聖誕交換禮物</h3><p id="gift-rule"></p><details><summary>活動時間與準備狀態</summary><p id="gift-event"></p><p>活動規則將另行公布</p><label class="check-row"><input id="gift-ready" type="checkbox">我的禮物已準備完成</label></details></article>
       </div>
+      <details class="fold"><summary>一般建議</summary><ul><li>南投山區日夜溫差較大，建議帶保暖外套、雨具及行動電源。</li><li>九族文化村需要步行，建議穿舒適的鞋子。有暈車需求請準備個人常用藥品。</li><li>依個人集合時間準時抵達，留意當日交通安排與回程纜車營運時間。</li></ul></details>
     </section>
+    <div class="tool-grid">
+      <details id="packing" class="fold"><summary><svg class="icon"><use href="#i-check"/></svg>行前準備清單</summary>
+        <div class="fold-body"><p id="packing-owner"></p><label for="pack-meter" id="pack-count"></label><progress id="pack-meter"></progress>
+          <div id="pack-items"></div><form id="custom-item" class="inline-form"><label class="sr-only" for="item-name">自訂物品名稱</label><input id="item-name" maxlength="80" required placeholder="新增個人物品"><button>新增</button></form><p data-provided></p><button id="pack-reset" type="button" class="plain-action">重設清單</button></div>
+      </details>
+      <details id="fuel" class="fold"><summary><svg class="icon"><use href="#i-car"/></svg>各車油資分攤</summary><form class="fold-body" id="fuel-form">
+        <label>本次總油資（元）<input name="oil" type="number" min="0" step=".01" inputmode="decimal"></label>
+        <label>分攤人數<input name="people" type="number" min="1" step="1" inputmode="numeric"></label>
+        <label>其他共同交通費用（選填）<input name="other" type="number" min="0" step=".01" inputmode="decimal"></label>
+        <p>是否計入司機，由同車成員決定。</p><output id="fuel-result" aria-live="polite"></output><div class="actions"><button id="fuel-copy" type="button" disabled>複製分攤結果</button><button type="reset">重設</button></div></form></details>
+      <details id="weather" class="fold"><summary><svg class="icon"><use href="#i-mountain"/></svg>天氣與穿搭</summary><div class="fold-body" id="weather-body"></div></details>
+      <details id="memories" class="fold"><summary><svg class="icon"><use href="#i-book"/></svg>旅行回憶</summary><div class="fold-body" id="memory-body"></div></details>
+    </div>
+    <p class="blessing">願這趟旅程充滿喜樂、平安與彼此相愛。</p>
   </main>
-  <footer><span><svg class="icon"><use href="#i-tree"/></svg>湘涵組｜南投聖誕遊</span><a href="#top">回到頁首 ↑</a></footer>
+  <p id="offline-banner" hidden>離線查閱中 · 地圖、天氣與外部導航需連網。</p>
+  <nav id="bottom-nav" aria-label="手機導覽"></nav>
+  <footer><div><span><svg class="icon"><use href="#i-tree"/></svg>湘涵組｜南投聖誕遊</span><details><summary id="version-label"></summary><p>新增個人旅行卡、行前準備、交通摘要及離線查閱。</p><p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p></details></div><a href="#top">回到頁首 ↑</a></footer>
 </body>
 </html>

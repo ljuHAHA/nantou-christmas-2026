@@ -1,0 +1,107 @@
+'use strict';
+
+const destinations = [
+  ['itinerary','每日行程','book'], ['map','旅遊地圖','pin'], ['members','我的旅行資訊','users'],
+  ['member-links','搭車與住宿','bed'], ['packing','行前準備','check'], ['christmas','聖誕活動','gift']
+];
+function navLink([id,label,symbol]) {
+  const link = element('a');
+  link.href = '#' + id;
+  link.append(icon(symbol), element('span', '', label));
+  return link;
+}
+byId('quick-nav').append(...destinations.map(navLink));
+byId('bottom-nav').append(...[['top','首頁','home'],['itinerary','行程','book'],['map','地圖','pin'],['members','我的','users']].map(navLink));
+function markNav(key) {
+  for (const link of byId('bottom-nav').children) {
+    if (link.hash === '#' + key) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
+}
+function syncNavigation() {
+  const y = Math.min(innerHeight * .3, 180);
+  let key = 'top';
+  const inside = id => { const rect = byId(id).getBoundingClientRect(); return rect.top <= y && rect.bottom > y; };
+  if (inside('itinerary')) key = byId('map-panel').hidden ? 'itinerary' : 'map';
+  if (inside('members') || inside('packing')) key = 'members';
+  markNav(key);
+}
+let scrollFrame = 0;
+window.addEventListener('scroll', () => {
+  if (scrollFrame) return;
+  scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; syncNavigation(); });
+}, {passive:true});
+function openDestination() {
+  const id = location.hash.slice(1);
+  const node = byId(id === 'map' ? 'itinerary' : id);
+  if (!node) return;
+  if (id === 'map' && byId('map-panel').hidden) changeMode(true);
+  if (id === 'itinerary' && !byId('map-panel').hidden) changeMode(false);
+  if (id === 'member-links' && memberPanel.hidden) byId('lookup-rides').click();
+  if (node.tagName === 'DETAILS') node.open = true;
+  if (id === 'christmas') node.querySelector('details').open = true;
+  node.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  markNav(id === 'member-links' || id === 'packing' ? 'members' : id);
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link?.hash && link.hash === location.hash) openDestination();
+});
+window.addEventListener('hashchange', openDestination);
+byId('list-mode').addEventListener('click', syncNavigation);
+byId('map-mode').addEventListener('click', syncNavigation);
+if (location.hash) requestAnimationFrame(openDestination);
+else syncNavigation();
+
+const fuel = byId('fuel-form');
+function fuelSummary(oil, people, other) {
+  if (!validAmount(oil) || !validAmount(other) || !Number.isSafeInteger(people) || people < 1) return '';
+  const cents = Math.round(oil * 100) + Math.round(other * 100);
+  if (!Number.isSafeInteger(cents)) return '';
+  const perPerson = cents / 100 / people;
+  const rounded = Math.round(perPerson);
+  const diff = (cents - rounded * 100 * people) / 100;
+  const money = n => n.toLocaleString('zh-TW', {maximumFractionDigits:2});
+  return '總交通費 NT$' + money(cents / 100) + '，' + people + ' 人均分，每人約 NT$' + perPerson.toFixed(2) +
+    '。四捨五入至整元，每人 NT$' + money(rounded) + '。' + (diff ? '按整元收取會' +
+      (diff > 0 ? '少收' : '多收') + ' NT$' + money(Math.abs(diff)) + '，請同車協調尾差。' : '沒有尾差。');
+}
+function updateFuel() {
+  const {oil,people,other} = fuel.elements;
+  const valid = [oil,people,other].every(input => input.validity.valid);
+  const text = valid ? fuelSummary(oil.valueAsNumber, people.valueAsNumber, other.value === '' ? 0 : other.valueAsNumber) : '';
+  byId('fuel-result').textContent = text || '請輸入有效油資、正整數人數及非負的共同費用。';
+  byId('fuel-copy').disabled = !text;
+  fuel.querySelector('.copy-note')?.remove();
+}
+fuel.addEventListener('input', updateFuel);
+fuel.addEventListener('reset', () => requestAnimationFrame(updateFuel));
+fuel.addEventListener('submit', event => event.preventDefault());
+byId('fuel-copy').addEventListener('click', () => copyText(byId('fuel-result').textContent, fuel));
+updateFuel();
+
+byId('version-label').textContent = '網站 v' + guide.version + ' · 更新 ' + guide.updated;
+document.querySelectorAll('[data-provided]').forEach(node => { node.textContent = guide.provided; });
+byId('gift-rule').textContent = '請準備 ' + guide.gift.budget + '的禮物，須為' + guide.gift.condition + '。';
+for (const day of trip.days) {
+  const gift = day.events.find(event => event.icon === 'gift');
+  if (gift) byId('gift-event').textContent = day.label + ' ' + gift.time + ' · ' + (trip.places[gift.map || gift.place]?.name || '活動地點待確認');
+}
+
+function showMemories() {
+  const {phase} = scheduledProgress();
+  const box = byId('memory-body');
+  box.replaceChildren(element('p', '', phase === 'after' ? '謝謝同行！旅行照片與分享待更新。' : '期待一起創造美好的聖誕回憶'));
+  if (phase !== 'after') return;
+  for (const [label,url] of Object.entries(guide.memories)) {
+    if (!url.startsWith('https://')) continue;
+    const link = element('a','map-link',label + ' ↗'); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    box.append(link);
+  }
+}
+showMemories();
+document.addEventListener('tripclock', showMemories);
+function connectionState() { byId('offline-banner').hidden = navigator.onLine; }
+connectionState();
+window.addEventListener('online', connectionState);
+window.addEventListener('offline', connectionState);

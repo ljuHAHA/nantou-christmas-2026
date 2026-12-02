@@ -1,0 +1,229 @@
+'use strict';
+
+const localRecords = (() => {
+  const memory = new Map();
+  const prefix = 'nantou.travel.v1.';
+  let available = true;
+  try { localStorage.setItem(prefix + 'probe', '1'); localStorage.removeItem(prefix + 'probe'); }
+  catch { available = false; }
+  return {
+    get(key) {
+      if (available) {
+        try { const raw = localStorage.getItem(prefix + key); return raw === null ? null : JSON.parse(raw); }
+        catch { return memory.get(key) ?? null; }
+      }
+      return memory.get(key) ?? null;
+    },
+    set(key, value) {
+      memory.set(key, value);
+      if (available) try {
+        if (value === null) localStorage.removeItem(prefix + key);
+        else localStorage.setItem(prefix + key, JSON.stringify(value));
+      } catch { available = false; }
+    },
+    get persistent() { return available; }
+  };
+})();
+
+const memberNames = [...new Set([...memberAssignments.rooms.flatMap(room => room.guests),
+  ...memberAssignments.rides.flatMap(ride => [ride.driver, ...ride.passengers])])];
+let selectedPerson = localRecords.get('selected');
+if (!memberNames.includes(selectedPerson)) selectedPerson = null;
+
+function actionButton(label, handler) {
+  const button = element('button', 'plain-action', label);
+  button.type = 'button';
+  button.addEventListener('click', handler);
+  return button;
+}
+
+async function copyText(text, target) {
+  const note = element('p', 'copy-note');
+  note.setAttribute('role', 'status');
+  target.querySelector('.copy-note')?.remove();
+  target.append(note);
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('clipboard');
+    await navigator.clipboard.writeText(text);
+    note.textContent = '已複製，可貼到 LINE。';
+  } catch {
+    const area = element('textarea');
+    area.readOnly = true;
+    area.value = text;
+    area.setAttribute('aria-label', '可手動複製的文字');
+    note.append(area);
+    area.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    if (copied) note.textContent = '已複製，可貼到 LINE。';
+    else note.prepend('請長按或選取下方文字複製。');
+  }
+}
+
+function travelCardFor(name) {
+  const room = memberAssignments.rooms.find(group => group.guests.includes(name));
+  const ride = memberAssignments.rides.find(group => group.driver === name || group.passengers.includes(name));
+  const pickup = ride?.pickup?.passengers.includes(name) ? ride.pickup : null;
+  const vehicle = ride ? '第 ' + (memberAssignments.rides.indexOf(ride) + 1) + ' 車' : '待確認';
+  const place = pickup ? pickup.place : trip.places[departure.map].name;
+  const maps = pickup ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place) : trip.maps[departure.map];
+  return {
+    name, vehicle, driver: ride?.driver || '待確認', returnRide: '回程分車待確認',
+    companions: ride ? [ride.driver, ...ride.passengers].filter(n => n !== name).join('、') : '待確認',
+    room: room ? room.number + ' ' + room.type : '待確認',
+    roommates: room ? room.guests.filter(n => n !== name).join('、') : '待確認',
+    meeting: pickup ? '接送時間待確認' : departure.time + '（團體出發）', place, maps,
+    pickup: pickup ? '在' + place + '等候，由' + ride.driver + '接送。' :
+      ride?.driver === name && ride.pickup ? '本車須到' + ride.pickup.place + '接送，時間待確認。' : ''
+  };
+}
+
+function packKey() { return 'packing.' + (selectedPerson || 'guest'); }
+const defaults = guide.packing.flatMap(group => group.items);
+function readPack() {
+  const saved = localRecords.get(packKey());
+  const custom = Array.isArray(saved?.custom) ? saved.custom.filter(x => typeof x?.id === 'string' &&
+    x.id.startsWith('item-') && typeof x.label === 'string' && x.label.trim().length > 0 && x.label.length <= 80) : [];
+  const known = new Set([...defaults.map(x => x[0]), ...custom.map(x => x.id)]);
+  const checked = Array.isArray(saved?.checked) ? [...new Set(saved.checked.filter(id => known.has(id)))] : [];
+  return {custom, checked};
+}
+function packingProgress(pack) {
+  const total = defaults.length + pack.custom.length;
+  return {total, count: pack.checked.length, percent: Math.round(pack.checked.length * 100 / total)};
+}
+function savePack(pack) {
+  localRecords.set(packKey(), pack);
+  renderPacking();
+}
+function toggleItem(id, enabled) {
+  const pack = readPack();
+  pack.checked = pack.checked.filter(item => item !== id);
+  if (enabled) pack.checked.push(id);
+  savePack(pack);
+}
+function renderPacking() {
+  const pack = readPack();
+  const {total, count, percent} = packingProgress(pack);
+  const guest = selectedPerson || '訪客';
+  byId('packing-owner').textContent = guest + '的行李' + (localRecords.persistent ? ' · 儲存在這台裝置' : ' · 本次開啟期間有效');
+  byId('pack-meter').max = total;
+  byId('pack-meter').value = count;
+  byId('pack-count').textContent = count + ' / ' + total + ' 件（' + percent + '%）' + (count === total ? '　準備好了，祝你平安出發！' : '');
+  const personalProgress = byId('personal-progress');
+  if (personalProgress) personalProgress.textContent = '行前準備 ' + count + ' / ' + total + ' 件 · ' + percent + '%';
+  byId('gift-ready').checked = pack.checked.includes('gift');
+  const list = byId('pack-items');
+  const groups = [...guide.packing, {title: '自訂物品', items: pack.custom.map(x => [x.id, x.label])}];
+  list.replaceChildren();
+  for (const group of groups) {
+    if (!group.items.length) continue;
+    list.append(element('h3', '', group.title));
+    for (const [id, label] of group.items) {
+      const row = element('div', 'packing-row');
+      const field = element('label', 'check-row');
+      const check = element('input');
+      check.type = 'checkbox';
+      check.dataset.item = id;
+      check.checked = pack.checked.includes(id);
+      check.addEventListener('change', () => {
+        toggleItem(id, check.checked);
+        list.querySelector('[data-item="' + CSS.escape(id) + '"]')?.focus({preventScroll:true});
+      });
+      const itemLabel = id === 'gift' ? guide.gift.budget + '交換禮物（' + guide.gift.condition + '）' : label;
+      field.append(check, element('span', '', itemLabel));
+      row.append(field);
+      if (id.startsWith('item-')) {
+        const remove = actionButton('刪除', () => {
+          const latest = readPack();
+          latest.custom = latest.custom.filter(item => item.id !== id);
+          latest.checked = latest.checked.filter(key => key !== id);
+          savePack(latest);
+          byId('item-name').focus();
+        });
+        remove.setAttribute('aria-label', '刪除' + label);
+        row.append(remove);
+      }
+      list.append(row);
+    }
+  }
+}
+
+function choosePerson(name) {
+  selectedPerson = name;
+  localRecords.set('selected', name);
+  memberSearch.value = '';
+  byId('suggestions').replaceChildren();
+  byId('person-message').textContent = '';
+  renderPerson();
+  renderMembers();
+  renderPacking();
+}
+function renderPerson() {
+  const box = byId('personal-card');
+  box.replaceChildren();
+  box.hidden = !selectedPerson;
+  if (!selectedPerson) return;
+  const info = travelCardFor(selectedPerson);
+  box.append(element('h3', '', info.name + '的旅行卡'));
+  const list = element('dl', 'personal-facts');
+  const rows = [['集合', info.meeting + ' · ' + info.place], ['去程', info.vehicle + ' · 司機 ' + info.driver],
+    ['同車', info.companions], ['回程', info.returnRide], ['住宿', info.room], ['室友', info.roommates]];
+  if (info.pickup) rows.push(['接送', info.pickup]);
+  for (const [key,value] of rows) list.append(element('dt', '', key), element('dd', '', value));
+  const nav = element('a', 'map-link', '集合地點導航 ↗');
+  nav.href = info.maps; nav.target = '_blank'; nav.rel = 'noopener noreferrer';
+  const progress = element('a', 'plain-action');
+  progress.id = 'personal-progress'; progress.href = '#packing';
+  const shareText = [info.name + '的南投聖誕遊', '集合：' + info.meeting + ' · ' + info.place,
+    '去程：' + info.vehicle + ' · 司機 ' + info.driver, info.returnRide, '住宿：' + info.room, info.maps].join('\n');
+  const actions = element('div', 'actions');
+  actions.append(actionButton('複製我的旅行資訊', () => copyText(shareText, box)));
+  if (navigator.share) actions.append(actionButton('分享', async () => {
+    try { await navigator.share({text: shareText}); }
+    catch (error) { if (error.name !== 'AbortError') await copyText(shareText, box); }
+  }));
+  const manage = element('div', 'actions');
+  manage.append(actionButton('切換組員', () => { memberSearch.focus(); memberSearch.select(); }),
+    actionButton('清除我的記錄', () => {
+      if (!confirm('清除這台裝置上你的姓名選擇與個人清單？')) return;
+      localRecords.set(packKey(), null);
+      choosePerson(null);
+      memberSearch.focus();
+    }));
+  box.append(list, nav, progress, actions, manage);
+}
+
+function matches(query) {
+  return query ? memberNames.filter(name => name.includes(query)) : [];
+}
+function suggestions(submit = false) {
+  const query = memberSearch.value.trim();
+  const names = matches(query);
+  if (submit && (names.includes(query) || names.length === 1)) {
+    choosePerson(names.includes(query) ? query : names[0]);
+    return;
+  }
+  byId('person-message').textContent = !query ? (submit ? '請輸入組員姓名。' : '') :
+    !names.length ? '找不到這個名字，試試名單中的其中一個字。' : '選擇你的名字';
+  byId('suggestions').replaceChildren(...names.map(name => actionButton(name, () => choosePerson(name))));
+}
+memberSearch.addEventListener('input', () => suggestions());
+byId('person-form').addEventListener('submit', event => { event.preventDefault(); suggestions(true); });
+byId('custom-item').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = byId('item-name');
+  const label = input.value.trim();
+  if (!label) return;
+  const pack = readPack();
+  const id = 'item-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,9);
+  pack.custom.push({id, label});
+  savePack(pack);
+  input.value = '';
+});
+byId('pack-reset').addEventListener('click', () => {
+  if (confirm('清除這份清單的勾選及自訂物品？')) savePack({checked: [], custom: []});
+});
+byId('gift-ready').addEventListener('change', e => toggleItem('gift', e.target.checked));
+renderPerson();
+renderPacking();

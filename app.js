@@ -46,6 +46,8 @@ function renderMembers() {
 
     const card = element('li', 'member-card');
     const heading = element('h3', 'member-card-title');
+    const isMine = typeof selectedPerson !== 'undefined' && names.includes(selectedPerson);
+    card.classList.toggle('is-mine', isMine);
     if (isRoom) {
       heading.append(element('span', 'room-number', group.number), element('span', 'room-type', group.type));
     } else {
@@ -55,6 +57,12 @@ function renderMembers() {
     if (!isRoom) people.append(element('span', 'roster-label', '乘客'));
     people.append(document.createTextNode((isRoom ? group.guests : group.passengers).join('、')));
     card.append(heading, people);
+    if (isMine) card.append(element('span', 'mine-label', isRoom ? '我的房間' : '我的車輛'));
+    const number = memberAssignments.rides.indexOf(group) + 1;
+    card.append(element('p', 'allocation-detail', isRoom ? '入住 ' + names.length + ' 人' :
+      '第 ' + number + ' 車 · 去程分配｜回程待確認'));
+    if (!isRoom) card.append(element('p', 'allocation-detail', '團體出發 ' + departure.time + ' · ' + trip.places[departure.map].name +
+      (group.pickup ? '；車站接送時間待確認。' : '')));
     if (!isRoom && group.pickup) {
       const { place, passengers } = group.pickup;
       const note = passengers.join('、') + '在' + place + '等候，由' + group.driver + '接送。';
@@ -86,7 +94,7 @@ for (const [key, title, symbol] of [['rooms', '查房間', 'bed'], ['rides', '�
       button.setAttribute('aria-expanded', String(shouldOpen && button === action));
     }
     if (shouldOpen) renderMembers();
-    else memberSearch.value = '';
+
   });
   memberLinks.append(action);
 }
@@ -96,21 +104,68 @@ const tabs = byId('tabs');
 const panel = byId('schedule-panel');
 let activeDay = Math.max(0, trip.days.findIndex(day => day.date === localTime().date));
 
+let lastNext, lastCurrent, lastHomePhase;
+function updateHome(state) {
+  const {current, next, nextDay, phase} = state;
+  const box = byId('upcoming-summary');
+  box.hidden = phase !== 'during';
+  if (lastNext !== next || lastCurrent !== current || lastHomePhase !== phase) {
+    lastNext = next; lastCurrent = current; lastHomePhase = phase;
+    box.replaceChildren();
+    if (phase === 'during') {
+      if (current) box.append(element('p', '', '預定進行中 · ' + current.time + ' ' + current.title));
+      if (next) {
+        box.append(element('strong', '', '下一站 · ' + nextDay.label + ' ' + next.time + ' ' + next.title));
+        const wait = element('p'); wait.id = 'next-wait'; box.append(wait);
+        const place = trip.places[next.map || next.place];
+        if (place) {
+          const img = element('img', 'next-photo'); img.alt = place.name; img.loading = 'lazy';
+          img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove(); img.src = place.photo;
+          const nav = element('a', 'map-link', 'Google Maps 導航 ↗');
+          setMapLink(nav, {...next, map: next.map || next.place});
+          const credit = element('a', 'next-credit', '照片 · ' + place.credit + ' ↗');
+          credit.href = place.source; credit.target = '_blank'; credit.rel = 'noopener noreferrer';
+          box.append(img, credit, nav);
+        } else box.append(element('p', '', '活動地點待確認'));
+        const leg = element('p', '', '預估移動時間 · 車程待確認');
+        box.append(leg);
+        arrivalText(nextDay, next).then(text => { leg.textContent = '預估移動 · ' + text; });
+      } else box.append(element('strong', '', '今日已是最後一筆預定行程'));
+      box.append(element('small', '', '依預定時間推算，未使用 GPS 定位。'));
+    }
+  }
+  if (next && byId('next-wait')) {
+    const remaining = Math.ceil((eventTime(nextDay, next) - Date.now()) / 60000);
+    byId('next-wait').textContent = '距預定開始 ' + formatDuration(Math.max(0, remaining));
+  }
+}
+
 function showUpcoming() {
-  const { day, current, next } = scheduledProgress();
-  byId('upcoming-summary').hidden = !next;
-  if (next) byId('upcoming-text').textContent = next.time + '　' + next.title;
+  const state = scheduledProgress();
+  const {current, next, local} = state;
+  updateHome(state);
   const selected = trip.days[activeDay];
+  let completed = 0;
   Array.from(byId('timeline').children).forEach((row, i) => {
     const event = selected.events[i];
-    const isCurrent = day === selected && current === event;
-    const isNext = day === selected && next === event;
+    const isCurrent = current === event;
+    const isNext = next === event;
+    const done = !isCurrent && (selected.date < local.date || selected.date === local.date && event.time <= local.time);
+    if (done) completed++;
     row.classList.toggle('is-current', isCurrent);
     row.classList.toggle('is-next', isNext);
+    row.classList.toggle('is-done', done);
     const badge = row.querySelector('.next-label');
-    badge.hidden = !isCurrent && !isNext;
-    badge.textContent = isCurrent ? '目前行程' : '下一站';
+    badge.hidden = false;
+    badge.textContent = isCurrent ? '預定進行中' : isNext ? '下一站' : done ? '預定已完成' : '尚未開始';
   });
+  byId('day-meter').max = selected.events.length;
+  byId('day-meter').value = completed;
+  byId('day-status').textContent = '預定已完成 ' + completed + ' / ' + selected.events.length + ' 筆';
+  for (const [id, event] of [['map-current',current], ['map-next',next]]) {
+    byId(id).disabled = !(event?.place || event?.map);
+    byId(id).title = byId(id).disabled ? '此時段沒有已定位的站點' : event.title;
+  }
   if (!byId('map-panel').hidden) {
     const items = [];
     if (current) items.push('目前行程　' + current.time + ' ' + current.title);
@@ -179,9 +234,11 @@ trip.days.forEach((day, index) => {
 });
 let scope = activeDay;
 let mapAssets;
+const loadedAssets = new Map();
 
 function loadMapAsset(tag, path) {
-  return new Promise((resolve, reject) => {
+  if (loadedAssets.has(path)) return loadedAssets.get(path);
+  const pending = new Promise((resolve, reject) => {
     const node = document.createElement(tag);
     if (tag === 'link') {
       node.rel = 'stylesheet';
@@ -189,13 +246,18 @@ function loadMapAsset(tag, path) {
     } else {
       node.src = path;
     }
-    node.onload = resolve;
+    const timer = setTimeout(() => node.onerror(), 12000);
+    node.onload = () => { clearTimeout(timer); resolve(); };
     node.onerror = () => {
+      clearTimeout(timer);
+      loadedAssets.delete(path);
       node.remove();
       reject(new Error(path));
     };
     document.head.append(node);
   });
+  loadedAssets.set(path, pending);
+  return pending;
 }
 
 function prepareMap() {
@@ -230,6 +292,7 @@ let viewRequest = 0;
 async function displayMap() {
   const request = ++viewRequest;
   const loading = byId('map-loading');
+  byId('map-retry').hidden = true;
   Array.from(byId('map-scopes').children).forEach((btn, i) =>
     btn.setAttribute('aria-pressed', String(i === scope || (scope === 'all' && i === trip.days.length))));
   mapBackup();
@@ -250,6 +313,7 @@ async function displayMap() {
     loading.textContent = '互動地圖暫時無法開啟，仍可使用下方地點連結。';
     loading.hidden = false;
     byId('map-backup').hidden = false;
+    byId('map-retry').hidden = false;
   }
   showUpcoming();
 }
@@ -270,6 +334,16 @@ function changeMode(map) {
     selectDay(scope === 'all' ? activeDay : scope);
   }
 }
+byId('map-retry').addEventListener('click', displayMap);
+for (const [id,key] of [['map-current','current'],['map-next','next']]) {
+  byId(id).addEventListener('click', async () => {
+    const event = scheduledProgress()[key];
+    const i = trip.days.findIndex(day => day.events.includes(event));
+    if (i < 0 || !(event.map || event.place)) return;
+    if (scope !== 'all' && scope !== i) { scope = activeDay = i; await displayMap(); }
+    window.tripMapView?.focusEvent(event);
+  });
+}
 byId('list-mode').addEventListener('click', () => changeMode(false));
 byId('map-mode').addEventListener('click', () => {
   if (byId('map-panel').hidden || !byId('map-backup').hidden) changeMode(true);
@@ -285,5 +359,33 @@ byId('map-mode').addEventListener('click', () => {
   byId('map-scopes').append(button);
 });
 selectDay(activeDay);
-setInterval(showUpcoming, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) showUpcoming(); });
+const countDigits = ['DAYS 天', 'HOURS 時', 'MINUTES 分', 'SECONDS 秒'].map(label => {
+  const cell = element('span');
+  const value = element('b');
+  cell.append(value, element('small', '', label));
+  byId('count-units').append(cell);
+  return value;
+});
+let lastMinute = -1;
+let lastClockState;
+function tick() {
+  const now = Date.now();
+  const minute = Math.floor(now / 60000);
+  if (minute !== lastMinute) {
+    lastMinute = minute;
+    lastClockState = scheduledProgress();
+    const {phase, day} = lastClockState;
+    byId('phase-label').textContent = phase === 'before' ? '距離聖誕旅行出發' :
+      phase === 'during' ? 'Day ' + (trip.days.indexOf(day) + 1) + ' 旅行進行中' : '感謝一起創造美好的聖誕回憶';
+    byId('count-units').hidden = phase !== 'before';
+    showUpcoming();
+    document.dispatchEvent(new Event('tripclock'));
+  }
+  if (lastClockState.phase !== 'before') return;
+  const seconds = Math.max(0, Math.ceil((lastClockState.start - now) / 1000));
+  [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60]
+    .forEach((n,i) => { countDigits[i].textContent = String(n).padStart(2, '0'); });
+}
+tick();
+setInterval(tick, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
