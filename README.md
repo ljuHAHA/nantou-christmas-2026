@@ -20,16 +20,18 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | --- | --- |
 | `trip.days` | 每日日期、顯示名稱及依時間排序的行程。每筆含時間、活動名稱，可另外填寫地點說明與地圖代號。 |
 | `trip.maps` | 八個 Google Maps 網址。更新一個代號，所有使用該代號的按鈕會一起更新。首頁集合卡沿用第一天第一筆行程。 |
-| `trip.members.rooms` | 「查房間」使用的 Google 試算表分頁網址。 |
-| `trip.members.rides` | 「查搭車」使用的 Google 試算表分頁網址。 |
 
-在 Google 試算表切到正確分頁，複製含 `gid` 的完整網址，貼入對應設定的引號中。若要讓組員免登入，在試算表的「共用 → 一般存取權」選擇「知道連結的任何人」，權限設為「檢視者」。每個入口留白時會顯示「請到小組 LINE 群組查看」。
+## 組員查詢
+
+點「查房間」可查看房號、房型與入住組員，點「查搭車」可查看駕駛與乘客。在「搜尋組員名字」輸入名字可篩選分配。切換查詢時會保留輸入的名字，清空搜尋即可查看全部。
+
+`member-data.js` 中的 `memberAssignments.rooms` 儲存房間與入住組員，`memberAssignments.rides` 儲存駕駛與乘客。兩個清單中的名字請使用相同寫法，以便從房間切換到搭車查詢。需要車站接送的車輛可在 `pickup` 填入等候地點與該車要接的乘客。網頁直接載入這個檔案，分配與接送資訊均可公開查閱。
 
 出遊日開啟網站時，以台灣時間選取當天行程，並在集合卡顯示當天尚未過時的下一筆活動。可隨時使用日期按鈕切換。
 
 ## 發布到 GitHub Pages
 
-1. 將解壓縮後的 `index.html`、`style.css`、`trip-data.js`、`app.js` 和整個 `assets/` 資料夾上傳至 GitHub 儲存庫的 `main` 分支根目錄，並提交變更。
+1. 將解壓縮後的 `index.html`、`style.css`、`trip-data.js`、`member-data.js`、`app.js` 和整個 `assets/` 資料夾上傳至 GitHub 儲存庫的 `main` 分支根目錄，並提交變更。
 2. 進入儲存庫的 **Settings → Pages**。在 **Build and deployment** 的 **Source** 選擇 **Deploy from a branch**。
 3. 在 **Branch** 選擇 `main` 和 `/ (root)`，按 **Save**。
 4. 等待部署完成後，在同頁點選 **Visit site**，將該網址分享到小組 LINE 群組。

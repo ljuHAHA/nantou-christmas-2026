@@ -69,7 +69,7 @@ h2 {font:700 1.5rem/1.4 var(--serif);letter-spacing:.065em}
 .stop:first-child::after,.stop.is-next::after {background:#ac4941;border-color:#ac4941}
 .stop time {align-self:center;font:700 1.125rem var(--numeric);letter-spacing:-.025em;color:#294936}
 .stop-card {min-width:0;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:15px;margin:5px 0;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);box-shadow:0 2px 0 #2d382805}
-.stop-symbol,.member-symbol,.notice-icon {display:grid;place-items:center;border-radius:11px;background:#e5ebd9;color:#466341}
+.stop-symbol,.member-symbol {display:grid;place-items:center;border-radius:11px;background:#e5ebd9;color:#466341}
 .stop-symbol {width:42px;height:42px}
 .stop-symbol .icon,.member-symbol .icon {width:23px;height:23px}
 .tone-meal,.tone-cable {background:#f4e8cf;color:#7c5a35}
@@ -106,12 +106,20 @@ h2 {font:700 1.5rem/1.4 var(--serif);letter-spacing:.065em}
 .member-action>.icon {width:14px;height:14px;margin-left:auto;color:#65725e}
 footer {border-top:1px solid var(--line);min-height:72px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:.85rem}
 footer span,footer a {display:flex;align-items:center;gap:8px}footer a {min-height:44px}
-dialog {width:min(340px,calc(100% - 36px));padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 15px 60px #12271e33}
-dialog::backdrop {background:#132e23a8}
-.dialog-content {display:grid;justify-items:center;gap:10px;text-align:center;padding:26px}
-.notice-icon {width:46px;height:46px}.dialog-content h2{font-size:1.35rem}
-.dialog-content form,.dialog-content button {width:100%}
-.dialog-content button {margin-top:7px;min-height:44px;border:0;border-radius:6px;color:#fff;background:var(--pine)}
+.member-action[aria-expanded="true"] {background:var(--pine);border-color:var(--pine);color:#fff9e9}
+.member-action[aria-expanded="true"]>.icon {transform:rotate(90deg);color:#ece6d5}
+.member-panel {margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.member-panel label {display:block;font-size:.9rem;font-weight:650;margin-bottom:5px}
+.member-panel input {width:100%;min-height:44px;padding:8px 10px;border:1px solid #a7b49e;border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+.member-count {margin:9px 0 6px;font-size:.875rem;color:var(--muted)}
+.member-list {list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.member-card {padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:7px;overflow-wrap:anywhere}
+.member-card-title {display:flex;align-items:center;gap:10px;margin:0;font-size:1rem;line-height:1.5}
+.room-number {font:700 1.12rem var(--numeric)}
+.room-type,.roster-label {font:500 .875rem var(--sans);color:var(--muted)}
+.member-names {margin:3px 0 0;line-height:1.6}
+.member-names .roster-label {margin-right:10px}
+.pickup-note {margin:8px 0 0;padding:6px 9px;border-left:3px solid var(--berry);background:#f7eee5;color:#6c4135;font-size:.9375rem;line-height:1.55}
 @media(max-width:1000px) and (min-width:761px) {
   .layout {gap:18px;grid-template-columns:minmax(0,1fr) 275px}
   .mast-inner,.wrap,footer {padding-inline:22px}

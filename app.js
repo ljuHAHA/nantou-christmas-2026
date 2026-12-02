@@ -31,28 +31,66 @@ byId('meet-date').textContent = firstDay.label;
 byId('meet-place').textContent = departure.title;
 setMapLink(byId('meet-map'), departure);
 
-const notice = byId('notice');
-for (const [key, title, symbol] of [['rooms', '查房間', 'bed'], ['rides', '查搭車', 'car']]) {
-  const url = trip.members[key].trim();
-  const action = element(url ? 'a' : 'button', 'member-action');
-  if (url) {
-    action.href = url;
-    action.target = '_blank';
-    action.rel = 'noopener noreferrer';
-    action.setAttribute('aria-label', title + '（另開試算表分頁）');
-  } else {
-    action.type = 'button';
-    action.setAttribute('aria-haspopup', 'dialog');
-    action.addEventListener('click', () => {
-      byId('notice-title').textContent = title;
-      notice.showModal();
-    });
+const memberPanel = byId('member-panel');
+const memberSearch = byId('member-search');
+const memberLinks = byId('member-links');
+let memberView = 'rooms';
+
+function renderMembers() {
+  const isRoom = memberView === 'rooms';
+  const query = memberSearch.value.trim();
+  const cards = [];
+  for (const group of memberAssignments[memberView]) {
+    const names = isRoom ? group.guests : [group.driver, ...group.passengers];
+    if (!names.some(name => name.includes(query))) continue;
+
+    const card = element('li', 'member-card');
+    const heading = element('h3', 'member-card-title');
+    if (isRoom) {
+      heading.append(element('span', 'room-number', group.number), element('span', 'room-type', group.type));
+    } else {
+      heading.append(element('span', 'roster-label', '駕駛'), document.createTextNode(group.driver));
+    }
+    const people = element('p', 'member-names');
+    if (!isRoom) people.append(element('span', 'roster-label', '乘客'));
+    people.append(document.createTextNode((isRoom ? group.guests : group.passengers).join('、')));
+    card.append(heading, people);
+    if (!isRoom && group.pickup) {
+      const { place, passengers } = group.pickup;
+      const note = passengers.join('、') + '在' + place + '等候，由' + group.driver + '接送。';
+      card.append(element('p', 'pickup-note', note));
+    }
+    cards.push(card);
   }
+  byId('member-list').replaceChildren(...cards);
+  byId('member-count').textContent = cards.length
+    ? cards.length + (isRoom ? ' 間房' : ' 台車')
+    : '找不到符合的組員，請試試其他名字。';
+}
+
+for (const [key, title, symbol] of [['rooms', '查房間', 'bed'], ['rides', '查搭車', 'car']]) {
+  const action = element('button', 'member-action');
+  action.type = 'button';
+  action.id = 'lookup-' + key;
+  action.setAttribute('aria-expanded', 'false');
+  action.setAttribute('aria-controls', memberPanel.id);
   const tile = element('span', 'member-symbol tone-' + symbol);
   tile.append(icon(symbol));
-  action.append(tile, element('span', '', title), icon(url ? 'external' : 'chevron'));
-  byId('member-links').append(action);
+  action.append(tile, element('span', '', title), icon('chevron'));
+  action.addEventListener('click', () => {
+    const shouldOpen = memberPanel.hidden || memberView !== key;
+    memberView = key;
+    memberPanel.hidden = !shouldOpen;
+    memberPanel.setAttribute('aria-labelledby', action.id);
+    for (const button of memberLinks.children) {
+      button.setAttribute('aria-expanded', String(shouldOpen && button === action));
+    }
+    if (shouldOpen) renderMembers();
+    else memberSearch.value = '';
+  });
+  memberLinks.append(action);
 }
+memberSearch.addEventListener('input', renderMembers);
 
 const clock = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
