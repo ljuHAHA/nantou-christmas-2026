@@ -105,19 +105,41 @@ const tabs = byId('tabs');
 const panel = byId('schedule-panel');
 let activeDay = Math.max(0, trip.days.findIndex(day => day.date === localTime().date));
 
-function showUpcoming() {
-  const day = trip.days[activeDay];
+// 行程表、集合卡與地圖共用台灣時間與同一組活動物件。
+function scheduledProgress() {
   const now = localTime();
-  const today = trip.days.find(item => item.date === now.date);
-  const nextEvent = today?.events.find(event => event.time >= now.time);
-  byId('upcoming-summary').hidden = !nextEvent;
-  if (nextEvent) byId('upcoming-text').textContent = nextEvent.time + '　' + nextEvent.title;
-  const upcoming = today === day && nextEvent ? day.events.indexOf(nextEvent) : -1;
+  const day = trip.days.find(item => item.date === now.date);
+  const events = day?.events || [];
+  return {
+    day,
+    current: events.filter(event => event.time <= now.time).pop(),
+    next: events.find(event => event.time > now.time)
+  };
+}
+
+function showUpcoming() {
+  const { day, current, next } = scheduledProgress();
+  byId('upcoming-summary').hidden = !next;
+  if (next) byId('upcoming-text').textContent = next.time + '　' + next.title;
+  const selected = trip.days[activeDay];
   Array.from(byId('timeline').children).forEach((row, i) => {
-    const isNext = i === upcoming;
+    const event = selected.events[i];
+    const isCurrent = day === selected && current === event;
+    const isNext = day === selected && next === event;
+    row.classList.toggle('is-current', isCurrent);
     row.classList.toggle('is-next', isNext);
-    row.querySelector('.next-label').hidden = !isNext;
+    const badge = row.querySelector('.next-label');
+    badge.hidden = !isCurrent && !isNext;
+    badge.textContent = isCurrent ? '目前行程' : '下一站';
   });
+  if (!byId('map-panel').hidden) {
+    const items = [];
+    if (current) items.push('目前行程　' + current.time + ' ' + current.title);
+    if (next) items.push('下一站　' + next.time + ' ' + next.title);
+    byId('map-progress').replaceChildren(...items.map(text => element('strong', '', text)),
+      element('span', '', '進度依台灣時間與預定行程推算，未使用組員 GPS 位置。'));
+    window.tripMapView?.updateProgress(current, next);
+  }
 }
 
 function selectDay(index, fromClick = false) {
@@ -175,6 +197,113 @@ trip.days.forEach((day, index) => {
     tabs.children[activeDay].focus();
   });
   tabs.append(tab);
+});
+let scope = activeDay;
+let mapAssets;
+
+function loadMapAsset(tag, path) {
+  return new Promise((resolve, reject) => {
+    const node = document.createElement(tag);
+    if (tag === 'link') {
+      node.rel = 'stylesheet';
+      node.href = path;
+    } else {
+      node.src = path;
+    }
+    node.onload = resolve;
+    node.onerror = () => {
+      node.remove();
+      reject(new Error(path));
+    };
+    document.head.append(node);
+  });
+}
+
+function prepareMap() {
+  if (!mapAssets) {
+    mapAssets = Promise.all([
+      loadMapAsset('link', './assets/leaflet/leaflet.css?v=1.9.4'),
+      loadMapAsset('script', './assets/leaflet/leaflet.js?v=1.9.4'),
+      loadMapAsset('script', './map-view.js?v=24a5251f47')
+    ]).catch(error => {
+      mapAssets = null;
+      throw error;
+    });
+  }
+  return mapAssets;
+}
+
+function mapBackup() {
+  const box = byId('map-backup');
+  box.replaceChildren();
+  trip.days.forEach((day, i) => {
+    if (scope !== 'all' && i !== scope) return;
+    box.append(element('h3', '', day.label));
+    for (const event of day.events.filter(item => item.map)) {
+      const link = element('a', 'map-link', event.time + ' ' + event.title + ' ↗');
+      setMapLink(link, event);
+      box.append(link);
+    }
+  });
+}
+
+let viewRequest = 0;
+async function displayMap() {
+  const request = ++viewRequest;
+  const loading = byId('map-loading');
+  Array.from(byId('map-scopes').children).forEach((btn, i) =>
+    btn.setAttribute('aria-pressed', String(i === scope || (scope === 'all' && i === trip.days.length))));
+  mapBackup();
+  byId('map-backup').hidden = true;
+  byId('map-frame').hidden = !window.tripMapView?.ready;
+  loading.hidden = !!window.tripMapView?.ready;
+  loading.textContent = '正在開啟地圖…';
+  try {
+    await prepareMap();
+    if (request !== viewRequest) return;
+    byId('map-frame').hidden = false;
+    window.tripMapView.show(scope);
+    loading.hidden = true;
+  } catch {
+    if (request !== viewRequest) return;
+    byId('map-frame').hidden = true;
+    byId('map-guide').replaceChildren();
+    loading.textContent = '互動地圖暫時無法開啟，仍可使用下方地點連結。';
+    loading.hidden = false;
+    byId('map-backup').hidden = false;
+  }
+  showUpcoming();
+}
+
+function changeMode(map) {
+  byId('list-mode').setAttribute('aria-pressed', String(!map));
+  byId('map-mode').setAttribute('aria-pressed', String(map));
+  byId('count').hidden = map;
+  tabs.hidden = map;
+  panel.hidden = map;
+  byId('map-panel').hidden = !map;
+  if (map) {
+    scope = activeDay;
+    displayMap();
+    showUpcoming();
+  } else {
+    ++viewRequest;
+    selectDay(scope === 'all' ? activeDay : scope);
+  }
+}
+byId('list-mode').addEventListener('click', () => changeMode(false));
+byId('map-mode').addEventListener('click', () => {
+  if (byId('map-panel').hidden || !byId('map-backup').hidden) changeMode(true);
+});
+[...trip.days.map(day => day.label), '完整旅程'].forEach((label, i) => {
+  const button = element('button', '', label);
+  button.type = 'button';
+  button.addEventListener('click', () => {
+    scope = i === trip.days.length ? 'all' : i;
+    if (scope !== 'all') activeDay = scope;
+    displayMap();
+  });
+  byId('map-scopes').append(button);
 });
 selectDay(activeDay);
 setInterval(showUpcoming, 30000);

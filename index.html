@@ -7,10 +7,10 @@
   <meta name="description" content="2026 年 12 月 25、26 日湘涵組南投聖誕遊。查看集合地圖、每日行程、房間與搭車資訊。">
   <title>🎄 湘涵組｜南投聖誕遊 🎁</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=94d046ad0a">
-  <script defer src="./trip-data.js?v=fa89a15cec"></script>
+  <link rel="stylesheet" href="./style.css?v=60813cbe00">
+  <script defer src="./trip-data.js?v=29913539ad"></script>
   <script defer src="./member-data.js?v=3ec42af4bd"></script>
-  <script defer src="./app.js?v=123c181d38"></script>
+  <script defer src="./app.js?v=e7f4b11638"></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -76,10 +76,38 @@
 
       <section class="itinerary" id="itinerary" aria-labelledby="schedule-title">
         <div class="section-heading"><div class="heading-main"><svg class="icon"><use href="#i-book"/></svg><h2 id="schedule-title">每日行程</h2></div><span id="count" class="count"></span></div>
+        <div class="mode-switch" role="group" aria-label="行程檢視方式">
+          <button id="list-mode" type="button" aria-pressed="true" aria-controls="schedule-panel"><svg class="icon"><use href="#i-book"/></svg>行程模式</button>
+          <button id="map-mode" type="button" aria-pressed="false" aria-controls="map-panel"><svg class="icon"><use href="#i-pin"/></svg>地圖模式</button>
+        </div>
         <div class="tabs" role="tablist" aria-label="行程日期" id="tabs"></div>
         <div id="schedule-panel" role="tabpanel" tabindex="0"><ol id="timeline" class="timeline"></ol></div>
+        <section id="map-panel" aria-label="互動式旅遊地圖" hidden>
+          <div id="map-scopes" class="map-scopes" role="group" aria-label="地圖日期"></div>
+          <p id="map-progress" class="map-progress"></p>
+          <div id="map-frame" class="map-frame" hidden>
+            <div class="map-tools">
+              <button id="map-fit" type="button">回到完整路線</button>
+              <button id="map-full" type="button" aria-pressed="false">全螢幕</button>
+            </div>
+            <div id="travel-map" aria-label="行程景點與路線" tabindex="0"></div>
+            <p id="road-note" class="map-notice" role="status" hidden>道路服務暫時無法提供路線，點線為站間示意。</p>
+            <p id="tile-note" class="map-notice" role="status" hidden>底圖暫時無法完整載入，可點下方站點開啟 Google Maps。</p>
+          </div>
+          <p class="map-notice" id="map-loading" role="status" hidden></p>
+          <div id="map-backup" hidden></div>
+          <div id="map-guide"></div>
+        </section>
       </section>
     </div>
+    <section class="reminders" aria-labelledby="reminder-title">
+      <div class="heading-main"><svg class="icon"><use href="#i-tree"/></svg><h2 id="reminder-title">出遊貼心提醒</h2></div>
+      <div class="reminder-grid">
+        <article><svg class="icon"><use href="#i-bed"/></svg><h3>個人盥洗用品</h3><p>需自備牙刷、牙膏。</p><p>民宿有提供洗髮乳、沐浴乳、浴毛巾及吹風機。</p></article>
+        <article><svg class="icon"><use href="#i-car"/></svg><h3>交通油資</h3><p>各車油錢由同車成員自行均分。</p></article>
+        <article><svg class="icon"><use href="#i-gift"/></svg><h3>聖誕交換禮物</h3><p>請準備 NT$500 以上的禮物，須為全新品、非贈品。</p></article>
+      </div>
+    </section>
   </main>
   <footer><span><svg class="icon"><use href="#i-tree"/></svg>湘涵組｜南投聖誕遊</span><a href="#top">回到頁首 ↑</a></footer>
 </body>

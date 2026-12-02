@@ -1,6 +1,6 @@
 # 🎄 湘涵組｜南投聖誕遊 🎁
 
-2026/12/25～12/26 小組旅行手冊。使用 HTML、CSS 與 JavaScript，圖片隨專案提供。
+2026/12/25～12/26 小組旅行手冊。使用 HTML、CSS 與 JavaScript，首頁插畫與 Leaflet 隨專案提供，互動地圖會連線讀取底圖、道路與景點照片。
 
 ## 本機預覽
 
@@ -20,6 +20,19 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | --- | --- |
 | `trip.days` | 每日日期、顯示名稱及依時間排序的行程。每筆含時間、活動名稱，可另外填寫地點說明與地圖代號。 |
 | `trip.maps` | 八個 Google Maps 網址。更新一個代號，所有使用該代號的按鈕會一起更新。首頁集合卡沿用第一天第一筆行程。 |
+| `trip.places` | 與地點代號對應的座標、Google Place ID、照片與來源。若更換地點，連同 `trip.maps` 更新。 |
+| `trip.ropeway` | 九族端纜車站座標與業者資料。 |
+
+`event.map` 會同時提供行程卡按鈕與地圖站點。`event.place` 可讓同址活動出現在地圖，例如民宿早餐、退房，並維持原行程卡的按鈕配置。以 `arrival: 'ropeway'` 指定搭纜車抵達的活動。沒有定位的活動保留在行程表及地圖下方的文字行程。
+
+## 地圖模式
+
+在「每日行程」點「地圖模式」，可選擇任一天或「完整旅程」。點數字標記或地圖下方的站點，即可看活動時間、照片及 Google Maps 導航。完整旅程中共用地點會顯示兩天的站號。使用＋／－、雙指縮放或拖曳查看地圖。「回到完整路線」可重新置中，「全螢幕」可放大操作區。
+
+- 墨綠為第一天、酒紅為第二天。道路實線及每段估計值來自 OSRM，不含即時交通。服務失敗會顯示點狀示意線，並提供重新查詢。
+- 纜車以虛線連接實際車站，園區有獨立標記。回程、停車與接駁仍待主辦人確認。[定位與來源](MAP-SOURCES.md)
+- 開啟地圖模式才會載入 Leaflet、圖磚及路線。底圖、照片或路線服務失效時，行程表及原 Google Maps 連結仍可使用。用戶端不要求定位權限。
+- 行前提醒在 `index.html` 的「出遊貼心提醒」區塊。
 
 ## 組員查詢
 
@@ -27,15 +40,17 @@ python3 -m http.server 3000 --bind 127.0.0.1
 
 `member-data.js` 中的 `memberAssignments.rooms` 儲存房間與入住組員，`memberAssignments.rides` 儲存駕駛與乘客。兩個清單中的名字請使用相同寫法，以便從房間切換到搭車查詢。需要車站接送的車輛可在 `pickup` 填入等候地點與該車要接的乘客。網頁直接載入這個檔案，分配與接送資訊均可公開查閱。
 
-出遊日開啟網站時，以台灣時間選取當天行程，並在集合卡顯示當天尚未過時的下一筆活動。可隨時使用日期按鈕切換。
+出遊日開啟網站時，以台灣時間選取當天行程，集合卡顯示當天下一筆活動，行程表與地圖依同一時鐘標示目前行程和下一站。可隨時使用日期按鈕切換。
 
 ## 發布到 GitHub Pages
 
-1. 將解壓縮後的 `index.html`、`style.css`、`trip-data.js`、`member-data.js`、`app.js` 和整個 `assets/` 資料夾上傳至 GitHub 儲存庫的 `main` 分支根目錄，並提交變更。
+1. 將解壓縮後的 `index.html`、`style.css`、`trip-data.js`、`member-data.js`、`app.js`、`map-view.js` 和整個 `assets/` 資料夾上傳至 GitHub 儲存庫的 `main` 分支根目錄，並提交變更。
 2. 進入儲存庫的 **Settings → Pages**。在 **Build and deployment** 的 **Source** 選擇 **Deploy from a branch**。
 3. 在 **Branch** 選擇 `main` 和 `/ (root)`，按 **Save**。
 4. 等待部署完成後，在同頁點選 **Visit site**，將該網址分享到小組 LINE 群組。
 
 之後修改行程或網址並提交至同一個分支，GitHub Pages 會重新部署。
 
-若更改 CSS 或 JavaScript，請一併更新 `index.html` 裡對應網址的 `?v=` 版本值，讓已開過網站的手機載入新檔。
+修改 CSS 或 JavaScript 後請更新 `index.html` 的 `?v=` 版本值。若變更 `map-view.js`，先更新 `app.js` 裡的地圖腳本版本，再更新首頁的 `app.js` 版本。本版使用檔案 SHA-256 的前十碼。
+
+[版本紀錄](CHANGELOG.md)
