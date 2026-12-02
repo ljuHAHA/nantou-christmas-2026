@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 128">
+  <title>湘涵組聖誕小樂園原創角色與道具</title>
+  <defs>
+    <!-- All character parts share the same 120 × 128 registration frame. -->
+    <g id="park-art-santa-coat" stroke="#51352e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#ea635b" d="M43 76q14-10 31 0c9 7 15 22 13 29-2 7-52 9-55 1-2-6 3-23 11-30Z"/>
+      <path fill="#fcf4da" d="M34 97q25 6 51-1l2 8q-26 9-55 2z"/>
+      <path fill="#66483e" d="m35 92 48-1 2 7q-23 5-51 1z"/>
+      <rect x="56" y="90" width="11" height="10" rx="2.7" fill="#eabd64" stroke-width="2.4"/>
+      <path d="M59 95h4" stroke-width="2"/>
+    </g>
+    <g id="park-art-boot" stroke="#51352e" stroke-width="3.6" stroke-linejoin="round">
+      <path fill="#cf514a" d="m38 100 13 1-1 10-12 1z"/>
+      <path fill="#795247" d="M36 108q6 2 15 0l1 8c-1 5-14 5-19 3-5-3-3-9 3-11Z"/>
+      <path d="m34 116 5 1" stroke="#aa7c61" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g id="park-art-mitten" stroke="#51352e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#ec655d" d="M40 78q-8-2-14 10l9 9q10-5 11-12z"/>
+      <path fill="#fff6df" d="m26 85 12 9-5 7-13-9z"/>
+      <path fill="#438b78" d="M24 91q-5-3-8 3c-4 6 2 12 9 11 4-1 7-4 7-8l-4-3q-1-6-4-3Z"/>
+    </g>
+    <g id="park-art-santa-head" stroke="#51352e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#fff9ea" d="M25 54q-8 0-8 9 0 6 5 8-4 8 3 13 3 3 9 2 0 7 9 9 6 1 10-2 6 9 15 3 7 5 13-3 9 1 12-8 9-1 8-10 7-5 2-13-2-5-10-5Z"/>
+      <path fill="#ffe1c4" d="M26 48q5-21 36-21 28 0 33 23 5 21-13 28-13 6-31 4-21-1-25-14-4-8 0-20Z"/>
+      <path d="M17 61q-5-9 3-14 1-15 14-17 13-13 41-9 17 3 25 17l-2 19-9-4-4-10-54 4-4 12Z" fill="#fff7e2"/>
+      <ellipse cx="37" cy="66" rx="6" ry="3.4" fill="#f3a49e" stroke="none"/>
+      <ellipse cx="85" cy="64" rx="6" ry="3.3" fill="#f3a49e" stroke="none"/>
+      <path fill="#fffdf2" d="M25 69q8 5 16-1 8-7 19-3 9-5 19 0 9 4 15-2-1 10-10 13-4 6-12 4-7 5-12-1-10 7-17 1-12 1-18-11Z"/>
+      <path fill="#b86557" stroke-width="2.6" d="M55 78q6 2 12-1-1 8-6 8-5 0-6-7Z"/>
+      <path fill="#fffdf2" stroke-width="2.9" d="M60 68q-6-5-12 0-6 6-13 3 4 10 13 10 9 0 13-8 7 8 15 5 6-1 10-9-7 3-13-1-6-4-13 0Z"/>
+      <path fill="#ef989a" d="M51 66c0-5 5-8 11-8s11 3 10 8c-1 5-7 7-13 6-5 0-8-2-8-6Z"/>
+      <path d="m56 63 4-1" stroke="#ffe1d2" stroke-width="2.2"/>
+      <path d="M32 84q2 5 7 5m29 0q5 0 8-3" fill="none" stroke="#e2d6bc" stroke-width="2.8"/>
+      <path fill="#ee685e" d="M25 40C30 13 49 5 68 9q19 2 26 18l7 12-14 8-8-12-47 14Z"/>
+      <path d="M35 31q8-11 16-13" fill="none" stroke="#ffad92" stroke-width="4"/>
+      <path d="M78 23q-2 9 5 15" fill="none" stroke="#9e4841" stroke-width="2.8"/>
+      <path fill="#fffae9" d="M23 38q20-10 55-8 11 0 12 8 4 9-9 10-30-2-53 7-12 3-12-6 0-7 7-11Z"/>
+      <path d="M27 48q16-6 33-7" fill="none" stroke="#e4dac3" stroke-width="2.2"/>
+      <path fill="#fffbea" d="M94 32q5-3 9 1 6 1 6 7 4 6-2 10-3 5-9 3-6 1-9-4-5-4-2-9 0-6 7-8Z"/>
+    </g>
+    <g id="park-art-santa-eyes" fill="#332724">
+      <ellipse cx="44.5" cy="58.5" rx="3.5" ry="5.1"/><ellipse cx="78" cy="56.8" rx="3.5" ry="5.1"/>
+      <g fill="#fff7e9"><circle cx="45.4" cy="56.8" r=".95"/><circle cx="78.9" cy="55.1" r=".95"/></g>
+    </g>
+    <g id="park-art-shush-hand" stroke="#51352e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#ed665c" d="M83 85q10 3 9 12-2 9-12 7L65 91l10-10Z"/>
+      <path fill="#fff7e3" d="m71 78 12 12-7 8-14-12z"/>
+      <path fill="#ffdbc0" d="M60 78l-1-12q0-5 4-5 4 0 4 5l1 10q5-4 8 1 6 0 5 6-1 6-8 9-8 3-12-3l-6-6q-3-5 1-7 3-1 4 2Z"/>
+      <path fill="none" stroke="#d88e7a" stroke-width="2" d="m63 67 1 6m8 9 2-2"/>
+    </g>
+    <g id="park-art-parcel" stroke="#51352e" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#f7c876" stroke-width="3.6" d="m46 86 39-4 3 27-39 4z"/>
+      <path fill="#ffde95" stroke-width="3.6" d="m43 81 44-4 1 10-44 4z"/>
+      <path fill="#e67471" stroke-width="2.2" d="m60 80 7-1 4 31-7 1z"/>
+      <path fill="#ed8781" stroke-width="2.8" d="M64 79q-15 1-12-8 5-6 12 8Zm0 0q2-14 9-12 7 6-9 12Z"/>
+    </g>
+    <g id="park-art-star" fill="#ffd57d" stroke="#654137" stroke-width="2.8" stroke-linejoin="round">
+      <path d="m60 9 4.5 9 10 1.6-7.2 7.2 1.6 10-8.9-4.8-9 4.8 1.8-10-7.3-7.2 10-1.6Z"/>
+    </g>
+    <g id="park-art-chalet" stroke="#543c31" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5">
+      <path d="M23 72 62 41l34 29 1 47H23Z" fill="#dba370"/>
+      <path d="m74 45-1-19 12-2 3 28" fill="#ce7963"/>
+      <path d="m11 74 41-40q7-8 14-2l42 37q4 6-3 10l-45-31-41 36z" fill="#bc795a"/>
+      <path d="m11 71 42-41q8-7 14-1l43 37q3 6-2 9-5 4-10-3-6 1-9-6-7 1-11-6-8 0-15-10l-5-2-15 14q-2 8-11 9-3 7-9 8-2 7-9 6-6-2-3-14Z" fill="#fff4dc"/>
+      <path d="M37 118V92q1-15 13-16 14-1 15 15v28" fill="#568f79"/>
+      <circle cx="56" cy="97" r="2.5" fill="#f4d389" stroke-width="1.7"/>
+      <rect x="72" y="85" width="16" height="18" rx="4" fill="#ffdc94"/><path d="M80 86v15m-7-9h13" stroke-width="2.1"/>
+      <path d="M22 116q16-3 28 2 22-4 48-4l3 7H18z" fill="#f8f2dc"/>
+    </g>
+    <g id="park-art-fir" stroke="#4b4533" stroke-linejoin="round" stroke-width="3.8" stroke-linecap="round">
+      <path fill="#b57857" d="m53 99 14-1 3 22-19 1z"/>
+      <path fill="#468b71" d="M59 22q-14 23-31 38-4 7 13 6-9 12-23 22-3 7 17 6-10 9-18 14 4 9 40 6 38 5 50-5-8-6-18-17 16 2 15-4-18-11-26-25 16 3 13-4Q71 41 63 23Z"/>
+      <path fill="#76b198" d="M60 21Q46 45 28 58q6 6 14 2 3 4 11-2 4 5 11-2 14 8 25 1-16-14-26-35z"/>
+      <path d="M35 77q22 9 48-9m-43 29q21 4 53-7" fill="none" stroke="#e3bf77" stroke-width="2.8"/>
+      <g stroke-width="2.2"><circle cx="44" cy="63" r="4" fill="#ec8177"/><circle cx="75" cy="82" r="4.5" fill="#ffc96b"/><circle cx="40" cy="99" r="4.5" fill="#ef857a"/><circle cx="75" cy="103" r="3" fill="#f7eacb"/></g>
+      <use href="#park-art-star" transform="translate(0 -8)"/>
+    </g>
+    <g id="park-art-ladder" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path stroke="#533c34" stroke-width="7" d="m53 53-25 68m43-65-25 68M48 72l16 4m-21 9 17 4m-23 10 18 4m-23 11 18 3"/>
+      <path stroke="#efbb78" stroke-width="3.2" d="m53 53-25 68m43-65-25 68M48 72l16 4m-21 9 17 4m-23 10 18 4m-23 11 18 3"/>
+    </g>
+    <g id="park-art-deer-leg" stroke="#51352e" stroke-width="3.6" stroke-linejoin="round">
+      <path fill="#b47b55" d="M38 95q7-3 13 0l-1 19q-5 4-11-1z"/><path fill="#68493d" d="m38 109 12 1-1 8-12-1z"/>
+    </g>
+    <g id="park-art-deer-body" stroke="#51352e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#ce986c" d="M36 77q14-15 37-5 16 11 14 27-3 11-24 10-29 4-36-11-6 0-9-7 10 2 18-14Z"/>
+      <path d="m34 88 2-2m6 3 2-2" stroke="#ffe4ad" stroke-width="4"/>
+      <path fill="#d8a377" d="M40 43Q25 28 19 38q-1 16 18 20-3 19 17 26 24 9 41-7 9-9 6-24 14-7 11-20-11-7-21 7-19-14-51 3Z"/>
+      <path d="m28 40 6 7m64-5 6-6" stroke="#edaba0" stroke-width="4"/>
+      <path fill="#f9dcb0" d="M62 64q11-12 24-8 17 2 14 13-1 13-21 15-17-2-17-10z"/>
+      <path fill="#dd7974" d="M75 63q1-7 10-7 9-1 10 5-1 7-10 8-7 0-10-6Z"/>
+      <path d="M80 75q4 4 9-1" fill="none" stroke-width="2.5"/>
+      <g fill="#372924" stroke="none"><ellipse cx="55" cy="57" rx="3.6" ry="5.1"/><ellipse cx="89" cy="49" rx="3.4" ry="4.5"/></g>
+      <ellipse cx="49" cy="65" rx="6" ry="3.4" fill="#eda49a" stroke="none"/>
+      <path fill="none" stroke-width="8" d="M49 39 40 22l1-13m0 15-12-5m52 14 6-14-2-12m3 14 10-7"/>
+      <path fill="none" stroke="#c7996a" stroke-width="3.3" d="M49 39 40 22l1-13m0 15-12-5m52 14 6-14-2-12m3 14 10-7"/>
+      <path fill="#75ad98" d="m45 77 9 4-7 16-9-4z"/><path fill="#77b5a0" d="M42 74q21 13 41 3l2 8q-22 11-46-3Z"/>
+      <circle cx="75" cy="86" r="4.5" fill="#fadb87" stroke-width="2.5"/>
+    </g>
+    <g id="park-art-snowman" stroke="#51352e" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="m31 88-14-11m3 3-1-8m65 15 15-16m-5 8 8-2" fill="none" stroke-width="4.5"/>
+      <path fill="#fff9e8" d="M31 74q-16 17-10 32 5 17 39 17 35 0 38-19 1-16-16-30Z"/>
+      <path fill="#fffdf0" d="M26 52q3-23 32-23 30-1 34 22 6 27-32 31-35-1-34-30Z"/>
+      <path fill="#528d77" d="m37 34-1-20q12-7 30-5l8 22 8-1q6 4 2 9l-52 9q-6-2-3-8Z"/>
+      <path fill="#e47a69" d="m37 28 34-6 3 8-37 7z"/>
+      <g fill="#342823" stroke="none"><ellipse cx="44" cy="56" rx="3.2" ry="4.5"/><ellipse cx="71" cy="54" rx="3.2" ry="4.5"/><ellipse cx="58" cy="61" rx="8" ry="4.4" fill="#ed9868"/><ellipse cx="36" cy="63" rx="5" ry="2.8" fill="#edafa3"/><ellipse cx="77" cy="60" rx="5" ry="2.8" fill="#edafa3"/></g>
+      <path d="M51 68q6 5 12-1" fill="none" stroke-width="2.5"/>
+      <path fill="#e77467" d="m61 80 12-4 11 20-11 4zM31 72q24 10 51-3l4 8q-28 17-57 4z"/>
+      <g fill="#886047" stroke-width="2"><circle cx="54" cy="96" r="3"/><circle cx="53" cy="108" r="3"/></g>
+    </g>
+    <g id="park-art-elf" stroke="#51352e" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#975f49" d="m40 99 13 1-2 16-18 1q-4-6 6-10zm24 1 12-3 4 10q11 4 8 9l-20 1z"/>
+      <path fill="#6aa88a" d="M41 77q12-13 28-4l12 7 12 14-8 5-9-8 5 15q-19 8-45 2l3-17-10 8-8-9z"/>
+      <path fill="#edc47c" d="m44 75 29-1-3 11-8-4-6 6-6-5-6 3z"/>
+      <path fill="#f8cfaa" d="M34 49q21-19 46-2l10 6 12-7q2 16-12 23-5 13-27 16-29 2-36-13-16-2-17-17l17 5z"/>
+      <path fill="#985e47" d="M29 59q-1-29 31-29 22-2 30 15l1 16-9-12q-13 9-22 3-12 12-20 6l-4 9Z"/>
+      <path fill="#78ad91" d="M27 48Q35 12 60 10q10 0 19 11l16-4-4 12q-7 9-16 9l4 10Z"/>
+      <circle cx="95" cy="18" r="6" fill="#f4c96f"/><path fill="#fff0c9" d="m27 43 50-7q8 0 8 9l-52 9q-8 1-9-4z"/>
+      <g fill="#362722" stroke="none"><ellipse cx="46" cy="65" rx="3" ry="4.4"/><ellipse cx="73" cy="61" rx="3" ry="4.4"/><ellipse cx="61" cy="68" rx="5" ry="3.6" fill="#e99590"/><ellipse cx="38" cy="71" rx="5" ry="2.8" fill="#eda39a"/></g>
+      <path d="M56 75q6 4 12-2" fill="none" stroke-width="2.5"/>
+    </g>
+    <g id="park-art-cookie" stroke="#51352e" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#ce925d" d="M40 68c-25-20-10-48 15-49 29-4 50 23 32 46l-4 5 14-3q13-1 11 11-2 9-23 14l7 16c4 12-8 19-18 12l-13-12-10 12c-10 9-24 2-19-11l6-16-15-8c-10-6-6-18 3-18Z"/>
+      <path d="M36 48q2-16 18-19m-27 47 7 4m56-2 8-2m-60 32 5 3 5-3m25-1 5 4 5-3" fill="none" stroke="#fff2d6" stroke-width="4"/>
+      <g fill="#392b24" stroke="none"><ellipse cx="47" cy="49" rx="3.4" ry="4.6"/><ellipse cx="72" cy="47" rx="3.4" ry="4.6"/><ellipse cx="41" cy="57" rx="5" ry="3" fill="#edac98"/><ellipse cx="80" cy="55" rx="5" ry="3" fill="#edac98"/></g>
+      <path d="M53 58q7 8 14-1" stroke="#fff4d8" fill="none" stroke-width="3"/>
+      <path fill="#e67b71" d="m58 76-10-6q-4 3-2 11l12-2q1 3 5 0l11 4 1-12-12 5q-2-3-5 0Z"/>
+      <circle cx="61" cy="91" r="3.2" fill="#86b89d" stroke-width="2"/>
+    </g>
+  </defs>
+</svg>

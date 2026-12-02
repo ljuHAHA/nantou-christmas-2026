@@ -11,12 +11,15 @@ def hash_file(name):
 app = root / 'app.js'
 app.write_text(re.sub(r'map-view.js\?v=[\w.-]+', 'map-view.js?v=' + hash_file('map-view.js')[:10], app.read_text()))
 index = root / 'index.html'
-html = re.sub(r'([\w-]+\.(?:js|css))\?v=[\w.-]+', lambda m: m[1] + '?v=' + hash_file(m[1])[:10], index.read_text())
+html = re.sub(r'(?<=\./)([\w./-]+\.(?:js|css|svg))\?v=[\w.-]+', lambda m: m[1] + '?v=' + hash_file(m[1])[:10], index.read_text())
 index.write_text(html)
 files = ['index.html', 'offline.html', 'manifest.webmanifest', 'assets/nantou.webp', 'assets/favicon.svg',
          'assets/app-192.png', 'assets/app-512.png', 'assets/apple-touch.png']
-files += re.findall(r'(?:src|href)="\./([^"]+\?v=[a-f0-9]+)"', html)
-version = hashlib.sha256(''.join(hash_file(f.split('?')[0]) for f in files).encode()).hexdigest()[:12]
+references = re.findall(r'(?:src|href|data-sprite)="\./([^"]+\?v=[a-f0-9]+)"', html)
+art = [path for path in references if path.startswith('assets/christmas/')]
+files += [path for path in references if path not in art]
+version = hashlib.sha256(''.join(hash_file(f.split('?')[0]) for f in files + art).encode()).hexdigest()[:12]
 worker = root / 'sw.js'
 source = re.sub(r"const RELEASE = '[^']*';", f"const RELEASE = '{version}';", worker.read_text())
+source = re.sub(r'const ART = \[.*?\];', 'const ART = ' + json.dumps(art, indent=2) + ';', source, flags=re.S)
 worker.write_text(re.sub(r'const SHELL = \[.*?\];', 'const SHELL = ' + json.dumps(files, indent=2) + ';', source, flags=re.S))

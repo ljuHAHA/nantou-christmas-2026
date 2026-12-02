@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = 'db3ba1841c5e';
+const RELEASE = '79e6cc770405';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -11,25 +11,36 @@ const SHELL = [
   "assets/app-192.png",
   "assets/app-512.png",
   "assets/apple-touch.png",
-  "style.css?v=6ed3566898",
+  "style.css?v=b1de66a8ba",
   "trip-data.js?v=29913539ad",
   "member-data.js?v=3ec42af4bd",
-  "guide-data.js?v=95cb64ac6a",
+  "guide-data.js?v=357b25db72",
   "travel-core.js?v=d47311f39b",
-  "app.js?v=fae36e9aa1",
+  "app.js?v=f82bdc2f35",
   "personal.js?v=7c4dc39c99",
   "guide-ui.js?v=0eef0564cc",
   "weather.js?v=ddac5bdb1b"
+];
+const ART = [
+  "assets/christmas/park.js?v=f1f9beef6c",
+  "assets/christmas/cast.svg?v=683aa329e1",
+  "assets/christmas/night.svg?v=294c10c6e8"
 ];
 const base = self.registration.scope;
 const prefix = 'nantou-handbook:' + base + ':';
 const cacheName = prefix + RELEASE;
 const url = path => new URL(path, base).href;
-const allowed = new Set(SHELL.map(url));
+const allowed = new Set([...SHELL, ...ART].map(url));
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
     await cache.addAll(SHELL.map(path => new Request(url(path), {cache:'reload'})));
+    // Missing decorative art must not prevent the offline handbook from installing.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    try {
+      await Promise.allSettled(ART.map(path => cache.add(new Request(url(path), {cache:'reload', signal:controller.signal}))));
+    } finally { clearTimeout(timeout); }
   })());
 });
 self.addEventListener('message', event => {

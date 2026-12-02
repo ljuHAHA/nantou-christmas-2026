@@ -9,15 +9,16 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/apple-touch.png">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=6ed3566898">
+  <link rel="stylesheet" href="./style.css?v=b1de66a8ba">
   <script defer src="./trip-data.js?v=29913539ad"></script>
   <script defer src="./member-data.js?v=3ec42af4bd"></script>
-  <script defer src="./guide-data.js?v=95cb64ac6a"></script>
+  <script defer src="./guide-data.js?v=357b25db72"></script>
   <script defer src="./travel-core.js?v=d47311f39b"></script>
-  <script defer src="./app.js?v=fae36e9aa1"></script>
+  <script defer src="./app.js?v=f82bdc2f35"></script>
   <script defer src="./personal.js?v=7c4dc39c99"></script>
   <script defer src="./guide-ui.js?v=0eef0564cc"></script>
   <script defer src="./weather.js?v=ddac5bdb1b"></script>
+  <script defer src="./assets/christmas/park.js?v=f1f9beef6c" data-sprite="./assets/christmas/cast.svg?v=683aa329e1"></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -57,11 +58,16 @@
           <span><svg class="icon"><use href="#i-cal"/></svg><b id="cover-dates"></b></span>
           <span><svg class="icon"><use href="#i-bed"/></svg><b id="cover-stay"></b></span>
         </div>
-        <div class="countdown"><p id="phase-label"></p><div id="count-units" role="timer" aria-label="距離出發倒數"></div></div>
       </div>
       <div class="postmark" aria-hidden="true"><b>NANTOU</b><svg class="icon"><use href="#i-mountain"/></svg><small>TAIWAN</small></div>
     </section>
 
+    <section class="countdown christmas-park" aria-labelledby="phase-label">
+      <img class="park-land" src="./assets/christmas/night.svg?v=294c10c6e8" alt="" aria-hidden="true">
+      <div class="park-clock"><p id="phase-label"></p><div id="count-units" role="timer" aria-label="距離出發倒數"></div></div>
+      <div class="park-stage"></div>
+      <button id="park-motion" type="button" aria-label="暫停角色動畫" aria-pressed="false" title="暫停角色動畫" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-glyph" d="M9 7v10m6-10v10"/><path class="play-glyph" d="m9 6 9 6-9 6z"/></svg></button>
+    </section>
     <div class="layout">
       <aside class="side" aria-label="旅行資訊">
         <section class="ticket" aria-labelledby="meet-title">
@@ -123,7 +129,11 @@
       <div class="reminder-grid">
         <article><svg class="icon"><use href="#i-bed"/></svg><h3>個人盥洗用品</h3><p>需自備牙刷、牙膏。</p><p><span data-provided></span></p></article>
         <article><svg class="icon"><use href="#i-car"/></svg><h3>交通油資</h3><p>各車油錢由同車成員自行均分。</p></article>
-        <article id="christmas"><svg class="icon"><use href="#i-gift"/></svg><h3>聖誕交換禮物</h3><p id="gift-rule"></p><details><summary>活動時間與準備狀態</summary><p id="gift-event"></p><p>活動規則將另行公布</p><label class="check-row"><input id="gift-ready" type="checkbox">我的禮物已準備完成</label></details></article>
+        <article id="christmas"><svg class="icon"><use href="#i-gift"/></svg><h3>聖誕交換禮物</h3><p id="gift-rule"></p>
+          <div class="gift-secret">
+            <div class="secret-portrait" aria-hidden="true"><span class="secret-bubble">噓～～～</span></div>
+            <p class="secret-words"><span>噓～～～</span><strong>禮物要包好，不要被別人知道！！</strong>把驚喜留到交換禮物的那一刻！</p>
+          </div><details><summary>活動時間與準備狀態</summary><p id="gift-event"></p><p>活動規則將另行公布</p><label class="check-row"><input id="gift-ready" type="checkbox">我的禮物已準備完成</label></details></article>
       </div>
       <details class="fold"><summary>一般建議</summary><ul><li>南投山區日夜溫差較大，建議帶保暖外套、雨具及行動電源。</li><li>九族文化村需要步行，建議穿舒適的鞋子。有暈車需求請準備個人常用藥品。</li><li>依個人集合時間準時抵達，留意當日交通安排與回程纜車營運時間。</li></ul></details>
     </section>
@@ -144,6 +154,6 @@
   </main>
   <p id="offline-banner" hidden>離線查閱中 · 地圖、天氣與外部導航需連網。</p>
   <nav id="bottom-nav" aria-label="手機導覽"></nav>
-  <footer><div><span><svg class="icon"><use href="#i-tree"/></svg>湘涵組｜南投聖誕遊</span><details><summary id="version-label"></summary><p>新增個人旅行卡、行前準備、交通摘要及離線查閱。</p><p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p><p id="offline-status"></p><button id="apply-update" type="button" class="plain-action" hidden>套用新版</button></details></div><a href="#top">回到頁首 ↑</a></footer>
+  <footer><div><span><svg class="icon"><use href="#i-tree"/></svg>湘涵組｜南投聖誕遊</span><details><summary id="version-label"></summary><p>倒數看板換上原創聖誕角色，交換禮物卡新增包裝保密提醒。</p><p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p><p id="offline-status"></p><button id="apply-update" type="button" class="plain-action" hidden>套用新版</button></details></div><a href="#top">回到頁首 ↑</a></footer>
 </body>
 </html>
