@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#193e34">
+  <meta name="description" content="2026 年 12 月 25、26 日湘涵組南投聖誕遊。查看集合地圖、每日行程、房間與搭車資訊。">
+  <title>🎄 湘涵組｜南投聖誕遊 🎁</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./trip-data.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 2-5 7h2.8L5 15h3l-3 4h14l-3-4h3l-4.8-6H17zM12 19v3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2.6-10-2v15c4-.6 7 0 10 2 3-2 6-2.6 10-2V4c-4-.6-7 0-10 2Zm0 0v15"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v1"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2"/></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 20V6m18 14V11c0-1-1-2-2-2h-7v6m-9 0h18M3 18h18"/><rect x="5.5" y="8.5" width="4.5" height="4.2" rx="1"/></symbol>
+    <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 12h16M8 6h8M7 19v2m10-2v2m-10-6h1m8 0h1"/></symbol>
+    <symbol id="i-meal" viewBox="0 0 24 24"><path d="M4 3v6c0 3 6 3 6 0V3M7 3v18M19 3c-3 2-4 5-4 10h4m0-10v18"/></symbol>
+    <symbol id="i-shop" viewBox="0 0 24 24"><path d="m2 10 3-6h14l3 6M3 10c0 5 6 5 6 0 0 5 6 5 6 0 0 5 6 5 6 0M4 14v7h16v-7M9 21v-5h5v5M9 10l1-6m5 6-1-6"/></symbol>
+    <symbol id="i-boat" viewBox="0 0 24 24"><path d="M5 12V6h14v6M12 3v3M3 14l9-3 9 3-3 5M3 14l3 5M12 11v7M2 20q2 2 5 0 2.5 2 5 0 2.5 2 5 0 2.5 2 5 0"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 12v9h16v-9M12 7v14"/><rect x="2" y="7" width="20" height="5" rx="1"/><path d="M12 7Q5 8 6 4c1-4 6 1 6 3Zm0 0q7 1 6-3c-1-4-6 1-6 3Z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11a9 8 0 0 1-13 7l-5 2 1-5a9 8 0 1 1 17-4Z"/><path d="M8 10h8m-8 4h5"/></symbol>
+    <symbol id="i-cable" viewBox="0 0 24 24"><path d="m2 6 20-5M12 4v4M4 15h16m-8-7v7"/><rect x="4" y="8" width="16" height="13" rx="4"/></symbol>
+    <symbol id="i-mountain" viewBox="0 0 24 24"><path d="m2 20 8-15 5 9 2-4 5 10Zm5-9 3 2 2-2"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="m4 11 2-6h12l2 6M3 17v3h3v-2m15-1v3h-3v-2"/><rect x="2" y="10" width="20" height="8" rx="3"/><path d="M6 14h2m8 0h2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7L10 14m0-9H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+  </svg>
+  <header class="masthead"><div class="mast-inner">
+    <a class="brand" href="#top" aria-label="湘涵組旅行手冊首頁"><span class="brand-mark"><svg class="icon"><use href="#i-tree"/></svg></span><span>湘涵組旅行手冊</span></a>
+    <nav aria-label="手冊導覽"><a href="#itinerary"><svg class="icon"><use href="#i-book"/></svg>每日行程</a><a href="#members"><svg class="icon"><use href="#i-users"/></svg>組員查詢</a></nav>
+  </div></header>
+  <main class="wrap">
+    <section class="cover" aria-labelledby="trip-title">
+      <div class="cover-art" aria-hidden="true"></div>
+      <div class="cover-copy">
+        <div class="edition" lang="en"><span>✦</span> CHRISTMAS TRAVEL GUIDE</div>
+        <h1 id="trip-title" aria-label="🎄 湘涵組｜南投聖誕遊 🎁"><span class="group-name">湘涵組<span aria-hidden="true"></span></span>南投聖誕遊<span class="holly" aria-hidden="true"></span></h1>
+        <div class="cover-facts">
+          <span><svg class="icon"><use href="#i-cal"/></svg><b>2026.12.25 — 12.26</b></span>
+          <span><svg class="icon"><use href="#i-bed"/></svg>四蒔旅宿</span>
+        </div>
+      </div>
+      <div class="postmark" aria-hidden="true"><b>NANTOU</b><svg class="icon"><use href="#i-mountain"/></svg><small>TAIWAN</small></div>
+    </section>
+
+    <div class="layout">
+      <aside class="side" aria-label="旅行資訊">
+        <section class="ticket" aria-labelledby="meet-title">
+          <div class="ticket-body">
+            <div class="ticket-label"><h2 id="meet-title"><svg class="icon"><use href="#i-pin"/></svg>集合地點</h2><span lang="en">DEPARTURE</span></div>
+            <div class="departure-clock"><time id="meet-time"></time><span id="meet-date"></span></div>
+            <p id="meet-place"></p>
+            <svg class="ticket-bus icon" aria-hidden="true"><use href="#i-bus"/></svg>
+          </div>
+          <div class="ticket-foot"><a id="meet-map" class="departure-map" target="_blank" rel="noopener noreferrer"><span>📍 開啟地圖</span><svg class="icon"><use href="#i-external"/></svg></a></div>
+          <p class="upcoming-summary" id="upcoming-summary" hidden><strong>下一站</strong><span id="upcoming-text"></span></p>
+        </section>
+        <section class="members" id="members" aria-labelledby="members-title">
+          <h2 id="members-title"><svg class="icon"><use href="#i-users"/></svg>組員查詢</h2>
+          <div class="member-links" id="member-links"></div>
+        </section>
+      </aside>
+
+      <section class="itinerary" id="itinerary" aria-labelledby="schedule-title">
+        <div class="section-heading"><div class="heading-main"><svg class="icon"><use href="#i-book"/></svg><h2 id="schedule-title">每日行程</h2></div><span id="count" class="count"></span></div>
+        <div class="tabs" role="tablist" aria-label="行程日期" id="tabs"></div>
+        <div id="schedule-panel" role="tabpanel" tabindex="0"><ol id="timeline" class="timeline"></ol></div>
+      </section>
+    </div>
+  </main>
+  <footer><span><svg class="icon"><use href="#i-tree"/></svg>湘涵組｜南投聖誕遊</span><a href="#top">回到頁首 ↑</a></footer>
+  <dialog id="notice" aria-labelledby="notice-title" aria-describedby="notice-msg"><div class="dialog-content">
+    <span class="notice-icon"><svg class="icon"><use href="#i-chat"/></svg></span>
+    <h2 id="notice-title"></h2><p id="notice-msg">請到小組 LINE 群組查看</p>
+    <form method="dialog"><button autofocus>知道了</button></form>
+  </div></dialog>
+</body>
+</html>
