@@ -265,7 +265,7 @@ function prepareMap() {
     mapAssets = Promise.all([
       loadMapAsset('link', './assets/leaflet/leaflet.css?v=1.9.4'),
       loadMapAsset('script', './assets/leaflet/leaflet.js?v=1.9.4'),
-      loadMapAsset('script', './map-view.js?v=24a5251f47')
+      loadMapAsset('script', './map-view.js?v=cd3dd82ce8')
     ]).catch(error => {
       mapAssets = null;
       throw error;

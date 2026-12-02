@@ -105,3 +105,31 @@ function connectionState() { byId('offline-banner').hidden = navigator.onLine; }
 connectionState();
 window.addEventListener('online', connectionState);
 window.addEventListener('offline', connectionState);
+
+async function enableOffline() {
+  const status = byId('offline-status');
+  if (!('serviceWorker' in navigator) || !['https:','http:'].includes(location.protocol)) {
+    status.textContent = '本次使用一般網頁模式。'; return;
+  }
+  try {
+    const reg = await navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'});
+    const update = byId('apply-update');
+    const offer = () => { if (reg.waiting && navigator.serviceWorker.controller) update.hidden = false; };
+    let applying = false;
+    update.addEventListener('click', () => {
+      if (reg.waiting) { applying = true; reg.waiting.postMessage('activate-update'); }
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (applying) location.reload(); });
+    reg.addEventListener('updatefound', () => {
+      const worker = reg.installing;
+      worker?.addEventListener('statechange', () => {
+        if (worker.state === 'installed') offer();
+        if (worker.state === 'redundant' && !reg.active) status.textContent = '離線資料尚未儲存，仍可使用一般網頁。';
+      });
+    });
+    offer();
+    await navigator.serviceWorker.ready;
+    status.textContent = '離線手冊已備妥 · 資料更新 ' + guide.updated;
+  } catch { status.textContent = '目前使用一般網頁模式。'; }
+}
+enableOffline();
