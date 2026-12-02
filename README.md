@@ -37,3 +37,5 @@ python3 -m http.server 3000 --bind 127.0.0.1
 4. 等待部署完成後，在同頁點選 **Visit site**，將該網址分享到小組 LINE 群組。
 
 之後修改行程或網址並提交至同一個分支，GitHub Pages 會重新部署。
+
+若更改 CSS 或 JavaScript，請一併更新 `index.html` 裡對應網址的 `?v=` 版本值，讓已開過網站的手機載入新檔。
