@@ -11,11 +11,11 @@ const trip = {
     park: 'https://www.google.com/maps/search/?api=1&query=九族文化村+南投縣魚池鄉金天巷45號'
   },
 
-  // 貼上限組員存取的 Google 試算表分頁網址（包含 #gid=…）。
+  // 貼上房間及搭車的 Google 試算表分頁網址（包含 #gid=…）。
   // 權限由 Google 試算表管理。此檔案只儲存網址。
   members: {
-    rooms: '',
-    rides: ''
+    rooms: 'https://docs.google.com/spreadsheets/d/18Rp2FP51-sLqKBWq1KK-ogJiOdXY5wosFSGZyBzU2VI/edit#gid=0',
+    rides: 'https://docs.google.com/spreadsheets/d/18Rp2FP51-sLqKBWq1KK-ogJiOdXY5wosFSGZyBzU2VI/edit#gid=26'
   },
 
   days: [
