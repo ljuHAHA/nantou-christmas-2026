@@ -97,6 +97,7 @@
     actor(right, 'santa', 'waving', '揮手的聖誕老人');
     actor(right, 'santa', 'carrying', '搬禮物的聖誕老人');
     actor(right, 'cookie', 'dancing');
+    prop(right, 'gifts', 'gift-prop');
     const corners = layer(stage, 'peek-window');
     actor(corners, 'santa', 'peeking', '探頭的聖誕老人');
     const lane = layer(stage, 'parade-window');

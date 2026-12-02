@@ -1,12 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 200" preserveAspectRatio="none">
-  <title>冬夜的雪地與聖誕燈串</title>
-  <rect width="1000" height="200" fill="#204b40"/>
-  <g fill="none" stroke="#487063" stroke-width="1.8" stroke-linecap="round"><path d="M0 9q102 48 206-9m587 0q114 42 207 7"/><path d="M30 20v5m41 5v5m42-2v5m45-13v5m685-15v5m53 2v5m48-4v6m40-11v5"/></g>
-  <g fill="#e5bf74" stroke="#604a39" stroke-width="1.2"><ellipse cx="30" cy="26" rx="3" ry="4"/><ellipse cx="71" cy="35" rx="3" ry="4" fill="#e9998b"/><ellipse cx="113" cy="38" rx="3" ry="4"/><ellipse cx="158" cy="31" rx="3" ry="4" fill="#acc7aa"/><ellipse cx="843" cy="21" rx="3" ry="4"/><ellipse cx="896" cy="28" rx="3" ry="4" fill="#e9998b"/><ellipse cx="944" cy="30" rx="3" ry="4"/><ellipse cx="984" cy="25" rx="3" ry="4" fill="#acc7aa"/></g>
-  <g fill="#e9cb8c"><path d="m204 36 2 5 5 2-5 2-2 5-2-5-5-2 5-2zm112 18 2 5 4 1-4 2-2 5-1-5-5-2 5-1zm374-17 2 4 5 2-5 2-2 5-2-5-5-2 5-2zm234 28 1 4 4 1-4 2-1 3-2-3-3-2 3-1z"/></g>
-  <g fill="#b1c5ac"><circle cx="18" cy="74" r="2"/><circle cx="80" cy="56" r="1.8"/><circle cx="245" cy="72" r="2"/><circle cx="280" cy="21" r="1.5"/><circle cx="370" cy="42" r="1.6"/><circle cx="621" cy="37" r="1.6"/><circle cx="661" cy="75" r="2"/><circle cx="748" cy="50" r="1.8"/><circle cx="875" cy="53" r="1.6"/><circle cx="970" cy="81" r="2"/></g>
-  <path d="M0 129q87-30 176-10t140 10q89-22 174 1 89-16 180-8t147-3q84-32 183-7v88H0z" fill="#568879"/>
-  <path d="M0 143q82-28 176-11t182 10q122-11 203 1t167-8q148-34 272-4v69H0z" fill="#b9d7c5"/>
-  <path d="M0 158q90-23 182-10t168 9q102-8 198 1t206-10q140-23 246-4v56H0z" fill="#f1efd9"/>
-  <g fill="none" stroke="#bfd0b5" stroke-width="2.4" stroke-linecap="round"><path d="m16 181 17-1m94-13 12-1m119 19 9-1m125-16 19 1m144 14 15 1m121-13 10 1m168 9 16-2m157-6 15 1"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 120" preserveAspectRatio="none">
+  <title>雪丘與冬日小徑</title>
+  <path d="M0 38Q77 9 165 30t172 12q83-27 161-13t152 2q74-24 150-11v100H0Z" fill="#79a493"/>
+  <path d="M0 57q73-26 166-10t185 9q102-19 198-5t150-9q57-12 101-5v84H0Z" fill="#cee0cd"/>
+  <path d="M0 74q98-22 197-3t194 5q105-18 182-5t148-7q49-9 79-7v63H0Z" fill="#faf3df"/>
+  <g fill="none" stroke="#c0cdb4" stroke-width="2.3" stroke-linecap="round"><path d="m8 101 13-1m69-15h9m105 16 17 2m96-9h11m100 13 12-1m106-14 15 2m93 9h12m104-12h11"/></g>
 </svg>

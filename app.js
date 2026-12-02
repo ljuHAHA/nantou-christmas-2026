@@ -366,14 +366,10 @@ byId('map-mode').addEventListener('click', () => {
   byId('map-scopes').append(button);
 });
 selectDay(activeDay);
-const countDigits = [['DAYS', '天'], ['HOURS', '時'], ['MINUTES', '分'], ['SECONDS', '秒']].map(([code, unit]) => {
+const countDigits = ['天', '小時', '分鐘', '秒'].map(unit => {
   const cell = element('span');
   const value = element('b');
-  const label = element('small');
-  const english = element('i', 'unit-code', code + ' ');
-  english.lang = 'en';
-  label.append(english, element('i', 'unit-word', unit));
-  cell.append(value, label);
+  cell.append(value, element('small', '', unit));
   byId('count-units').append(cell);
   return value;
 });

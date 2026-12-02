@@ -1,7 +1,7 @@
 'use strict';
 
 const guide = {
-  version: '3.2', updated: '2026-12-02',
+  version: '3.3', updated: '2026-12-02',
   gift: {budget: 'NT$500 以上', condition: '全新品、非贈品'},
   packing: [
     {title: '必備物品', items: [['gift', '交換禮物'], ['brush', '牙刷'], ['paste', '牙膏'], ['id', '身分證／健保卡'], ['clothes', '換洗衣物'], ['coat', '保暖外套']]},
