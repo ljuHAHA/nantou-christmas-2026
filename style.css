@@ -323,3 +323,13 @@ footer {gap:8px}footer details p {margin:4px 0;max-width:36em}#version-label {fo
   .map-tools button {flex:1;min-width:44%;text-decoration:none}.map-tools {padding:3px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:380px) {
+  .masthead nav {display:none}
+  .mast-inner {min-height:44px}
+  .cover-facts {flex-direction:row;flex-wrap:wrap;gap:2px 8px}
+  .cover-copy {padding-block:10px}
+  .wrap {padding-top:8px}
+}
+#cover-stay {font:inherit}
+.return-note>.icon {width:1em;height:1em;vertical-align:middle;margin-right:5px}
+.forecast {margin-bottom:12px}.forecast small {display:block;color:var(--muted);margin:4px 0}

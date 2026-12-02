@@ -8,7 +8,6 @@ window.tripMapView = (() => {
   const frame = byId('map-frame');
   const canvas = byId('travel-map');
 
-  // 同一地點的連續活動共用一個站號；完整旅程中，同址標記列出兩天的造訪。
   function external(text, url, className) {
     const link = element('a', className, text);
     link.href = url;
@@ -37,6 +36,11 @@ window.tripMapView = (() => {
       if (first.detail) box.append(element('small', '', first.detail));
       if (place.description) box.append(element('p', '', place.description));
       if (validAmount(first.stayMinutes)) box.append(element('p', '', '預估停留 ' + formatDuration(first.stayMinutes)));
+      else if (stop.events.length > 1) {
+        const day = trip.days[stop.dayIndex];
+        const last = stop.events[stop.events.length - 1];
+        box.append(element('p', '', '同址活動間隔 ' + formatDuration((eventTime(day, last) - eventTime(day, first)) / 60000)));
+      }
       const arrival = element('div', 'popup-arrival', '車程待確認');
       box.append(arrival);
       arrivalText(trip.days[stop.dayIndex], first).then(text => { arrival.textContent = '抵達交通 · ' + text; });
@@ -250,6 +254,7 @@ window.tripMapView = (() => {
         section.append(row);
       }
     }
+    if (section.querySelector('.return-note')) section.querySelector('.return-note').prepend(icon('parking'));
     guide.append(section);
   }
 

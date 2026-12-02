@@ -58,6 +58,7 @@ async function fetchJSON(url, timeout = 10000) {
   } finally { clearTimeout(timer); }
 }
 
+// 同址的連續活動共用站號，保留各筆活動及時間。
 function dayStops(dayIndex) {
   const stops = [];
   for (const event of trip.days[dayIndex].events) {
@@ -106,7 +107,8 @@ function getRoad(stops) {
     const points = stops.map(s => [...trip.places[s.key].coords].reverse().join(',')).join(';');
     const data = await fetchJSON('https://router.project-osrm.org/route/v1/driving/' + points + '?overview=simplified&geometries=geojson&alternatives=false');
     const road = data.routes?.[0];
-    if (data.code !== 'Ok' || data.waypoints?.length !== stops.length || road?.legs?.length !== stops.length - 1 ||
+    if (data.code !== 'Ok' || !Array.isArray(data.waypoints) || data.waypoints.length !== stops.length ||
+        !Array.isArray(road?.legs) || road.legs.length !== stops.length - 1 ||
         road.geometry?.type !== 'LineString' || !Array.isArray(road.geometry.coordinates) || road.geometry.coordinates.length < 2 ||
         !road.geometry.coordinates.every(pair => Array.isArray(pair) && pair.length === 2 &&
           Number.isFinite(pair[0]) && Math.abs(pair[0]) <= 180 && Number.isFinite(pair[1]) && Math.abs(pair[1]) <= 90)) throw new Error('route');

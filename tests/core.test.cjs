@@ -1,0 +1,33 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const files = ['trip-data.js', 'member-data.js', 'guide-data.js', 'travel-core.js'];
+const context = vm.createContext({Intl, Date});
+for (const file of files) vm.runInContext(fs.readFileSync(file,'utf8'), context);
+const run = code => vm.runInContext(code, context);
+test('分鐘與無資料邊界，OSRM 秒只除一次', () => {
+  const cases = [[0,'約 0 分鐘'],[1,'約 1 分鐘'],[7,'約 7 分鐘'],[59,'約 59 分鐘'],[60,'約 1 小時'],[61,'約 1 小時 1 分'],
+    [90,'約 1 小時 30 分'],[120,'約 2 小時'],[137,'約 2 小時 17 分'],[null,'車程待確認'],[undefined,'車程待確認'],[NaN,'車程待確認'],[-1,'車程待確認']];
+  for (const [input,expected] of cases) assert.equal(run('formatDuration(' + String(input) + ')'),expected);
+  assert.equal(run('legText({distance:172750.9,duration:8192.6})'),'172.8 公里｜約 2 小時 17 分');
+  assert.equal(run('legText({distance:null,duration:null})'),'距離待確認｜車程待確認');
+});
+test('依台灣出發秒數與最後一天日期切換', () => {
+  for (const [time,phase] of [['2026-12-25T00:29:59Z','before'],['2026-12-25T00:30:00Z','during'],
+    ['2026-12-25T16:00:00Z','during'],['2026-12-26T09:00:00Z','during'],['2026-12-26T16:00:00Z','after']]) {
+    assert.equal(run('scheduledProgress(new Date("' + time + '")).phase'),phase);
+  }
+  assert.equal(run('scheduledProgress(new Date("2026-12-25T02:00:00Z")).next.time'), '11:00');
+  assert.equal(run('scheduledProgress(new Date("2026-12-25T16:01:00Z")).next.title'), '民宿早餐');
+});
+test('房車名單一致、沒有重複分配；地圖路段符合交通方式', () => {
+  const groups = JSON.parse(run('JSON.stringify(memberAssignments)'));
+  const rooms = groups.rooms.flatMap(g=>g.guests).sort();
+  const cars = groups.rides.flatMap(g=>[g.driver,...g.passengers]).sort();
+  assert.equal(rooms.length,new Set(rooms).size);
+  assert.deepEqual(rooms,cars);
+  for(const ride of groups.rides) for(const name of ride.pickup?.passengers || []) assert.ok(ride.passengers.includes(name));
+  assert.equal(run('dayStops(0).length'),6);
+  assert.equal(run('travelSections(dayStops(1)).map(s=>s.mode).join(",")'),'road,ropeway');
+});

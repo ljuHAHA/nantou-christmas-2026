@@ -184,7 +184,7 @@ function renderPerson() {
     catch (error) { if (error.name !== 'AbortError') await copyText(shareText, box); }
   }));
   const manage = element('div', 'actions');
-  manage.append(actionButton('切換組員', () => { memberSearch.focus(); memberSearch.select(); }),
+  manage.append(actionButton('切換組員', () => { choosePerson(null); memberSearch.focus(); }),
     actionButton('清除我的記錄', () => {
       if (!confirm('清除這台裝置上你的姓名選擇與個人清單？')) return;
       localRecords.set(packKey(), null);

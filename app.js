@@ -25,6 +25,10 @@ function setMapLink(link, event) {
 
 const firstDay = trip.days[0];
 const departure = firstDay.events[0];
+const lastDate = trip.days[trip.days.length - 1].date;
+byId('cover-dates').textContent = firstDay.date.replaceAll('-', '.') + ' — ' +
+  (lastDate.slice(0,4) === firstDay.date.slice(0,4) ? lastDate.slice(5) : lastDate).replaceAll('-', '.');
+byId('cover-stay').textContent = trip.places.hotel.name;
 byId('meet-time').textContent = departure.time;
 byId('meet-time').dateTime = firstDay.date + 'T' + departure.time + ':00+08:00';
 byId('meet-date').textContent = firstDay.label;
@@ -265,7 +269,7 @@ function prepareMap() {
     mapAssets = Promise.all([
       loadMapAsset('link', './assets/leaflet/leaflet.css?v=1.9.4'),
       loadMapAsset('script', './assets/leaflet/leaflet.js?v=1.9.4'),
-      loadMapAsset('script', './map-view.js?v=cd3dd82ce8')
+      loadMapAsset('script', './map-view.js?v=ded30b5aed')
     ]).catch(error => {
       mapAssets = null;
       throw error;
@@ -319,6 +323,9 @@ async function displayMap() {
 }
 
 function changeMode(map) {
+  if (location.hash === '#map' || location.hash === '#itinerary') {
+    history.replaceState(null, '', map ? '#map' : '#itinerary');
+  }
   byId('list-mode').setAttribute('aria-pressed', String(!map));
   byId('map-mode').setAttribute('aria-pressed', String(map));
   byId('count').hidden = map;
@@ -340,7 +347,7 @@ for (const [id,key] of [['map-current','current'],['map-next','next']]) {
     const event = scheduledProgress()[key];
     const i = trip.days.findIndex(day => day.events.includes(event));
     if (i < 0 || !(event.map || event.place)) return;
-    if (scope !== 'all' && scope !== i) { scope = activeDay = i; await displayMap(); }
+    if (scope !== 'all' && scope !== i) { scope = i; selectDay(i); await displayMap(); }
     window.tripMapView?.focusEvent(event);
   });
 }
@@ -353,7 +360,7 @@ byId('map-mode').addEventListener('click', () => {
   button.type = 'button';
   button.addEventListener('click', () => {
     scope = i === trip.days.length ? 'all' : i;
-    if (scope !== 'all') activeDay = scope;
+    if (scope !== 'all') selectDay(scope);
     displayMap();
   });
   byId('map-scopes').append(button);
