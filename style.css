@@ -247,3 +247,9 @@ a.leg-stat {text-decoration:underline}
   .map-scopes button {font-size:.88rem}
 }
 .unlocated {font-size:.87rem;color:var(--muted)}
+.road-legs li {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px;padding:7px 0;border-bottom:1px solid var(--line);margin:0}
+.leg-name {overflow-wrap:anywhere}.leg-stat {display:inline-flex;align-items:center;gap:6px;line-height:1.55}
+.leg-stat .icon {width:17px;height:17px;color:var(--pine)}
+.transport-summary {margin-top:14px;padding:12px 15px;border-left:3px solid #ab925a;background:#f2f0e3;border-radius:4px}
+.transport-summary h4 {margin:0 0 5px}.transport-summary small {display:block;color:var(--muted);margin-top:4px}
+@media(max-width:760px){.road-legs li{grid-template-columns:minmax(0,1fr)}.leg-name{font-weight:650}.leg-stat{width:fit-content;max-width:100%}}

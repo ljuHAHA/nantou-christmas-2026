@@ -92,30 +92,9 @@ for (const [key, title, symbol] of [['rooms', '查房間', 'bed'], ['rides', '�
 }
 memberSearch.addEventListener('input', renderMembers);
 
-const clock = new Intl.DateTimeFormat('sv-SE', {
-  timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
-  hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-});
-function localTime() {
-  const parts = Object.fromEntries(clock.formatToParts(new Date()).map(p => [p.type, p.value]));
-  return {date: [parts.year, parts.month, parts.day].join('-'), time: parts.hour + ':' + parts.minute};
-}
-
 const tabs = byId('tabs');
 const panel = byId('schedule-panel');
 let activeDay = Math.max(0, trip.days.findIndex(day => day.date === localTime().date));
-
-// 行程表、集合卡與地圖共用台灣時間與同一組活動物件。
-function scheduledProgress() {
-  const now = localTime();
-  const day = trip.days.find(item => item.date === now.date);
-  const events = day?.events || [];
-  return {
-    day,
-    current: events.filter(event => event.time <= now.time).pop(),
-    next: events.find(event => event.time > now.time)
-  };
-}
 
 function showUpcoming() {
   const { day, current, next } = scheduledProgress();

@@ -2,7 +2,6 @@
 
 window.tripMapView = (() => {
   const colors = ['#205441', '#993b47'];
-  const routes = new Map();
   const pins = new Map();
   let map, markers, lines, visibleBounds, activeScope, revision = 0;
   let currentEvent, nextEvent, fittedCenter, fittedZoom;
@@ -10,21 +9,6 @@ window.tripMapView = (() => {
   const canvas = byId('travel-map');
 
   // 同一地點的連續活動共用一個站號；完整旅程中，同址標記列出兩天的造訪。
-  function dayStops(dayIndex) {
-    const stops = [];
-    for (const event of trip.days[dayIndex].events) {
-      const key = event.map || event.place;
-      if (!key) continue;
-      let stop = stops[stops.length - 1];
-      if (!stop || key !== stop.key) {
-        stop = {key, dayIndex, number: stops.length + 1, events: []};
-        stops.push(stop);
-      }
-      stop.events.push(event);
-    }
-    return stops;
-  }
-
   function external(text, url, className) {
     const link = element('a', className, text);
     link.href = url;
@@ -140,44 +124,18 @@ window.tripMapView = (() => {
     if ('ResizeObserver' in window) new ResizeObserver(() => map.invalidateSize()).observe(canvas);
   }
 
-  async function roadRoute(stops) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
-    try {
-      const points = stops.map(stop => [...trip.places[stop.key].coords].reverse().join(',')).join(';');
-      const res = await fetch('https://router.project-osrm.org/route/v1/driving/' + points +
-        '?overview=simplified&geometries=geojson&alternatives=false', {signal: controller.signal, credentials: 'omit'});
-      if (!res.ok) throw new Error('road status');
-      const data = await res.json();
-      const road = data.routes?.[0];
-      if (data.code !== 'Ok' || data.waypoints?.length !== stops.length || road?.legs?.length !== stops.length - 1 ||
-          road.geometry?.type !== 'LineString' || !Array.isArray(road.geometry.coordinates) || road.geometry.coordinates.length < 2 ||
-          !road.geometry.coordinates.every(pair => Array.isArray(pair) && pair.length === 2 &&
-            Number.isFinite(pair[0]) && Math.abs(pair[0]) <= 180 && Number.isFinite(pair[1]) && Math.abs(pair[1]) <= 90) ||
-          !road.legs.every(leg => Number.isFinite(leg.distance) && leg.distance >= 0 && Number.isFinite(leg.duration) && leg.duration >= 0)) {
-        throw new Error('road data');
-      }
-      return road;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  function roadSegment(stops, list, dayIndex, renderId) {
+  function roadSegment(stops, list, dayIndex, renderId, updateSummary) {
     if (stops.length < 2) return;
     const coords = stops.map(stop => trip.places[stop.key].coords);
     const items = stops.slice(1).map((to, i) => {
       const li = element('li');
       const estimate = element('span', 'leg-stat', '查詢道路中…');
-      li.append(element('span', '', trip.places[stops[i].key].name + ' → ' + trip.places[to.key].name), estimate);
+      estimate.prepend(icon('car'));
+      li.append(element('span', 'leg-name', trip.places[stops[i].key].name + ' → ' + trip.places[to.key].name), estimate);
       list.append(li);
       return estimate;
     });
-    const key = stops.map(stop => stop.key).join('/');
-    if (!routes.has(key)) {
-      routes.set(key, roadRoute(stops).catch(() => { routes.delete(key); return null; }));
-    }
-    routes.get(key).then(road => {
+    getRoad(stops).then(road => {
       if (renderId !== revision) return;
       const opts = {color: colors[dayIndex], weight: 4, opacity: 0.86, interactive: false};
       if (road) {
@@ -188,17 +146,18 @@ window.tripMapView = (() => {
           if (map.getZoom() === fittedZoom && map.getCenter().equals(fittedCenter) && !canvas.querySelector('.leaflet-popup')) fit();
         }
         road.legs.forEach((leg, i) => {
-          items[i].textContent = (leg.distance / 1000).toFixed(1) + ' 公里 · 約 ' + Math.round(leg.duration / 60) + ' 分';
+          items[i].replaceChildren(icon('car'), document.createTextNode(legText(leg)));
         });
       } else {
         L.polyline(coords, {...opts, weight: 3, dashArray: '1 9'}).addTo(lines);
         byId('road-note').hidden = false;
-        items.forEach(item => { item.textContent = '示意線 · 無法取得車程與距離'; });
+        items.forEach(item => { item.replaceChildren(icon('car'), document.createTextNode(legText(null) + '（示意線）')); });
         const retry = element('button', 'retry-road', '重新查詢道路');
         retry.type = 'button';
-        retry.addEventListener('click', () => show(activeScope));
+        retry.addEventListener('click', () => { clearFailedRoad(stops); show(activeScope); });
         list.after(retry);
       }
+      updateSummary(road?.legs || []);
     });
   }
 
@@ -210,8 +169,9 @@ window.tripMapView = (() => {
       .bindTooltip(cable.name).addTo(markers);
     visibleBounds.extend(cable.terminal);
     const leg = element('li');
-    leg.append(element('span', '', '🚠 日月潭站 ⇄ ' + cable.name),
-      external('纜車單程 ' + cable.km + ' 公里 · 約 ' + cable.minutes + ' 分 ↗', cable.source, 'leg-stat'));
+    const stat = external(formatDistance(cable.km * 1000, 3) + '｜' + formatDuration(cable.minutes) + ' ↗', cable.source, 'leg-stat');
+    stat.prepend(icon('cable'));
+    leg.append(element('span', 'leg-name', '日月潭站 → ' + cable.name), stat);
     list.append(leg);
   }
 
@@ -247,18 +207,32 @@ window.tripMapView = (() => {
     }
     const legs = element('ul', 'road-legs');
     section.append(element('h4', '', '站間交通'), legs);
-    let road = [];
-    for (const stop of stops) {
-      if (stop.events.some(event => event.arrival === 'ropeway') && road.length) {
-        roadSegment(road, legs, dayIndex, renderId);
-        cableSegment(road[road.length - 1], legs);
-        road = [];
-        section.append(element('p', 'return-note',
-          '纜車虛線連接兩端車站。九族文化村的編號標記為園區定位。若回程搭纜車，從九族文化村站搭回日月潭站，再前往停車處。實際停車位置、回程時間及接駁方式待確認。'));
+    const summary = element('div', 'transport-summary');
+    const totals = [];
+    const plan = travelSections(stops);
+    const cables = plan.filter(part => part.mode === 'ropeway');
+    const expected = plan.filter(part => part.mode === 'road').reduce((n, part) => n + part.stops.length - 1, 0);
+    const updateSummary = (results = []) => {
+      totals.push(...results.filter(leg => validAmount(leg?.distance) && validAmount(leg?.duration)));
+      const metres = totals.reduce((sum, leg) => sum + leg.distance, 0) + cables.length * trip.ropeway.km * 1000;
+      const seconds = totals.reduce((sum, leg) => sum + leg.duration, 0);
+      const count = totals.length + cables.length;
+      summary.replaceChildren(element('h4', '', '每日交通摘要'), element('p', '', '已納入 ' + count + ' 段 · 總移動距離 ' + formatDistance(count ? metres : null)),
+        element('p', '', '汽車 ' + totals.length + ' 段 · ' + formatDuration(totals.length ? seconds / 60 : null)));
+      if (cables.length) summary.append(element('p', '', '纜車去程 · ' + formatDistance(trip.ropeway.km * 1000, 3) + '｜' + formatDuration(trip.ropeway.minutes)));
+      if (totals.length < expected || trip.days[dayIndex].events.some(event => !event.map && !event.place)) {
+        summary.append(element('small', '', '部分路段尚未納入，僅加總已有距離與時間的移動。'));
       }
-      road.push(stop);
+      summary.append(element('small', '', '以上為預估交通資訊，實際車程依當日路況為準。'));
+    };
+    updateSummary();
+    for (const part of plan) {
+      if (part.mode === 'road') roadSegment(part.stops, legs, dayIndex, renderId, updateSummary);
+      else cableSegment(part.stops[0], legs);
     }
-    roadSegment(road, legs, dayIndex, renderId);
+    section.append(summary);
+    if (cables.length) section.append(element('p', 'return-note',
+      '纜車虛線連接兩端車站。若回程搭纜車，從九族文化村站搭回日月潭站，再前往停車處。停車位置、回程時間及接駁方式待確認。'));
     const unlocated = trip.days[dayIndex].events.filter(event => !event.map && !event.place);
     if (unlocated.length) {
       section.append(element('h4', '', '未指定定位的行程'));
