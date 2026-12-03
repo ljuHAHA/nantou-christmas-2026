@@ -2,6 +2,14 @@
 
 2026/12/25～12/26 的繁體中文旅行手冊與個人旅行助手。住宿為四蒔旅宿。網站使用靜態 HTML、CSS 和原生 JavaScript，發布於 GitHub Pages 專案子路徑，執行網站無須建置或安裝套件。[開啟網站](https://ljuhaha.github.io/nantou-christmas-2026/)
 
+## 聖誕秘密通關入口
+
+第一次從 LINE 點開連結時，輸入負責人在群組公布的四位數密語即可進入。可貼上或用數字鍵盤輸入，點眼睛能顯示或遮住數字。七天內用同一瀏覽器重開會直接回到手冊。從地圖、行李清單或組員查詢的連結進入，通關後會回到該區塊。頁尾「登出旅行手冊」只清除通關記錄，已選的組員、行李和禮物勾選都會保留。
+
+`entry.js` 開頭的 `pass` 集中設定共用密語、通關版本和七天期限。更換密語時也請提高 `version`，讓舊記錄失效，再執行 `tools/release.py`。本機儲存鍵 `nantou.travel.entry` 只含版本、通關和到期時間。每次進站、回到分頁及到期時都會核對記錄。瀏覽器停用本機儲存時，通關在目前開啟的頁面有效。
+
+**公開範圍。** 入口控制一般瀏覽流程。GitHub Pages 的靜態檔案與 Git 歷史仍然公開，本機通關記錄也可被修改。現有名單包含已同意公開的名字、房間、車輛、車站接送及提早返程安排。PIN 驗證在裝置上完成。若這些分配日後需要保密，應移至私人資料來源，由 Cloudflare Workers 等伺服器核對身分、限制嘗試次數並以安全 Session 提供資料。同時檢視過去的 Git 歷史、既有網址與已下載的離線副本。
+
 ## 組員怎麼用
 
 - 首頁可查看台灣時間的出發倒數、08:30 集合卡與導航。旅行期間會顯示目前活動、下一站、剩餘時間及已知的交通估算。
@@ -25,6 +33,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | --- | --- |
 | `trip-data.js` | `trip.days` 為日期與行程的唯一來源。`trip.maps` 管理原有的八個 Google Maps 連結。`trip.places` 儲存同一代號的名稱、座標、Place ID、照片及來源。`trip.ropeway` 儲存纜車端站及單程資料。 |
 | `member-data.js` | `memberAssignments.rooms` 記錄房號、房型與姓名。`rides` 依現有順序編車號，記錄司機、乘客及適用的 `pickup`。回程沿用去程名單；有異動的車在 `returnChange` 記錄回程司機及提早返程安排。 |
+| `entry.js`、`entry.css`、`assets/christmas/invitation.svg`、`bough.svg` | 邀請卡、輸入與通關狀態、登出及場景。角色共用原有 `cast.svg`。 |
 | `guide-data.js` | 顯示版本與更新日期、禮物要求、預設清單、旅宿備品、天氣地區及已取得公開同意的回憶網址。 |
 | `index.html`、`style.css`、`assets/` | 手冊結構、手機導覽、聖誕插畫與本機圖示。 |
 | `travel-core.js` | 台灣時間、活動階段、共用格式化、依行程產生的移動路段、具逾時及請求共用的道路查詢。 |
@@ -48,13 +57,15 @@ python3 -m http.server 3000 --bind 127.0.0.1
 
 天氣向 Open-Meteo 查水里及日月潭代表地點，僅查距今天 0～15 天內的活動日。超出範圍會說明預報尚未開放；查詢失敗提供中央氣象署入口。畫面更新時間是成功取得資料的台灣時間。API 不會收到組員姓名或清單。[Open-Meteo](https://open-meteo.com/en/docs)
 
-先連網開啟一次，確認頁尾「離線手冊已備妥」，之後即可離線查集合、行程、房車與清單。iPhone Safari 可按「分享 → 加入主畫面」。Service Worker 的 scope 限本專案；只預存同站手冊與圖示。圖磚、OSRM、照片、天氣與外部導航均未加入應用程式快取。頁尾遇有等待啟用的新版會顯示「套用新版」，關閉舊頁後重開亦可更新。
+入口會先準備本機離線檔案，手冊、地圖與天氣功能在通關後才初始化。先連網開啟一次，確認頁尾「離線手冊已備妥」，之後即可離線查集合、行程、房車與清單。iPhone Safari 可按「分享 → 加入主畫面」。Service Worker 的 scope 限本專案；只預存同站手冊與圖示。圖磚、OSRM、照片、天氣與外部導航均未加入應用程式快取。頁尾遇有等待啟用的新版會顯示「套用新版」，關閉舊頁後重開亦可更新。
+
+從 3.4 升級時，請至少連網重開一次，讓新版離線入口取代舊快取。一直離線的舊版裝置需在下次連線後才能取得這項更新。
 
 ## 發布與驗證
 
 1. 更新 `guide-data.js` 中的版本、資料日期，並記錄到 CHANGELOG。
 2. 修改檔案後執行 `python3 tools/release.py`。此工具更新首頁及延遲腳本的內容雜湊，並按本機檔案內容更新離線快取版本與路徑。執行靜態網站無須執行此工具。
-3. 可用 `node --test tests/core.test.cjs` 執行核心測試，再依回歸清單驗證操作及手機畫面。
+3. 可用 `node --test tests/core.test.cjs` 執行核心測試，再依回歸清單驗證操作及手機畫面。已安裝 Python Playwright 的測試環境可執行 `python3 tests/entry_flow.py --engine webkit` 或 `--engine chromium`。測試預設使用本機 3000 埠，可加 `--url` 指定子路徑、`--screenshots 目錄` 輸出三張實際操作截圖。
 4. 提交至 `main`。在 GitHub **Settings → Pages → Deploy from a branch** 選擇 **main / (root)**。部署成功後從原網址開啟並驗證。
 
 [完整回歸清單與測試結果](REGRESSION.md) · [Revision History](CHANGELOG.md)

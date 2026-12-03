@@ -46,6 +46,8 @@ def check(browser, url, width, height):
         page = context.new_page()
         page.clock.set_fixed_time(datetime.fromisoformat("2026-12-02T12:00:00+08:00"))
         page.goto(url)
+        page.locator("#entry-pin").fill("1425")
+        page.locator("#handbook").wait_for()
         timer = page.locator("#count-units")
         page.locator(".actor-running").wait_for()
         assert timer.locator("small").all_text_contents() == ["天", "小時", "分鐘", "秒"]
