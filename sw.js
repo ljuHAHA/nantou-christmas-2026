@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = '85793a9b3e8a';
+const RELEASE = 'f760783064bb';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -13,11 +13,11 @@ const SHELL = [
   "assets/apple-touch.png",
   "style.css?v=ce7256cef6",
   "trip-data.js?v=29913539ad",
-  "member-data.js?v=3ec42af4bd",
-  "guide-data.js?v=ec46a81d95",
+  "member-data.js?v=64d9538c61",
+  "guide-data.js?v=f921387f15",
   "travel-core.js?v=d47311f39b",
-  "app.js?v=6387bfaa6f",
-  "personal.js?v=7c4dc39c99",
+  "app.js?v=1173476640",
+  "personal.js?v=c1fbf008cb",
   "guide-ui.js?v=0eef0564cc",
   "weather.js?v=ddac5bdb1b"
 ];

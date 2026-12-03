@@ -65,10 +65,14 @@ function travelCardFor(name) {
   const ride = memberAssignments.rides.find(group => group.driver === name || group.passengers.includes(name));
   const pickup = ride?.pickup?.passengers.includes(name) ? ride.pickup : null;
   const vehicle = ride ? '第 ' + (memberAssignments.rides.indexOf(ride) + 1) + ' 車' : '待確認';
+  const crew = ride && returnCrewFor(ride);
+  const returnsEarly = name === crew?.earlyReturn?.name;
+  const returnRide = returnsEarly ? crew.earlyReturn.plan : crew ? vehicle + ' · 司機 ' + crew.driver : '待確認';
   const place = pickup ? pickup.place : trip.places[departure.map].name;
   const maps = pickup ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place) : trip.maps[departure.map];
   return {
-    name, vehicle, driver: ride?.driver || '待確認', returnRide: '回程分車待確認',
+    name, vehicle, driver: ride?.driver || '待確認', returnRide,
+    returnCompanions: crew && !returnsEarly ? [crew.driver, ...crew.passengers].filter(n => n !== name).join('、') || '無' : null,
     companions: ride ? [ride.driver, ...ride.passengers].filter(n => n !== name).join('、') : '待確認',
     room: room ? room.number + ' ' + room.type : '待確認',
     roommates: room ? room.guests.filter(n => n !== name).join('、') : '待確認',
@@ -168,7 +172,9 @@ function renderPerson() {
   box.append(element('h3', '', info.name + '的旅行卡'));
   const list = element('dl', 'personal-facts');
   const rows = [['集合', info.meeting + ' · ' + info.place], ['去程', info.vehicle + ' · 司機 ' + info.driver],
-    ['同車', info.companions], ['回程', info.returnRide], ['住宿', info.room], ['室友', info.roommates]];
+    ['去程同車', info.companions], ['回程', info.returnRide]];
+  if (info.returnCompanions) rows.push(['回程同車', info.returnCompanions === info.companions ? '同去程' : info.returnCompanions]);
+  rows.push(['住宿', info.room], ['室友', info.roommates]);
   if (info.pickup) rows.push(['接送', info.pickup]);
   for (const [key,value] of rows) list.append(element('dt', '', key), element('dd', '', value));
   const nav = element('a', 'map-link', '集合地點導航 ↗');
@@ -176,7 +182,7 @@ function renderPerson() {
   const progress = element('a', 'plain-action');
   progress.id = 'personal-progress'; progress.href = '#packing';
   const shareText = [info.name + '的南投聖誕遊', '集合：' + info.meeting + ' · ' + info.place,
-    '去程：' + info.vehicle + ' · 司機 ' + info.driver, info.returnRide, '住宿：' + info.room, info.maps].join('\n');
+    '去程：' + info.vehicle + ' · 司機 ' + info.driver, '回程：' + info.returnRide, '住宿：' + info.room, info.maps].join('\n');
   const actions = element('div', 'actions');
   actions.append(actionButton('複製我的旅行資訊', () => copyText(shareText, box)));
   if (navigator.share) actions.append(actionButton('分享', async () => {

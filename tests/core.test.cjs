@@ -31,3 +31,22 @@ test('房車名單一致、沒有重複分配；地圖路段符合交通方式',
   assert.equal(run('dayStops(0).length'),6);
   assert.equal(run('travelSections(dayStops(1)).map(s=>s.mode).join(",")'),'road,ropeway');
 });
+
+test('五車回程名單只調整第 3 車，提早返程者與團體乘車者互斥', () => {
+  const outbound = JSON.parse(run('JSON.stringify(memberAssignments.rides)'));
+  const returning = JSON.parse(run('JSON.stringify(memberAssignments.rides.map(returnCrewFor))'));
+  assert.equal(outbound[2].driver, '柏致');
+  assert.deepEqual(outbound[2].passengers, ['以勒', '輝雄', '長樂']);
+  assert.deepEqual(returning[2], {
+    driver: '長樂', passengers: ['以勒', '輝雄'],
+    earlyReturn: {name: '柏致', plan: '第二天早上搭車回高雄'}
+  });
+  for (const i of [0, 1, 3, 4]) {
+    assert.equal(returning[i].driver, outbound[i].driver);
+    assert.deepEqual(returning[i].passengers, outbound[i].passengers);
+  }
+  const groupReturn = returning.flatMap(ride => [ride.driver, ...ride.passengers]);
+  assert.equal(groupReturn.length, 18);
+  assert.equal(new Set(groupReturn).size, 18);
+  assert.ok(!groupReturn.includes('柏致'));
+});

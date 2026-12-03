@@ -55,16 +55,28 @@ function renderMembers() {
     if (isRoom) {
       heading.append(element('span', 'room-number', group.number), element('span', 'room-type', group.type));
     } else {
-      heading.append(element('span', 'roster-label', '駕駛'), document.createTextNode(group.driver));
+      const number = memberAssignments.rides.indexOf(group) + 1;
+      card.append(element('p', 'allocation-detail', '第 ' + number + ' 車'));
+      heading.append(element('span', 'roster-label', '去程駕駛'), document.createTextNode(group.driver));
     }
     const people = element('p', 'member-names');
-    if (!isRoom) people.append(element('span', 'roster-label', '乘客'));
+    if (!isRoom) people.append(element('span', 'roster-label', '去程乘客'));
     people.append(document.createTextNode((isRoom ? group.guests : group.passengers).join('、')));
     card.append(heading, people);
     if (isMine) card.append(element('span', 'mine-label', isRoom ? '我的房間' : '我的車輛'));
-    const number = memberAssignments.rides.indexOf(group) + 1;
-    card.append(element('p', 'allocation-detail', isRoom ? '入住 ' + names.length + ' 人' :
-      '第 ' + number + ' 車 · 去程分配｜回程待確認'));
+    if (isRoom) {
+      card.append(element('p', 'allocation-detail', '入住 ' + names.length + ' 人'));
+    } else if (group.returnChange) {
+      const crew = returnCrewFor(group);
+      for (const [label, value] of [['回程駕駛', crew.driver], ['回程乘客', crew.passengers.join('、') || '無']]) {
+        const row = element('p', 'member-names');
+        row.append(element('span', 'roster-label', label), document.createTextNode(value));
+        card.append(row);
+      }
+      if (crew.earlyReturn) card.append(element('p', 'pickup-note', crew.earlyReturn.name + '：' + crew.earlyReturn.plan + '。'));
+    } else {
+      card.append(element('p', 'allocation-detail', '回程駕駛與乘客同去程'));
+    }
     if (!isRoom) card.append(element('p', 'allocation-detail', '團體出發 ' + departure.time + ' · ' + trip.places[departure.map].name +
       (group.pickup ? '；車站接送時間待確認。' : '')));
     if (!isRoom && group.pickup) {
