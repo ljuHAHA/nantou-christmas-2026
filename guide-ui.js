@@ -38,6 +38,7 @@ function openDestination() {
   if (id === 'map' && byId('map-panel').hidden) changeMode(true);
   if (id === 'itinerary' && !byId('map-panel').hidden) changeMode(false);
   if (id === 'member-links' && memberPanel.hidden) byId('lookup-rides').click();
+  if ((id === 'lookup-rooms' || id === 'lookup-rides') && node.getAttribute('aria-expanded') !== 'true') node.click();
   if (node.tagName === 'DETAILS') node.open = true;
   if (id === 'christmas') node.querySelector('details').open = true;
   node.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
@@ -50,8 +51,10 @@ document.addEventListener('click', event => {
 window.addEventListener('hashchange', openDestination);
 byId('list-mode').addEventListener('click', syncNavigation);
 byId('map-mode').addEventListener('click', syncNavigation);
-if (location.hash) requestAnimationFrame(openDestination);
-else syncNavigation();
+document.addEventListener('handbook-open', () => {
+  if (location.hash) openDestination();
+  else syncNavigation();
+}, {once: true});
 
 const fuel = byId('fuel-form');
 function fuelSummary(oil, people, other) {
@@ -112,7 +115,8 @@ async function enableOffline() {
     status.textContent = '本次使用一般網頁模式。'; return;
   }
   try {
-    const reg = await navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'});
+    const reg = await handbookRegistration;
+    if (!reg) { status.textContent = '目前使用一般網頁模式。'; return; }
     const update = byId('apply-update');
     const offer = () => { if (reg.waiting && navigator.serviceWorker.controller) update.hidden = false; };
     let applying = false;

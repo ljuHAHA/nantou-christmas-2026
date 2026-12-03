@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 160" fill="none">
+  <g stroke="#b8c8a9" stroke-width="2" stroke-linecap="round"><path d="M-8 10Q85 62 231 16M22 27q35 42 81 73M66 40q37 26 76 35"/>
+  <path id="needles" d="m10 20 10-14m-2 20L11 8m17 24 18-18m-13 19L27 8m20 30 20-19m-10 19 1-20m15 23 19-18m-8 18 3-21m14 19 17-17m-5 17 4-20m16 16 12-18m-2 16 5-19m16 14 10-18m3 16 6-16m12 9 7-13M37 45l-15-2m26 12-21-1m32 12-15-1m24 10-17 1m26 6-14 2m16-31 7 13m6-9 9 15m3-12 11 13m3-9 13 10"/></g>
+  <g fill="#bd7c76"><circle cx="29" cy="30" r="5"/><circle cx="39" cy="32" r="4"/><circle cx="33" cy="38" r="4.2"/></g>
+</svg>

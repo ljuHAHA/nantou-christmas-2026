@@ -15,7 +15,7 @@ html = re.sub(r'(?<=\./)([\w./-]+\.(?:js|css|svg))\?v=[\w.-]+', lambda m: m[1] +
 index.write_text(html)
 files = ['index.html', 'offline.html', 'manifest.webmanifest', 'assets/nantou.webp', 'assets/favicon.svg',
          'assets/app-192.png', 'assets/app-512.png', 'assets/apple-touch.png']
-references = re.findall(r'(?:src|href|data-sprite)="\./([^"]+\?v=[a-f0-9]+)"', html)
+references = list(dict.fromkeys(re.findall(r'(?:src|href|data-sprite)="\./([^"]+\?v=[a-f0-9]+)(?:#[^"]*)?"', html)))
 art = [path for path in references if path.startswith('assets/christmas/')]
 files += [path for path in references if path not in art]
 version = hashlib.sha256(''.join(hash_file(f.split('?')[0]) for f in files + art).encode()).hexdigest()[:12]

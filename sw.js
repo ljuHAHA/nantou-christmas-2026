@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = 'f760783064bb';
+const RELEASE = '8100256005b3';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -12,20 +12,24 @@ const SHELL = [
   "assets/app-512.png",
   "assets/apple-touch.png",
   "style.css?v=ce7256cef6",
+  "entry.css?v=5cfdf23216",
+  "entry.js?v=ad41a3f41a",
   "trip-data.js?v=29913539ad",
   "member-data.js?v=64d9538c61",
-  "guide-data.js?v=f921387f15",
+  "guide-data.js?v=0852edb2e0",
   "travel-core.js?v=d47311f39b",
   "app.js?v=1173476640",
   "personal.js?v=c1fbf008cb",
-  "guide-ui.js?v=0eef0564cc",
-  "weather.js?v=ddac5bdb1b"
+  "guide-ui.js?v=ad24fe4971",
+  "weather.js?v=0f2d240834"
 ];
 const ART = [
-  "assets/christmas/park.js?v=a4766bb61e",
+  "assets/christmas/bough.svg?v=01cff8738a",
+  "assets/christmas/invitation.svg?v=ff6ed2b557",
   "assets/christmas/cast.svg?v=f455532a9f",
   "assets/christmas/lights.svg?v=4b12dff27c",
-  "assets/christmas/night.svg?v=6c15f8971b"
+  "assets/christmas/night.svg?v=6c15f8971b",
+  "assets/christmas/park.js?v=a4766bb61e"
 ];
 const base = self.registration.scope;
 const prefix = 'nantou-handbook:' + base + ':';
@@ -59,7 +63,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || !request.url.startsWith(base)) return;
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
-      try { return await fetch(request); }
+      try { return await fetch(request, {cache:'no-cache'}); }
       catch {
         const cache = await caches.open(cacheName);
         const path = new URL(request.url).pathname;

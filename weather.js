@@ -71,5 +71,6 @@
     } finally { busy = false; }
   }
   section.addEventListener('toggle', () => loadForecast());
+  if (section.open) loadForecast();
   document.addEventListener('tripclock', () => loadForecast());
 })();
