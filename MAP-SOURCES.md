@@ -1,26 +1,24 @@
 # 景點定位與路線來源
 
-2026-12-02 依行程原有的 Google Maps 搜尋名稱、地址或餐廳 CID，逐筆核對地點名稱、地點標記與 Place ID。下表座標採 WGS84，順序為緯度、經度。園區、碼頭、旅宿及教會的標記代表該場所。主辦人指定的停車格或會合入口應另外核對。
+2026-12-06 逐一展開三個新版短連結，依目的地的 Google Maps CID 對照地點名稱、店址與嵌入地圖的地點標記。下表座標採 WGS84，順序為緯度、經度。園區、碼頭、旅宿及教會的標記代表該場所。主辦人指定的停車格或會合入口應另外核對。
 
 | 地點 | 地點標記 | 核對定位 |
 | --- | --- | --- |
 | 高雄福氣教會 | 22.6945300, 120.3207384 | [Google Maps](https://maps.google.com/?cid=13486964925539686652) · [教會場地圖](https://www.blessing.org.tw/教會場地圖) |
 | 素萍小吃 | 23.8126362, 120.8550248 | [Google Maps](https://maps.google.com/?cid=10001406269803704643) |
-| 車埕老街 | 23.8333429, 120.8651062 | [Google Maps](https://maps.google.com/?cid=9334922903523226281) |
-| 伊達邵碼頭 | 23.8497400, 120.9296700 | [Google Maps](https://maps.google.com/?cid=16747491732745082392) · [日月潭國家風景區管理處](https://www.sunmoonlake.gov.tw/attractions/Attractions?A=20&Id=149) |
 | 四蒔旅宿 | 23.8933759, 120.9250044 | [Google Maps](https://maps.google.com/?cid=10832251828577549673) · [旅宿交通](https://www.fourth.com.tw/traffic.html) |
-| 131多肉花園餐廳 | 23.9037910, 120.9280996 | [主辦人提供的 Google Maps CID](https://www.google.com.tw/maps?cid=15891518478588088121) |
-| 日月潭纜車站 | 23.8521300, 120.9347500 | [Google Maps](https://maps.google.com/?cid=15307186493046532661) · [日月潭國家風景區管理處](https://www.sunmoonlake.gov.tw/attractions/Attractions?A=20&Id=58) |
-| 九族文化村 | 23.8653282, 120.9481868 | [Google Maps](https://maps.google.com/?cid=6309477748438353094) · [日月潭國家風景區管理處](https://www.sunmoonlake.gov.tw/attractions/Attractions?A=20&Id=13) |
-| 九族文化村站（觀山樓） | 23.8605550, 120.9507440 | [Google Maps 纜車端站](https://maps.google.com/?cid=15234924419794872342) |
+| 捷安特日月潭站（水社中山路163號 B1） | 23.8662042, 120.9109611 | [租車地點](https://maps.app.goo.gl/e8tEWtEx5CigUJ8k6?g_st=ic) |
+| 梨子 崇德店（北屯區崇德路三段1號） | 24.1818373, 120.6857140 | [餐廳定位](https://maps.app.goo.gl/Ky1RFCyMcwF39EzK8?g_st=ic) |
+| 131多肉花園餐廳（魚池街798-1號） | 23.9037910, 120.9280996 | [主辦人提供的 Google Maps CID](https://maps.app.goo.gl/qQZPMcvLq65ax7Fi7?g_st=ic) |
 
 ## 交通資料
 
 - 道路使用 OSRM 的 driving 服務，以各站的座標依序取得道路幾何、每段距離（公尺）與時間（秒）。畫面顯示公里及約略分鐘，未含停留、塞車或各車接送的繞行。地點標記維持原位，道路端點則使用服務找到的可行駛道路。[OSRM 文件](https://project-osrm.org/docs/v5.24.0/api/#route-service)
-- 纜車虛線連接日月潭站與九族文化村站。業者公布單程全長 1,877 公尺，日月潭國家風景區管理處列單程約 7 分鐘。虛線呈現兩端關係，未逐一標繪支柱。園區定位另以編號標記呈現。[纜車介紹](https://www.ropeway.com.tw/page/about/index.aspx?kind=32) · [管理處交通資訊](https://www.sunmoonlake.gov.tw/zh-tw/explore/ArticlesCollapsed?a=52)
-- 回程若搭纜車，可循原線回日月潭站。停車處、回程時間、接駁方式及返回高雄的實際終點仍待主辦人確認，網站未估算這些路段。
 - 底圖由 OpenStreetMap 提供。地圖支援套件 Leaflet 1.9.4 隨專案提供。[OpenStreetMap 版權](https://www.openstreetmap.org/copyright) · [Leaflet 授權](assets/leaflet/LICENSE)
+
+- 日月潭活動標出租車店。集合入口、路線、租金、里程及晚餐後返宿安排待確認。台中白天行程及回高雄終點未定，路由查詢只涵蓋順序相連且已定位的汽車路段。
 
 ## 照片
 
-照片按標記開啟時才向來源網站讀取。教會、素萍小吃、四蒔旅宿與 131多肉花園餐廳採各自 Google Maps 地點照片。車埕老街採南投旅遊網文章所列 @ying____jun 照片。伊達邵碼頭、日月潭纜車與九族文化村使用日月潭國家風景區管理處各景點照片。每個彈窗保留來源連結，原圖網址及署名集中在 `trip.places`。[車埕一日遊](https://travel.nantou.gov.tw/article/車埕一日遊/)
+- 向山自行車道照片由陳春寶拍攝，製作單位為交通部觀光署日月潭國家風景區管理處。來源註明完全授權，依政府資料開放授權條款第 1 版使用。此處縮小並轉為 WebP，照片呈現日月潭車道風景，當天路線依現場安排。[原圖與授權資訊](https://media.taiwan.net.tw/zh-tw/portal/media/collection/42454_ph_20230705) · [政府資料開放授權條款](https://data.gov.tw/license)
+- 梨子崇德店使用臺中市政府觀光旅遊局同一店家的旅遊網照片，連回來源。教會、素萍小吃、四蒔旅宿與 131多肉花園餐廳沿用已核對的 Google Maps 地點照片。外部照片無法連線時，活動名稱、地址及導航入口仍可查閱。[梨子咖啡館崇德店](https://www.taichung.travel/zh-tw/shop/consume/3705)

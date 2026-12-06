@@ -1,5 +1,23 @@
 # 旅行助手回歸清單
 
+## 3.6 行程、交通與神秘禮物任務
+
+2026-12-06 以 Playwright 實際操作 Chromium 與 WebKit。瀏覽器模擬手機尺寸，測試裝置時區包含洛杉磯。
+
+| 結果 | 驗收項目 |
+| --- | --- |
+| PASS | 320、360、375、390、430 及 1200px 都能切換 7 筆／6 筆行程，查看兩張活動卡。檢查卷軸寬度、長標題、時間、倒數球、暫停與正常操作的瀏覽器錯誤。 |
+| PASS | 日月潭場景載入授權實景照。新短連結逐筆展開，與 Google Maps 同一 CID 的內嵌地點名稱、地址及標記座標核對。亦已連線讀取兩家餐廳的照片。 |
+| PASS | 兩日及全程地圖分別有 5、2、6 個地點標記。第二天住宿及晚餐各有定位，中間保留未公布的空段。OSRM 實際取得四段汽車路線。模擬 OSRM 503 時改示意線與待確認數值，模擬地圖腳本載入失敗仍能切回時間軸及開啟導航連結。 |
+| PASS | 台灣日期的全部提醒區間與邊界、出發前第三日通關提示、查看任務、關閉、Esc、當日重開、隔日重開、完成者免催促。兩個勾選入口共用狀態，訪客與組員各自保存。舊勾選與自訂物品經重新整理仍可讀取。 |
+| PASS | 3.5 → 3.6 實際 Service Worker 更新、舊快取清除、通關與組員選擇保留。離線重開可讀兩日行程、租車活動照片、房間與清單。 |
+| PASS | PIN 正誤、倒數球文字幾何、減少動態、每日行程、姓名查詢、第三車回程司機、六房五車資料一致性、油資計算及手機底部導覽。 |
+| Not Tested | 實體 iPhone Safari、Android Chrome、LINE 內建瀏覽器及實機動畫幀率。未實地走訪店家入口與停車處。 |
+
+重跑日期與路段測試可使用 `node --test tests/core.test.cjs`。啟動本機預覽後，`python tests/trip_update.py http://localhost:3000/ --engine webkit` 可檢查新功能。也可改用 `--engine chromium`，加上 `--screens 目錄` 留存畫面。外部路由成功案例需要網路。
+
+[首頁禮物提醒](docs/preview/gift-home.webp) · [自行車行程](docs/preview/cycling.webp) · [台中驚喜行程](docs/preview/surprise.webp) · [三日前提醒](docs/preview/reminder.webp)
+
 ## 3.5 聖誕秘密通關入口
 
 2026-12-03 使用 Playwright 驅動 WebKit 與 Chromium。PIN 驗收可用 `tests/entry_flow.py` 重跑。
