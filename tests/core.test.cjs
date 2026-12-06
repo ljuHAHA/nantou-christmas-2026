@@ -29,38 +29,35 @@ test('房車名單一致、沒有重複分配；地圖路段符合交通方式',
   assert.deepEqual(rooms,cars);
   for(const ride of groups.rides) for(const name of ride.pickup?.passengers || []) assert.ok(ride.passengers.includes(name));
   assert.equal(run('dayStops(0).length'),5);
-  assert.equal(run('travelSections(dayStops(1)).length'),0);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(travelSections(dayStops(1))[0].stops.map(s=>s.key))')),['hotel','craft','green','pear']);
 });
 
-test('五車回程名單只調整第 3 車，提早返程者與團體乘車者互斥', () => {
-  const outbound = JSON.parse(run('JSON.stringify(memberAssignments.rides)'));
-  const returning = JSON.parse(run('JSON.stringify(memberAssignments.rides.map(returnCrewFor))'));
-  assert.equal(outbound[2].driver, '柏致');
-  assert.deepEqual(outbound[2].passengers, ['以勒', '輝雄', '長樂']);
-  assert.deepEqual(returning[2], {
-    driver: '長樂', passengers: ['以勒', '輝雄'],
-    earlyReturn: {name: '柏致', plan: '第二天早上搭車回高雄'}
-  });
-  for (const i of [0, 1, 3, 4]) {
-    assert.equal(returning[i].driver, outbound[i].driver);
-    assert.deepEqual(returning[i].passengers, outbound[i].passengers);
-  }
-  const groupReturn = returning.flatMap(ride => [ride.driver, ...ride.passengers]);
-  assert.equal(groupReturn.length, 18);
-  assert.equal(new Set(groupReturn).size, 18);
-  assert.ok(!groupReturn.includes('柏致'));
+test('去回程依方向核對名單、換車、下車及統計', () => {
+  const check = expression => JSON.parse(run('JSON.stringify(' + expression + ')'));
+  const roster = check('memberAssignments.rooms.flatMap(r=>r.guests)');
+  const outbound = check('memberAssignments.rides.flatMap(occupants)');
+  const returning = check('memberAssignments.returnRides.flatMap(occupants)');
+  assert.deepEqual(outbound.slice().sort(),roster.slice().sort());
+  assert.equal(new Set(returning).size,returning.length);
+  assert.ok(returning.every(name=>roster.includes(name)));
+  assert.deepEqual(roster.filter(name=>!returning.includes(name)).sort(),['孟穎','柏致']);
+  assert.deepEqual(check("rideStats('rides')"),{cars:5,drivers:5,passengers:14,total:19,dropped:0,continuing:19});
+  assert.deepEqual(check("rideStats('returnRides')"),{cars:4,drivers:4,passengers:13,total:17,dropped:3,continuing:14});
+  assert.deepEqual(check("rideFor('昱均','returnRides').dropoff.passengers"),['哲宇','德琳','昱均']);
+  assert.deepEqual(check("rideFor('長樂','returnRides').passengers"),['輝雄','怡約','以勒']);
+  assert.deepEqual(check("memberAssignments.returnRides.flatMap(occupants).filter(n=>rideFor(n,'rides').driver!==rideFor(n,'returnRides').driver)").sort(),
+    ['千瑜','以勒','輝雄','長樂','怡約','昱均'].sort());
 });
-
 test('新版行程的時間、地點與統計斷點', () => {
-  assert.equal(run('trip.days.map(d=>d.events.length).join("/")'),'7/6');
+  assert.equal(run('trip.days.map(d=>d.events.length).join("/")'),'7/8');
   assert.equal(run('dayStops(0).map(s=>s.key).join("/")'),'church/lunch/bike/hotel/dinner');
-  assert.equal(run('dayStops(1).map(s=>s.key).join("/")'),'hotel/pear');
+  assert.equal(run('dayStops(1).map(s=>s.key).join("/")'),'hotel/craft/green/pear');
   assert.equal(run('travelSections(dayStops(0))[0].stops.length-1'),4);
-  assert.equal(run('trip.days[1].events[4].minimum'),500);
+  assert.equal(run('trip.days[1].events[6].minimum'),500);
   for (const [instant, current, next] of [
     ['2026-12-25T19:00:00+08:00','晚餐｜131多肉花園餐廳','聖誕交換禮物'],
-    ['2026-12-26T13:30:00+08:00','出發前往台中','台中聖誕驚喜行程・敬請期待'],
-    ['2026-12-26T18:00:00+08:00','晚餐｜梨子 崇德店','返回高雄']
+    ['2026-12-26T13:30:00+08:00','刻一棵自己的聖誕樹','出發勤美遛一遛'],
+    ['2026-12-26T18:00:00+08:00','晚餐｜梨子咖啡 崇德店','出發返回高雄']
   ]) {
     const state=run('scheduledProgress(new Date("'+instant+'"))');
     assert.equal(state.current.title,current);

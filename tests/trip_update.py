@@ -48,7 +48,7 @@ def check_pages(browser):
         assert '13:00' in p.locator('#timeline .stop-time').nth(2).text_content()
         assert '暫定' in p.locator('#timeline .stop-time').nth(2).text_content()
         assert '19:00' in p.locator('#timeline .stop-time').nth(4).text_content()
-        assert p.locator('.bike-insert img').get_attribute('alt')=='向山自行車道風景'
+        assert p.locator('.bike-insert img').first.get_attribute('alt')=='向山自行車道風景'
         p.locator('.bike-insert').scroll_into_view_if_needed()
         p.wait_for_function("document.querySelector('.bike-insert img')?.naturalWidth>0")
         assert_layout(p)
@@ -59,14 +59,14 @@ def check_pages(browser):
             shot(p,'gift-home-390','#christmas')
             shot(p,'cycling-390','.bike-insert')
         p.locator('#tab-1').click()
-        assert p.locator('#timeline > li').count()==6
+        assert p.locator('#timeline > li').count()==8
         assert '九族' not in p.locator('#timeline').inner_text()
-        assert '台中聖誕驚喜之旅' in p.locator('.surprise-insert').inner_text()
+        assert '胖胖的、瘦瘦的、歪歪的，' in p.locator('.craft-detail').inner_text()
         assert '每人低消 NT$500' in p.locator('#timeline').inner_text()
-        assert '晚餐後' in p.locator('#timeline > li').last.inner_text()
+        assert '20:00' in p.locator('#timeline > li').last.inner_text()
         assert_layout(p)
         if width==390:
-            shot(p,'surprise-390','.surprise-insert')
+            shot(p,'carving-390','.craft-card')
         assert p.locator('#tab-1').get_attribute('aria-selected')=='true'
         assert p.locator('.park-actor').count()>0
         p.locator('#park-motion').click()
@@ -123,21 +123,25 @@ def check_map(browser):
     p.locator('#map-guide .waypoint-button').first.wait_for()
     assert p.locator('#map-guide .waypoint-button').count()==5
     p.locator('#map-scopes button').nth(1).click()
-    assert p.locator('#map-guide .waypoint-button').count()==2
-    assert '部分行程尚未公布' in p.locator('#map-guide').inner_text()
-    assert '距離待確認' in p.locator('.transport-summary').inner_text()
+    assert p.locator('#map-guide .waypoint-button').count()==4
+    assert '宗育車接送' in p.locator('#map-guide').inner_text()
+    assert '已確認汽車路段 3 段' in p.locator('.transport-summary').inner_text()
+    p.wait_for_function("document.querySelector('.transport-summary').textContent.includes('已納入 3 段')",timeout=20000)
+    p.wait_for_function("document.querySelector('#map-guide .station-card .leg-stat').textContent.includes('公里')",timeout=20000)
+    assert p.locator('#map-guide .map-day>.road-legs>li').count()==3
+    assert p.locator('#map-guide .station-card .road-legs>li').count()==1
     p.locator('.waypoint-button').last.click()
     assert 'Ky1RFCyMcwF39EzK8' in p.locator('.place-nav').get_attribute('href')
     p.locator('#map-scopes button').last.click()
-    assert p.locator('.leaflet-marker-icon').count()==6
+    assert p.locator('.leaflet-marker-icon').count()==12
     p.locator('#map-scopes button').first.click()
     p.wait_for_function("document.querySelector('.transport-summary').textContent.includes('已納入 4 段')",timeout=20000)
-    assert len(requests)==1
+    assert len(requests)==len(set(requests))
     p.route('**/router.project-osrm.org/**',lambda r:r.fulfill(status=503,body='unavailable'))
     p.reload();p.locator('#road-note').wait_for()
     assert '距離待確認' in p.locator('.road-legs').inner_text()
     p.locator('#list-mode').click()
-    assert p.locator('#timeline .map-link').count()==5
+    assert p.locator('#timeline .stop-card > .map-link').count()==5
     ctx.close();print(args.engine,'day 1 / day 2 / full map, navigation, real OSRM and forced road failure OK',flush=True)
 
 

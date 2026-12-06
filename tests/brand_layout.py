@@ -63,7 +63,7 @@ def check_fallback(browser, url):
     assert not page.evaluate("Array.from(document.fonts).some(f=>f.status === 'loaded')")
     assert page.locator('#trip-title').is_visible() and page.locator('#meet-map').is_visible()
     page.locator('#tab-1').click()
-    assert page.locator('#timeline > li').count() == 6
+    assert page.locator('#timeline > li').count() == 8
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
     print('All four webfonts unavailable: entry, cover, navigation and schedule OK')
     context.close()
