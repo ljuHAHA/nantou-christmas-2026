@@ -26,7 +26,7 @@
 .poster-scene {grid-area:scene;width:100%;height:auto;display:block;position:relative;pointer-events:none;align-self:end}
 .poster-sprig {position:absolute;width:clamp(42px,6vw,82px);left:2.4%;top:3.5%;transform:rotate(8deg);opacity:.87;pointer-events:none}
 .poster-ribbon {position:absolute;right:2.1%;top:2.5%;width:clamp(33px,4.6vw,59px);transform:rotate(12deg);pointer-events:none}
-.poster-facts {grid-area:facts;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 19px;margin:5px 5px 0;padding:10px 2px 13px;border-top:1px dashed #bd9f72;color:#58482f;line-height:1.45}
+.poster-facts {grid-area:facts;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 19px;margin:5px 5px 0;padding:10px 2px 13px;border-top:1px dashed #bd9f72;background-color:#f4e7d1;border-radius:0 0 9px 10px;color:#58482f;line-height:1.45}
 .poster-facts span {display:inline-flex;align-items:center;gap:6px;font:600 .91rem/1.45 var(--font-body)}
 .poster-facts .icon {width:17px;height:17px;color:#746043}
 .poster-facts b {font:inherit}
@@ -58,9 +58,13 @@
   .poster-title {font-size:clamp(2.6rem,11.8vw,3.4rem);padding:0 .03em}
   .poster-group {font-size:1.375rem}
   .poster-scene {width:100%;height:clamp(116px,35vw,155px)}
-  .poster-facts {gap:2px 12px;margin:1px 4px 0;padding:6px 0 8px}
+  .poster-facts {
+    gap:2px var(--s3);margin:1px var(--s2) var(--s3);padding:var(--s1) var(--s2);
+    border-color:#d8c7a6;border-radius:var(--radius-control);
+    background-color:rgba(216,184,121,.10);
+  }
   .poster-facts span {font-size:.77rem;gap:4px}
-  .poster-facts .icon {width:14px;height:14px}
+  .poster-facts .icon {width:14px;height:14px;flex:none}
   .poster-facts span:first-child {flex-basis:100%;justify-content:center}
   .poster-ribbon {width:31px;right:12px;top:12px}
   .poster-sprig {width:41px;left:4%;top:10px}
@@ -83,7 +87,7 @@
   .poster-group {font-size:1.125rem}
   .poster-sprig {left:10px;top:8px;width:24px}
   .poster-scene {height:auto;max-height:81px;align-self:center}
-  .poster-facts {gap:1px 9px;padding:5px 0 7px}
+  .poster-facts {gap:1px var(--s2);margin-bottom:10px;padding-block:2px}
 }
 
 /* A small printer's ornament and a letterpress baseline give the title its own space. */
@@ -93,7 +97,6 @@
   content:"";position:absolute;z-index:-1;left:6%;right:3%;height:.12em;bottom:.07em;
   background:var(--champagne);opacity:.46;border-radius:65% 25% 65% 23%;transform:rotate(-1.6deg);
 }
-.poster-facts {background-color:#f4e7d1;border-radius:0 0 9px 10px}
 .poster-facts span:first-child {color:var(--pine)}
 .lake-ripples {animation:lake-breeze var(--motion-drift) var(--ease-soft) infinite alternate}
 @keyframes lake-breeze {from{transform:translateX(-3px);opacity:.5}to{transform:translateX(3px);opacity:.9}}

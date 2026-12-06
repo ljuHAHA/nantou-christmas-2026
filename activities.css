@@ -147,6 +147,9 @@
 .direction-switch [data-direction=returnRides][aria-pressed=true] {background:var(--berry)}
 .station-card {background:var(--pine-tint);border-radius:var(--radius-control);padding:var(--s3)}
 .station-card {margin:var(--s2) 0;font-size:var(--text-sm)}
+.map-day .station-card {display:grid;gap:var(--s2);justify-items:start}
+.map-day .station-card > p {margin:0}
+.map-day .station-card > .road-legs {width:100%;margin:0 0 var(--s2)}
 .station-card h4 {margin:0;color:var(--pine)}.station-card small {display:block;margin-block:var(--s2)}
 #fuel-car {display:block;width:100%;font-size:1rem}
 .aux-pin {display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--card);border-radius:50%;background:var(--brown);color:white}

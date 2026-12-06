@@ -11,9 +11,12 @@
 | PASS | 19 張個人卡、換車、去程斗六接送及回程高鐵分流；油資手動分攤；木雕原圖、租車指南、禮物任務、倒數、地圖單日／全程及模擬道路失敗。一般操作流程兩引擎均未觀察到 JavaScript Console Error。 |
 | PASS | Chromium 以 3.9 的實際 Service Worker 升級至 3.10；沿用通關、姓名、行李與禮物進度。斷網重開可看手冊與已快取的菜單頁，未看過的頁面會提示重新載入，恢復連線後可重試。 |
 | PASS | PIN 經文於 320、375、390、430px 使用 Caveat、墨綠字及較小暖棕出處；兩引擎皆為 320px 依語意分為兩行，其餘三種寬度為單行。原虛線與通關按鈕可見，進入手冊後頁尾仍為哥林多前書 16:14。 |
+| PASS | Chromium 與 WebKit 在 320、360、375、390、393、430px 均無水平溢出。高鐵導航與分隔線相距 16px，兩個頁尾操作各自單行、點按高度至少 44px。由前一版更新後仍可讀取通關、姓名與清單。 |
 | Not Tested | 實體 iPhone、Android、LINE 內建瀏覽器；當日停車位、高鐵接送與實際行車時間。手機畫面為瀏覽器模擬。 |
 
 `tests/ride_menus.py` 接受本機或正式網址、`--engine chromium|webkit` 及 `--executable`。[3.9 與 3.10 手機截圖](docs/trip-3.10.md)
+
+390px WebKit 手機截圖 · [封面](docs/preview/mobile-polish/hero.webp) · [宗育車高鐵導航](docs/preview/mobile-polish/station.webp) · [展開更新紀錄](docs/preview/mobile-polish/version.webp) · [頁尾操作與底部導覽](docs/preview/mobile-polish/actions.webp)
 
 ## 3.9 水社出發、木雕手作與回程接送
 

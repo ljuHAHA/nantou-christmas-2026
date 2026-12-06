@@ -44,6 +44,24 @@ def check(browser, url):
             bottom = footer.bounding_box()
             assert bottom['y'] + bottom['height'] <= nav.bounding_box()['y'] + 1
             assert all(link.bounding_box()['height'] >= 44 for link in nav.locator('a').all())
+        if width <= 760:
+            cover = page.locator('.poster').bounding_box()
+            facts = page.locator('.poster-facts').bounding_box()
+            assert facts['x'] >= cover['x'] + 10
+            assert facts['x'] + facts['width'] <= cover['x'] + cover['width'] - 10
+            assert facts['y'] + facts['height'] <= cover['y'] + cover['height'] - 10
+            footer.locator('summary').click()
+            details = footer.locator('details').bounding_box()
+            actions = footer.locator('.footer-actions')
+            assert actions.bounding_box()['y'] >= details['y'] + details['height'] + 12
+            for action in actions.locator('a, button').all():
+                assert action.bounding_box()['height'] >= 44
+                assert action.evaluate('''el => {
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    return range.getClientRects().length === 1;
+                }''')
+            footer.locator('summary').click()
         if (width, height) in PORTRAIT:
             page.evaluate('scrollTo(0, 0)')
             bounds = page.locator('#meet-map').bounding_box()

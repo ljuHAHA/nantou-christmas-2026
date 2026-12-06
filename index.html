@@ -19,10 +19,10 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch.png">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./design-system.css?v=d182266d3d">
-  <link rel="stylesheet" href="./style.css?v=09e0b655ca">
-  <link rel="stylesheet" href="./activities.css?v=76f11dc928">
+  <link rel="stylesheet" href="./style.css?v=c6a1f98170">
+  <link rel="stylesheet" href="./activities.css?v=ca5ab695b1">
   <link rel="stylesheet" href="./entry.css?v=bfc4562dee">
-  <link rel="stylesheet" href="./poster.css?v=b0d5ad9570">
+  <link rel="stylesheet" href="./poster.css?v=21085d7b97">
   <script defer src="./entry.js?v=e62c21922f"></script>
 </head>
 <body id="top" class="at-entry">
@@ -275,7 +275,22 @@
   </main>
   <p id="offline-banner" hidden>離線查閱中 · 地圖、天氣與外部導航需連網。</p>
   <nav id="bottom-nav" aria-label="手機導覽"></nav>
-  <footer><div><span><svg class="icon"><use href="#i-tree"/></svg>湘涵小組・聖誕去旅行</span><details><summary id="version-label"></summary><p>新增兩天晚餐電子菜單、去回程人數看板及提前返程分流，確認 13:00 水社店出發騎車。</p><p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p><p id="offline-status"></p><button id="apply-update" type="button" class="plain-action" hidden>套用新版</button></details></div><button type="button" id="entry-logout">登出旅行手冊</button><a href="#top">回到頁首 ↑</a></footer>
+  <footer>
+    <div class="footer-info">
+      <span><svg class="icon" aria-hidden="true"><use href="#i-tree"/></svg>湘涵小組・聖誕去旅行</span>
+      <details>
+        <summary id="version-label"></summary>
+        <p>新增兩天晚餐電子菜單、去回程人數看板及提前返程分流，確認 13:00 水社店出發騎車。</p>
+        <p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p>
+        <p id="offline-status"></p>
+        <button id="apply-update" type="button" class="plain-action" hidden>套用新版</button>
+      </details>
+    </div>
+    <div class="footer-actions">
+      <button type="button" id="entry-logout">登出旅行手冊</button>
+      <a href="#top">回到頁首 ↑</a>
+    </div>
+  </footer>
 <dialog class="menu-reader" id="menu-reader" aria-labelledby="menu-title">
   <header class="menu-header"><div><p>晚餐電子菜單</p><h2 id="menu-title"></h2></div><button type="button" id="menu-close">關閉</button></header>
   <div class="menu-index"><label for="menu-category">菜單分類</label><select id="menu-category"></select></div>

@@ -130,6 +130,10 @@ def check_map(browser):
     p.wait_for_function("document.querySelector('#map-guide .station-card .leg-stat').textContent.includes('公里')",timeout=20000)
     assert p.locator('#map-guide .map-day>.road-legs>li').count()==3
     assert p.locator('#map-guide .station-card .road-legs>li').count()==1
+    station = p.locator('#map-guide .station-card')
+    legs = station.locator('.road-legs').bounding_box()
+    navigation = station.get_by_role('link', name='高鐵台中站導航').bounding_box()
+    assert 12 <= navigation['y'] - (legs['y'] + legs['height']) <= 16
     p.locator('.waypoint-button').last.click()
     assert 'Ky1RFCyMcwF39EzK8' in p.locator('.place-nav').get_attribute('href')
     p.locator('#map-scopes button').last.click()
