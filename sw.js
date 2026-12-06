@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = 'ae6987ad17e1';
+const RELEASE = 'a72a30342de1';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -10,10 +10,10 @@ const SHELL = [
   "assets/app-192.png",
   "assets/app-512.png",
   "assets/apple-touch.png",
-  "design-system.css?v=9707b5d06b",
+  "design-system.css?v=d182266d3d",
   "style.css?v=09e0b655ca",
   "activities.css?v=76f11dc928",
-  "entry.css?v=ce2dab7997",
+  "entry.css?v=bfc4562dee",
   "poster.css?v=b0d5ad9570",
   "entry.js?v=e62c21922f",
   "trip-data.js?v=a9824f04c2",
@@ -38,7 +38,7 @@ const ART = [
   "assets/christmas/park.js?v=1c3871e366",
   "assets/lakeside.webp",
   "assets/fonts/TripLettering.woff2?v=d42102fd59",
-  "assets/fonts/TripScript.woff2?v=0d39389bb5",
+  "assets/fonts/TripScript.woff2?v=a8c3a2b842",
   "assets/fonts/TripText.woff2?v=aaeba07b67",
   "assets/fonts/TripNumbers.woff2?v=57a134485a",
   "assets/guide/christmas-tree-wood-carving.webp",

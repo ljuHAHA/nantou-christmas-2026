@@ -13,6 +13,8 @@
 
 ![梨子咖啡晚餐卡，電子菜單、官網及導航入口](preview/trip-3.10/pear-dinner.webp)
 
+[PIN 邀請卡英文經文手機畫面](preview/trip-3.10/entry-verse.webp)
+
 ## 交通與行程
 
 - 去程、回程均為五台車、五位司機、十四位乘客，共十九位同行。原有住宿分配沿用。
