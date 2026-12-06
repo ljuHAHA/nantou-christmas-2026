@@ -1,6 +1,21 @@
-# 🎄 湘涵組｜南投聖誕遊 🎁
+# 湘涵小組・聖誕去旅行
 
 2026/12/25～12/26 的繁體中文旅行手冊與個人旅行助手。住宿為四蒔旅宿。網站使用靜態 HTML、CSS 和原生 JavaScript，發布於 GitHub Pages 專案子路徑，執行網站無須建置或安裝套件。[開啟網站](https://ljuhaha.github.io/nantou-christmas-2026/)
+
+## 湖畔聖誕旅行封面
+
+今年聖誕，最好的禮物是有你們同行。
+
+活動走訪南投、日月潭與台中。封面以 HTML 呈現主標、日期和住宿，日期及旅宿取自行程資料。湖面的紅色纜車是風景裝飾，第一天下午的活動為日月潭自行車環湖。手機短螢幕改為圖文左右排列，倒數及集合卡仍各自獨立。
+
+[390px 手機首頁](docs/preview/cover-390.webp) · [320px 手機首頁](docs/preview/cover-320.webp) · [通關邀請卡](docs/preview/cover-entry.webp) · [社群分享圖](assets/christmas/travel-invitation-2026.png)
+
+### 素材及維護
+
+- `assets/christmas/lake-poster.svg` 為本專案原創的山景、湖岸、木棧道、單車、纜車、禮物樹及緞帶。首頁以 `cast.svg` 的部件組裝相同的聖誕老人與麋鹿。小幅動畫在 `poster.css`，遵循手冊的暫停鍵與系統減少動態設定。
+- 中文標題使用游清松的「清松手寫體 4」，英文手寫標題使用 Caveat。兩者均依 SIL Open Font License 1.1 使用。專案自託管只含標題用字的 WOFF 子集，保留原作者聲明與授權文件於 `assets/fonts/`。[清松手寫體](https://github.com/jasonhandwriting/JasonHandwriting) · [Caveat](https://github.com/google/fonts/tree/main/ofl/caveat)
+- 活動正式名稱用於靜態 HTML、Open Graph、Web App Manifest 和離線頁。個人分享及密語成功祝福讀取網頁標題。分享預覽 PNG（1200 × 630）由同一張 HTML 封面輸出，不包含組員資訊。調整封面後，可在本機預覽啟動時以 `python tools/export_cover.py` 重新輸出；此維護工具使用 Playwright 與 Chromium。
+- `assets/favicon.svg` 為原創小樹標誌，網頁導覽、主畫面與 Apple Touch 圖示使用相同圖案。
 
 ## 聖誕秘密通關入口
 
