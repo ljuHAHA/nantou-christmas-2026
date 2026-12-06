@@ -106,23 +106,30 @@ updateFuel();
 
 byId('version-label').textContent = '網站 v' + guide.version + ' · 更新 ' + guide.updated;
 document.querySelectorAll('[data-provided]').forEach(node => { node.textContent = guide.provided; });
-const giftRules = ['禮物金額：' + guide.gift.budget + '。', '須為' + guide.gift.condition + '。', guide.gift.theme, guide.gift.note];
-document.querySelectorAll('[data-gift-rule]').forEach(list => {
-  list.replaceChildren(...giftRules.map(text => element('li', '', text)));
-});
+document.querySelectorAll('[data-gift-rules]').forEach(slot => slot.replaceWith(giftRuleList()));
+byId('gift-care').textContent = guide.gift.note;
 const exchange = giftTiming();
 if (exchange) {
   const {day, gift} = exchange;
   const facts = byId('gift-event');
-  for (const [label, value] of [
-    ['活動日期', day.label], ['活動時間', scheduleLabel(gift)], ['活動地點', trip.places[gift.map || gift.place]?.name]
+  for (const [symbol, label, value] of [
+    ['cal', '活動日期', day.label],
+    ['clock', '活動時間', scheduleLabel(gift)],
+    ['pin', '活動地點', trip.places[gift.map || gift.place]?.name]
   ]) {
-    if (value) facts.append(element('dt', '', label), element('dd', '', value));
+    if (!value) continue;
+    const term = element('dt');
+    term.append(icon(symbol), label);
+    facts.append(term, element('dd', '', value));
   }
 }
 for (const day of trip.days) {
   const dinner = day.events.find(event => event.minimum);
-  if (dinner) byId('dinner-rule').textContent = day.label + ' ' + scheduleLabel(dinner) + ' · ' + trip.places[dinner.map].name + '，' + minimumLabel(dinner) + '。';
+  if (dinner) byId('dinner-rule').replaceChildren(
+    element('span', '', day.label + ' ' + scheduleLabel(dinner)),
+    element('span', '', trip.places[dinner.map].name),
+    element('span', '', minimumLabel(dinner) + '。')
+  );
 }
 document.querySelector('[data-cycling]').append(...guide.cyclingTips.map(text => element('li', '', text)));
 

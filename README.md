@@ -2,7 +2,7 @@
 
 2026/12/25～12/26 的繁體中文旅行手冊與個人旅行助手。住宿為四蒔旅宿。網站使用靜態 HTML、CSS 和原生 JavaScript，發布於 GitHub Pages 專案子路徑，執行網站無須建置或安裝套件。[開啟網站](https://ljuhaha.github.io/nantou-christmas-2026/)
 
-**網站版本 3.12 · 2026-12-06**　[版本紀錄](CHANGELOG.md)
+**網站版本 3.13 · 2026-12-06**　[版本紀錄](CHANGELOG.md)
 
 ## 湖畔聖誕旅行封面
 

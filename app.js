@@ -172,7 +172,9 @@ function updateHome(state) {
       if (current) box.append(element('p', '', (next && !next.time ? '最近排定 · ' : '預定進行中 · ') + scheduleLabel(current) + ' ' + current.title));
       if (current && venueLabel(current)) box.append(element('p', '', venueLabel(current)));
       if (next) {
-        box.append(element('strong', '', '下一站 · ' + nextDay.label + ' ' + scheduleLabel(next) + ' ' + next.title));
+        const heading = element('strong');
+        heading.append(element('span', 'next-when', '下一站 · ' + nextDay.label + ' ' + scheduleLabel(next)), ' ', next.title);
+        box.append(heading);
         const wait = element('p'); wait.id = 'next-wait'; box.append(wait);
         const place = trip.places[next.nav || next.map || next.place];
         if (place) {

@@ -1,10 +1,10 @@
 /* Local, SIL OFL subsets. Only the numeric characters switch in mixed UI text. */
 @font-face {
-  font-family:"Trip Lettering"; src:url("./assets/fonts/TripLettering.woff2?v=4ba8411357") format("woff2");
+  font-family:"Trip Lettering"; src:url("./assets/fonts/TripLettering.woff2?v=27d6949dc5") format("woff2");
   font-weight:400; font-display:swap;
 }
 @font-face {
-  font-family:"Trip Script"; src:url("./assets/fonts/TripScript.woff2?v=a8c3a2b842") format("woff2");
+  font-family:"Trip Script"; src:url("./assets/fonts/TripScript.woff2?v=d5c8776659") format("woff2");
   font-weight:600; font-display:swap;
 }
 @font-face {

@@ -33,6 +33,15 @@ function placePicture(place) {
   return figure;
 }
 
+function giftRuleList() {
+  const {budget, condition, theme} = guide.gift;
+  const list = element('ul', 'gift-rules');
+  const price = element('li');
+  price.append('禮物金額：', element('strong', 'gift-budget', budget), '。');
+  list.append(price, element('li', '', '須為' + condition + '。'), element('li', '', theme));
+  return list;
+}
+
 function activityDetails(event, day, card) {
   const place = trip.places[event.map];
   if (event.feature === 'craft') {
@@ -47,6 +56,10 @@ function activityDetails(event, day, card) {
     feature.append(placePicture(place), element('strong', '', '從' + place.name + '出發環湖'),
       element('p', '', place.address + ' · 租車點設有停車場。'), sceneFrom('bike'), rentalGuide(), cyclingAdvice());
     card.append(feature);
+  } else if (event.icon === 'gift') {
+    const agreement = guideFold('交換禮物小約定');
+    agreement.append(giftRuleList());
+    card.append(agreement);
   } else if (event.meal && place) {
     if (place.photo) card.append(placePicture(place));
     const menu = element('div', 'dinner-menu');

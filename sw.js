@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = 'add70f7f2229';
+const RELEASE = '60e235477105';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -10,22 +10,22 @@ const SHELL = [
   "assets/app-192.png",
   "assets/app-512.png",
   "assets/apple-touch.png",
-  "design-system.css?v=4f3f402b66",
-  "style.css?v=c6a1f98170",
-  "activities.css?v=112f8e2fbc",
+  "design-system.css?v=ec5a80943a",
+  "style.css?v=3e06bd778b",
+  "activities.css?v=335ab2a2f2",
   "entry.css?v=bfc4562dee",
   "poster.css?v=21085d7b97",
   "entry.js?v=e62c21922f",
   "trip-data.js?v=1fa793c385",
   "member-data.js?v=49569f8551",
-  "guide-data.js?v=fe14d29888",
+  "guide-data.js?v=e24da960bd",
   "travel-core.js?v=80003a0168",
   "field-guide.js?v=3b9a6982e6",
   "menu-reader.js?v=3c503df05b",
-  "activities.js?v=cc943ed2d1",
-  "app.js?v=cb62173a59",
+  "activities.js?v=43c98434bc",
+  "app.js?v=cd075c6b03",
   "personal.js?v=ae82af76e0",
-  "guide-ui.js?v=ac193c8327",
+  "guide-ui.js?v=7f62d84521",
   "weather.js?v=04d5060c59"
 ];
 const ART = [
@@ -37,8 +37,8 @@ const ART = [
   "assets/christmas/night.svg?v=6c15f8971b",
   "assets/christmas/park.js?v=1c3871e366",
   "assets/lakeside.webp",
-  "assets/fonts/TripLettering.woff2?v=4ba8411357",
-  "assets/fonts/TripScript.woff2?v=a8c3a2b842",
+  "assets/fonts/TripLettering.woff2?v=27d6949dc5",
+  "assets/fonts/TripScript.woff2?v=d5c8776659",
   "assets/fonts/TripText.woff2?v=742100acc5",
   "assets/fonts/TripNumbers.woff2?v=57a134485a",
   "assets/guide/christmas-tree-wood-carving.webp",

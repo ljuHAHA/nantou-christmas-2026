@@ -59,11 +59,20 @@ def check_pages(browser):
         assert facts.locator('dd').all_text_contents() == ['12/25（五）','晚餐後','四蒔旅宿']
         rows = [value.bounding_box() for value in facts.locator('dd').all()]
         assert all(a['y'] + a['height'] <= b['y'] for a,b in zip(rows, rows[1:]))
-        rules = ['禮物金額：NT$500 以上。','須為全新品、非贈品。','禮物主題不限，盡情發揮創意！','請大家用心準備喔！']
-        for section in ['#christmas', '.reminder-grid']:
-            assert p.locator(section + ' [data-gift-rule] li').all_text_contents() == rules
-        wish = p.locator('#christmas .gift-wish')
-        assert wish.inner_text().splitlines() == ['開開心心送禮物，','歡歡喜喜收禮物！','讓每一份禮物都帶著滿滿的心意。']
+        assert facts.locator('dt use').evaluate_all("nodes => nodes.map(n=>n.getAttribute('href'))") == ['#i-cal','#i-clock','#i-pin']
+        rules = ['禮物金額：NT$500 以上。','須為全新品、非贈品。','主題不限，盡情發揮創意！']
+        gift_stop = p.locator('#timeline .stop').filter(has=p.locator('.tone-gift'))
+        gift_stop.locator('summary').click()
+        for section in ['#christmas', '.reminder-grid', '#timeline']:
+            assert p.locator(section + ' .gift-rules li').all_text_contents() == rules
+            assert p.locator(section + ' .gift-budget').is_visible()
+        gift_stop.locator('summary').click()
+        assert p.locator('#gift-care').inner_text() == '請大家用心準備喔！'
+        verse = p.locator('#christmas .gift-verse')
+        assert verse.get_attribute('lang') == 'en'
+        assert verse.locator('span').all_text_contents() == ['Give with joy,','Receive with love!']
+        assert verse.evaluate("el=>getComputedStyle(el).textAlign==='center' && el.children[0].offsetTop<el.children[1].offsetTop")
+        assert p.locator('#dinner-rule span').all_text_contents() == ['12/26（六） 18:00','梨子咖啡 崇德店','每人低消 NT$500。']
         assert p.locator('#christmas .comic-bubble').inner_text() == '噓～～～'
         assert p.locator('#christmas .secrecy').inner_text().splitlines() == ['禮物千萬要包好','不要被別人發現！！','把驚喜留到交換禮物的那一刻！']
 
@@ -153,7 +162,7 @@ def check_map(browser):
     assert '17:30' in popup.inner_text() and '晚餐後返回四蒔旅宿' in popup.inner_text()
     assert '聖誕交換禮物' in popup.inner_text() and '精心時刻分享' in popup.inner_text()
     home = p.locator('#upcoming-summary')
-    assert '晚餐後 聖誕交換禮物' in home.inner_text() and '活動地點：四蒔旅宿' in home.inner_text()
+    assert '晚餐後 聖誕交換禮物' in ' '.join(home.inner_text().split()) and '活動地點：四蒔旅宿' in home.inner_text()
     assert home.get_by_text('Google Maps 導航',exact=True).get_attribute('href') == popup.locator('.place-nav').get_attribute('href')
     p.locator('.leaflet-popup-close-button').click()
     p.locator('#map-scopes button').nth(1).click()

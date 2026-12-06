@@ -1,5 +1,13 @@
 # 旅行助手回歸清單
 
+## 3.13 交換禮物小約定與英文祝福
+
+- Chromium、WebKit 在 320、360、375、390、430 及 1200px 實際開啟首頁、第一晚行程與出遊提醒，核對三處規則、活動欄位及保密文案。兩句英文各佔一行，頁面無水平溢出，正常操作未觀察到 JavaScript 錯誤。
+- 禮物進度、行前清單、組員切換、依台灣日期提醒、單日與全程地圖均通過回歸測試。Chromium 從 3.12 升至 3.13 後的登入、已選組員和勾選項目均保留；另以離線模式查閱新版手冊。
+- 以下為 WebKit 手機視窗實際截圖，左為 3.12，右為 3.13。[320px](docs/preview/gift-3.13/320.webp) · [375px](docs/preview/gift-3.13/375.webp) · [390px](docs/preview/gift-3.13/390.webp) · [430px](docs/preview/gift-3.13/430.webp)
+- [3.11 原始長句與 3.13 對照](docs/preview/gift-3.13/original-390.webp) · [第二天低消提醒分行](docs/preview/gift-3.13/dinner-320.webp) · [第一晚行程卡展開小約定](docs/preview/gift-3.13/timeline-390.webp)
+- 實體 iPhone、Android 及 LINE 內建瀏覽器未測。
+
 ## 3.12 交換禮物提醒
 
 - Chromium 與 WebKit 檢查 320、360、375、390、430、1200px，驗證日期、時間、地點各佔一行、兩處規則一致、祝福與保密文案完整，以及行程頁無水平溢出或主控台錯誤。
