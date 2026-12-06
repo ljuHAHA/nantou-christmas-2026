@@ -46,6 +46,38 @@ const memberLinks = byId('member-links');
 let memberView = 'rooms';
 
 let rideDirection = 'rides';
+function renderRideSummary(direction) {
+  const stats = rideStats(direction);
+  const cells = [
+    ['car', stats.cars, '台車'], ['wheel', stats.drivers, '位司機'],
+    ['person', stats.passengers, '位乘客'], ['users', stats.total, '人同行']
+  ];
+  byId('ride-totals').replaceChildren(...cells.map(([symbol, count, unit]) => {
+    const cell = element('li');
+    cell.append(icon(symbol), element('strong', '', count), element('span', '', unit));
+    return cell;
+  }));
+  const section = byId('return-flows');
+  section.hidden = direction !== 'returnRides';
+  if (section.hidden) return;
+  const {station, early, afterDinner} = returnFlows();
+  const stationRides = memberAssignments.returnRides.filter(ride => ride.dropoff);
+  const earlyRides = memberAssignments.returnRides.filter(ride => ride.earlyReturn);
+  const groups = [
+    ['train', '高鐵台中站下車', station, stationRides.map(ride => ride.dropoff.passengers.join('、') + '，由' + ride.driver + '車接送。').join('')],
+    ['car', '提前返回高雄', early, earlyRides.map(earlyReturnNote).join('')],
+    ['return', '晚餐後返回高雄', afterDinner, '含完成高鐵接送後繼續返程的組員。']
+  ];
+  const list = element('ul', 'flow-list');
+  for (const [symbol, label, people, note] of groups) {
+    const row = element('li');
+    row.append(icon(symbol), element('strong', '', label), element('b', 'flow-count', people.length + ' 人'), element('p', '', note));
+    list.append(row);
+  }
+  section.replaceChildren(element('h3', '', '回程分流安排'), list,
+    element('p', 'flow-note', '返回高雄共 ' + (early.length + afterDinner.length) + ' 人，含提前返程。此處僅統計搭車分配。'));
+}
+
 function renderMembers() {
   const rooms = memberView === 'rooms';
   const query = memberSearch.value.trim();
@@ -56,9 +88,9 @@ function renderMembers() {
   byId('ride-totals').hidden = rooms;
   if (!rooms) {
     for (const button of byId('ride-directions').children) button.setAttribute('aria-pressed', String(button.dataset.direction === rideDirection));
-    const totals = rideStats(rideDirection);
-    byId('ride-totals').textContent = totals.cars + ' 台車 · ' + totals.drivers + ' 位司機 · ' + totals.passengers +
-      ' 位乘客 · 共 ' + totals.total + ' 人' + (returning ? '｜高鐵下車 ' + totals.dropped + ' 人，續往高雄 ' + totals.continuing + ' 人' : '');
+    renderRideSummary(rideDirection);
+  } else {
+    byId('return-flows').hidden = true;
   }
   for (const group of groups) {
     const names = rooms ? group.guests : occupants(group);
@@ -80,11 +112,19 @@ function renderMembers() {
       if (!returning) card.append(element('p','allocation-detail',departure.time + ' 團體出發 · ' + trip.places[departure.map].name));
       if (group.pickup) card.append(element('p','pickup-note',group.pickup.passengers.join('、') + '在' + group.pickup.place + '等候，由' + group.driver + '接送。時間待確認。'));
       if (group.dropoff) card.append(stationCard(group));
+      if (group.earlyReturn) {
+        const note = element('div', 'station-card early-return');
+        note.append(element('h4', '', '提前直接返回高雄'), element('p', '', earlyReturnNote(group)));
+        card.append(note);
+      }
     }
     cards.push(card);
   }
   byId('member-list').replaceChildren(...cards);
-  byId('member-count').textContent = cards.length ? (query ? '符合搜尋：' : '') + cards.length + (rooms ? ' 間房' : ' 台車') : '找不到符合的組員，請試試其他名字。';
+  const count = byId('member-count');
+  count.hidden = !rooms && cards.length > 0;
+  count.textContent = cards.length ? (rooms ? (query ? '符合搜尋：' : '') + cards.length + ' 間房' : '') : '找不到符合的組員，請試試其他名字。';
+
 }
 for (const button of byId('ride-directions').children) button.addEventListener('click', () => {
   rideDirection = button.dataset.direction;
@@ -231,7 +271,7 @@ function selectDay(index, fromClick = false) {
     if (event.meal) content.append(element('span', 'stop-detail', trip.places[event.map].address));
     if (event.minimum) content.append(element('strong', 'meal-minimum', minimumLabel(event)));
     card.append(tile, content);
-    if ((event.map || event.nav) && event.feature !== 'craft') {
+    if ((event.map || event.nav) && event.feature !== 'craft' && event.map !== 'pear') {
       const link = element('a', 'map-link', event.mapLabel || (event.nav === 'craft' ? '手作教室導航' : '開啟地圖'));
       link.prepend(icon('pin'));
       setMapLink(link, event);

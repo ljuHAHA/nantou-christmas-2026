@@ -69,7 +69,7 @@ function travelCardFor(name) {
   const returnRide = crew ? crew.driver + '車 · ' + (crew.driver === name ? '你是回程司機' : '司機 ' + crew.driver) : '回程安排待確認';
   const changed = !!(ride && crew && ride.driver !== crew.driver);
   const station = crew?.dropoff;
-  const returnNote = station ? (station.passengers.includes(name) ? '於' + trip.places[station.place].name + '下車。' :
+  const returnNote = crew?.earlyReturn ? earlyReturnNote(crew) : station ? (station.passengers.includes(name) ? '於' + trip.places[station.place].name + '下車。' :
     '本車先送組員至' + trip.places[station.place].name + '，再繼續返回高雄。') : '';
   const place = pickup ? pickup.place : trip.places[departure.map].name;
   const maps = pickup ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place) : trip.maps[departure.map];

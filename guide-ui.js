@@ -57,6 +57,7 @@ document.addEventListener('handbook-open', () => {
 }, {once: true});
 
 setupGuide();
+setupMenuReader();
 const fuel = byId('fuel-form');
 const carPicker = byId('fuel-car');
 for (const [direction,label] of [['rides','12/25 去程'],['returnRides','12/26 回程']]) {

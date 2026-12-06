@@ -26,7 +26,8 @@ const memberAssignments = {
     { driver: '嘉駿', passengers: ['力葳', '湘涵', '千瑜'] },
     { driver: '長樂', passengers: ['輝雄', '怡約', '以勒'] },
     { driver: '宗育', passengers: ['鎬宇', '哲宇', '德琳', '昱均'],
-      dropoff: { place: 'hsr', passengers: ['哲宇', '德琳', '昱均'] } }
+      dropoff: { place: 'hsr', passengers: ['哲宇', '德琳', '昱均'] } },
+    { driver: '孟穎', passengers: ['柏致'], earlyReturn: {reason: '柏致需參加好友婚禮。'} }
   ]
 };
 
@@ -37,7 +38,22 @@ function rideFor(name, direction) {
 function rideStats(direction) {
   const cars = memberAssignments[direction];
   const passengers = cars.reduce((sum, ride) => sum + ride.passengers.length, 0);
-  const dropped = cars.reduce((sum, ride) => sum + (ride.dropoff?.passengers.length || 0), 0);
-  const total = passengers + cars.length;
-  return {cars: cars.length, drivers: cars.length, passengers, total, dropped, continuing: total - dropped};
+  return {cars: cars.length, drivers: cars.length, passengers, total: passengers + cars.length};
+}
+
+function returnFlows() {
+  const station = [], early = [], afterDinner = [];
+  for (const ride of memberAssignments.returnRides) {
+    for (const name of occupants(ride)) {
+      if (ride.dropoff?.passengers.includes(name)) station.push(name);
+      else if (ride.earlyReturn) early.push(name);
+      else afterDinner.push(name);
+    }
+  }
+  return {station, early, afterDinner};
+}
+
+function earlyReturnNote(ride) {
+  return ride.driver + '載' + ride.passengers.join('、') + '直接返回高雄。' +
+    ride.earlyReturn.reason + '返程時間依個別安排。';
 }

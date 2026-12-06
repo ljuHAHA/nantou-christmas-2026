@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = '9b5f35538335';
+const RELEASE = 'ae6987ad17e1';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -10,21 +10,22 @@ const SHELL = [
   "assets/app-192.png",
   "assets/app-512.png",
   "assets/apple-touch.png",
-  "design-system.css?v=c12c4da707",
+  "design-system.css?v=9707b5d06b",
   "style.css?v=09e0b655ca",
-  "activities.css?v=62cdebf488",
+  "activities.css?v=76f11dc928",
   "entry.css?v=ce2dab7997",
   "poster.css?v=b0d5ad9570",
   "entry.js?v=e62c21922f",
-  "trip-data.js?v=44a2d0be06",
-  "member-data.js?v=4dc6eda481",
-  "guide-data.js?v=b8137ab295",
+  "trip-data.js?v=a9824f04c2",
+  "member-data.js?v=49569f8551",
+  "guide-data.js?v=1c64a4ea50",
   "travel-core.js?v=785cfe9e17",
   "field-guide.js?v=3b9a6982e6",
-  "activities.js?v=6f35fb77c9",
-  "app.js?v=b1db9000bc",
-  "personal.js?v=ce22eb29e1",
-  "guide-ui.js?v=e6c01490c3",
+  "menu-reader.js?v=3c503df05b",
+  "activities.js?v=cc943ed2d1",
+  "app.js?v=f558a3551a",
+  "personal.js?v=ae82af76e0",
+  "guide-ui.js?v=e04f3cf376",
   "weather.js?v=04d5060c59"
 ];
 const ART = [
@@ -38,7 +39,7 @@ const ART = [
   "assets/lakeside.webp",
   "assets/fonts/TripLettering.woff2?v=d42102fd59",
   "assets/fonts/TripScript.woff2?v=0d39389bb5",
-  "assets/fonts/TripText.woff2?v=57c5755a4b",
+  "assets/fonts/TripText.woff2?v=aaeba07b67",
   "assets/fonts/TripNumbers.woff2?v=57a134485a",
   "assets/guide/christmas-tree-wood-carving.webp",
   "assets/guide/models/01.webp",
@@ -101,6 +102,18 @@ self.addEventListener('fetch', event => {
         const home = [new URL(base).pathname, new URL('index.html',base).pathname].includes(path);
         return (home && await cache.match(url('index.html'))) || await cache.match(url('offline.html')) || Response.error();
       }
+    })());
+  } else if (request.destination === 'image' && request.url.startsWith(url('assets/menus/'))) {
+    // Fetch only the pages people actually open. Menu images share the release cache.
+    event.respondWith((async () => {
+      const cache = await caches.open(cacheName);
+      const hit = await cache.match(request);
+      if (hit) return hit;
+      const response = await fetch(request, {cache:'reload'});
+      if (response.ok) {
+        try { await cache.put(request, response.clone()); } catch { /* Browsing still works when storage is full. */ }
+      }
+      return response;
     })());
   } else if (allowed.has(request.url)) {
     event.respondWith((async () => (await (await caches.open(cacheName)).match(request)) || fetch(request))());

@@ -11,16 +11,16 @@
   <meta property="og:title" content="湘涵小組・聖誕去旅行">
   <meta property="og:description" content="2026.12.25 — 12.26｜南投・日月潭・台中">
   <meta property="og:url" content="https://ljuhaha.github.io/nantou-christmas-2026/">
-  <meta property="og:image" content="https://ljuhaha.github.io/nantou-christmas-2026/assets/christmas/travel-invitation-2026.png?v=3.9">
+  <meta property="og:image" content="https://ljuhaha.github.io/nantou-christmas-2026/assets/christmas/travel-invitation-2026.png?v=3.10">
   <meta property="og:image:alt" content="湘涵小組・聖誕去旅行，日月潭湖畔的聖誕旅行邀請卡">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/apple-touch.png">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./design-system.css?v=c12c4da707">
+  <link rel="stylesheet" href="./design-system.css?v=9707b5d06b">
   <link rel="stylesheet" href="./style.css?v=09e0b655ca">
-  <link rel="stylesheet" href="./activities.css?v=62cdebf488">
+  <link rel="stylesheet" href="./activities.css?v=76f11dc928">
   <link rel="stylesheet" href="./entry.css?v=ce2dab7997">
   <link rel="stylesheet" href="./poster.css?v=b0d5ad9570">
   <script defer src="./entry.js?v=e62c21922f"></script>
@@ -101,6 +101,9 @@
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11a9 8 0 0 1-13 7l-5 2 1-5a9 8 0 1 1 17-4Z"/><path d="M8 10h8m-8 4h5"/></symbol>
     <symbol id="i-cable" viewBox="0 0 24 24"><path d="m2 6 20-5M12 4v4M4 15h16m-8-7v7"/><rect x="4" y="8" width="16" height="13" rx="4"/></symbol>
     <symbol id="i-mountain" viewBox="0 0 24 24"><path d="m2 20 8-15 5 9 2-4 5 10Zm5-9 3 2 2-2"/></symbol>
+    <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="m4 9 6 2m10-2-6 2m-2 3v7"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
     <symbol id="i-car" viewBox="0 0 24 24"><path d="m4 11 2-6h12l2 6M3 17v3h3v-2m15-1v3h-3v-2"/><rect x="2" y="10" width="20" height="8" rx="3"/><path d="M6 14h2m8 0h2"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
@@ -204,7 +207,8 @@
           <div class="member-links" id="member-links"></div>
           <section id="member-panel" class="member-panel" aria-label="組員查詢結果" hidden>
             <div id="ride-directions" class="direction-switch" role="group" aria-label="搭車方向" hidden><button type="button" data-direction="rides">12/25 去程</button><button type="button" data-direction="returnRides">12/26 回程</button></div>
-            <p id="ride-totals" hidden></p>
+            <ul id="ride-totals" class="ride-stats" aria-label="搭車人數統計" hidden></ul>
+            <section id="return-flows" aria-label="回程分流安排" hidden></section>
             <p id="member-count" class="member-count" role="status"></p>
             <ul id="member-list" class="member-list"></ul>
           </section>
@@ -271,7 +275,19 @@
   </main>
   <p id="offline-banner" hidden>離線查閱中 · 地圖、天氣與外部導航需連網。</p>
   <nav id="bottom-nav" aria-label="手機導覽"></nav>
-  <footer><div><span><svg class="icon"><use href="#i-tree"/></svg>湘涵小組・聖誕去旅行</span><details><summary id="version-label"></summary><p>更新水社租車、台中木雕手作、停車導航與去回程分車。</p><p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p><p id="offline-status"></p><button id="apply-update" type="button" class="plain-action" hidden>套用新版</button></details></div><button type="button" id="entry-logout">登出旅行手冊</button><a href="#top">回到頁首 ↑</a></footer>
+  <footer><div><span><svg class="icon"><use href="#i-tree"/></svg>湘涵小組・聖誕去旅行</span><details><summary id="version-label"></summary><p>新增兩天晚餐電子菜單、去回程人數看板及提前返程分流，確認 13:00 水社店出發騎車。</p><p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p><p id="offline-status"></p><button id="apply-update" type="button" class="plain-action" hidden>套用新版</button></details></div><button type="button" id="entry-logout">登出旅行手冊</button><a href="#top">回到頁首 ↑</a></footer>
+<dialog class="menu-reader" id="menu-reader" aria-labelledby="menu-title">
+  <header class="menu-header"><div><p>晚餐電子菜單</p><h2 id="menu-title"></h2></div><button type="button" id="menu-close">關閉</button></header>
+  <div class="menu-index"><label for="menu-category">菜單分類</label><select id="menu-category"></select></div>
+  <div class="menu-canvas" id="menu-canvas" tabindex="0" aria-label="菜單頁面">
+    <img id="menu-page" alt="">
+    <div id="menu-error" hidden><p>這一頁暫時無法載入。</p><button type="button" id="menu-retry">重新載入</button></div>
+  </div>
+  <div class="menu-controls">
+    <div class="menu-pager"><button type="button" id="menu-prev">上一頁</button><output id="menu-position" aria-live="polite"></output><button type="button" id="menu-next">下一頁</button><button type="button" id="menu-zoom" aria-pressed="false">放大</button></div>
+    <div id="menu-originals"></div>
+  </div>
+</dialog>
 <dialog id="guide-photo" aria-labelledby="photo-caption"><div class="photo-bar"><strong id="photo-caption"></strong><button type="button" id="photo-zoom">放大</button><button type="button" id="photo-close">關閉</button></div><div class="photo-viewport"><img alt="" id="photo-full"></div></dialog>
   <template id="wood-scene">
     <svg class="wood-scene" aria-hidden="true" viewBox="0 0 250 94">
@@ -393,15 +409,16 @@
   </form></dialog>
   </template>
   <template id="handbook-scripts">
-  <script defer src="./trip-data.js?v=44a2d0be06"></script>
-  <script defer src="./member-data.js?v=4dc6eda481"></script>
-  <script defer src="./guide-data.js?v=b8137ab295"></script>
+  <script defer src="./trip-data.js?v=a9824f04c2"></script>
+  <script defer src="./member-data.js?v=49569f8551"></script>
+  <script defer src="./guide-data.js?v=1c64a4ea50"></script>
   <script defer src="./travel-core.js?v=785cfe9e17"></script>
   <script defer src="./field-guide.js?v=3b9a6982e6"></script>
-  <script defer src="./activities.js?v=6f35fb77c9"></script>
-  <script defer src="./app.js?v=b1db9000bc"></script>
-  <script defer src="./personal.js?v=ce22eb29e1"></script>
-  <script defer src="./guide-ui.js?v=e6c01490c3"></script>
+  <script defer src="./menu-reader.js?v=3c503df05b"></script>
+  <script defer src="./activities.js?v=cc943ed2d1"></script>
+  <script defer src="./app.js?v=f558a3551a"></script>
+  <script defer src="./personal.js?v=ae82af76e0"></script>
+  <script defer src="./guide-ui.js?v=e04f3cf376"></script>
   <script data-optional src="./weather.js?v=04d5060c59"></script>
   <script data-optional src="./assets/christmas/park.js?v=1c3871e366" data-sprite="./assets/christmas/cast.svg?v=1c8ccd158f"></script>
   </template>

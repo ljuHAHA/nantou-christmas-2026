@@ -48,18 +48,29 @@ function activityDetails(event, day, card) {
       element('p', '', place.address + ' · 租車點設有停車場。'), sceneFrom('bike'), rentalGuide(), cyclingAdvice());
     card.append(feature);
   } else if (event.meal && place) {
-    card.append(placePicture(place));
+    if (place.photo) card.append(placePicture(place));
+    const menu = element('div', 'dinner-menu');
+    if (event.map === 'pear') menu.append(element('p', '', '時間靠近會請大家先點餐唷！'));
+    menu.append(menuTrigger(event.map));
     if (event.map === 'pear') {
-      const menu = element('div','dinner-menu');
-      menu.append(element('p','','時間靠近會請大家先點餐唷！'), guideLink('查看菜單',trip.menu));
-      card.append(menu);
+      const official = guideLink('梨子咖啡官方網站', trip.menus.pear.website);
+      official.prepend(icon('globe'));
+      const parking = trip.parking.pear;
+      const navigation = element('div', 'dinner-navigation');
+      navigation.append(guideLink('餐廳導航', trip.maps.pear), guideLink('停車場導航', trip.maps[parking.map]));
+      menu.append(official, navigation, element('small', 'parking-rate', '停車 ' + parking.rate + '。' + parking.note));
     }
+    card.append(menu);
   }
-  if (trip.parking[event.map]) card.append(parkingInfo(event.map));
+  if (trip.parking[event.map] && event.map !== 'pear') card.append(parkingInfo(event.map));
   if (event.icon === 'return') {
-    for (const ride of memberAssignments.returnRides.filter(group => group.dropoff)) {
-      const station = trip.places[ride.dropoff.place].name;
-      card.querySelector('.stop-copy').append(element('small', 'stop-detail', ride.driver + '車先送組員至' + station + '，其餘車輛照原分配返回高雄。'));
+    const copy = card.querySelector('.stop-copy');
+    for (const ride of memberAssignments.returnRides) {
+      if (ride.dropoff) {
+        const station = trip.places[ride.dropoff.place].name;
+        copy.append(element('small', 'stop-detail', ride.driver + '車先送組員至' + station + '，再繼續返回高雄。'));
+      }
+      if (ride.earlyReturn) copy.append(element('small', 'stop-detail', ride.driver + '車另行提前返程，時間依個別安排。'));
     }
   }
 }

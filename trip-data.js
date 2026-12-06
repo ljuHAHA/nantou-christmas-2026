@@ -31,9 +31,7 @@ const trip = {
     pearPark: {name: '臺中市北屯國民運動暨兒童運動中心停車場', coords: [24.1834186,120.6854602]},
     hsr: {name: '高鐵台中站', coords: [24.11167,120.61583]},
     pear: {
-      name: '梨子咖啡 崇德店', address: '臺中市北屯區崇德路三段1號', coords: [24.1818373, 120.685714], placeId: 'ChIJFZ4u98AXaTQRjOTmlvr9XDs',
-      photo: 'https://taichung.travel/content/images/shops/1612/640x480_Filedata635177009145312343.jpg',
-      credit: '臺中市政府觀光旅遊局', source: 'https://www.taichung.travel/zh-tw/shop/consume/3705'
+      name: '梨子咖啡 崇德店', address: '臺中市北屯區崇德路三段1號', coords: [24.1818373, 120.685714], placeId: 'ChIJFZ4u98AXaTQRjOTmlvr9XDs'
     },
     church: {
       name: '高雄福氣教會', coords: [22.69453, 120.3207384], placeId: 'ChIJ6_i3DBwFbjQR_BjyjCRTK7s',
@@ -64,7 +62,25 @@ const trip = {
     pear: {label: '梨子咖啡附近', rate: 'NT$10／半小時', note: '松竹路也有很多停車格可停哦！', map: 'pearPark'}
   },
   courseVideo: 'https://www.instagram.com/reel/DgbxEVrxyio/?dmpr=MXUzZjloa2JhbXBjaw==',
-  menu: 'https://www.pearcafe.com.tw/_getfs.php?tb=menu&id=17&fs=fs1',
+  menus: {
+    dinner: {
+      folder: 'garden-131', extension: 'jpg',
+      categories: [
+        ['單點', ['招牌菜・風味菜', '炸物・烘蛋・青菜', '主食・湯品・素食']],
+        ['合菜與宴席', ['雙人套餐・四至六人合菜', '八人合菜', '十人合菜', '五福・七福合菜', '龍躍盛宴']]
+      ]
+    },
+    pear: {
+      folder: 'pear-2026', extension: 'webp', pdf: './assets/menus/pear-2026/menu.pdf',
+      website: 'https://www.pearcafe.com.tw', officialMenu: 'https://www.pearcafe.com.tw/_getfs.php?tb=menu&id=17&fs=fs1',
+      categories: [
+        ['認識梨子', ['封面', '料理理念']],
+        ['派對與主餐', ['兩人・四人派對', '六人派對', '精選主餐', '早午餐', '沙拉', '焗烤與燉飯', '義大利麵', '蔬食', '米飯料理', '鍋物', '兒童餐']],
+        ['單點・甜點・飲品', ['單點與拼盤', '甜點', '飲品']],
+        ['門市資訊', ['門市資訊']]
+      ]
+    }
+  },
   stationNote: '實際接送時間依當日晚餐及高鐵班次安排。',
   rental: {
     operator: '旅人租車 TRAVELER BIKE', secondShop: '南投縣魚池鄉日月村中正路305-1號',
@@ -85,7 +101,7 @@ const trip = {
       events: [
         {time: '08:30', title: '高雄福氣教會出發', detail: '高雄市仁武區高鐵路1088號', icon: 'bus', map: 'church'},
         {time: '11:00', title: '午餐｜素萍小吃', detail: '南投縣水里鄉民族路298號', icon: 'meal', map: 'lunch'},
-        {time: '13:00', tentative: true, title: '日月潭自行車環湖', feature: 'bike', icon: 'bike', map: 'bike'},
+        {time: '13:00', title: '日月潭自行車環湖', feature: 'bike', icon: 'bike', map: 'bike'},
         {time: '17:30', title: '四蒔旅宿 Check-in', detail: '南投縣魚池鄉有水巷40號', icon: 'bed', map: 'hotel'},
         {time: '19:00', meal: '晚餐', icon: 'meal', map: 'dinner'},
         {period: '晚餐後', session: '晚間', title: '聖誕交換禮物', icon: 'gift'},
