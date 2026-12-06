@@ -2,6 +2,8 @@
 
 2026/12/25～12/26 的繁體中文旅行手冊與個人旅行助手。住宿為四蒔旅宿。網站使用靜態 HTML、CSS 和原生 JavaScript，發布於 GitHub Pages 專案子路徑，執行網站無須建置或安裝套件。[開啟網站](https://ljuhaha.github.io/nantou-christmas-2026/)
 
+**網站版本 3.8 · 2026-12-06**　[改版前後 11 組手機畫面、排印比較與色票](docs/brand-3.8.md)
+
 ## 湖畔聖誕旅行封面
 
 今年聖誕，最好的禮物是有你們同行。
@@ -13,7 +15,7 @@
 ### 素材及維護
 
 - `assets/christmas/lake-poster.svg` 為本專案原創的山景、湖岸、木棧道、單車、纜車、禮物樹及緞帶。首頁以 `cast.svg` 的部件組裝相同的聖誕老人與麋鹿。小幅動畫在 `poster.css`，遵循手冊的暫停鍵與系統減少動態設定。
-- 中文標題使用游清松的「清松手寫體 4」，英文手寫標題使用 Caveat。兩者均依 SIL Open Font License 1.1 使用。專案自託管只含標題用字的 WOFF 子集，保留原作者聲明與授權文件於 `assets/fonts/`。[清松手寫體](https://github.com/jasonhandwriting/JasonHandwriting) · [Caveat](https://github.com/google/fonts/tree/main/ofl/caveat)
+- 芫荽呈現繁中手寫標題，Caveat 用於英文裝飾，Noto Sans TC 負責資訊文字，Nunito 用於等寬數字。四款字型均為本機 WOFF2 子集、SIL OFL 1.1 授權。[字體比較與授權來源](docs/brand-3.8.md)
 - 活動正式名稱用於靜態 HTML、Open Graph、Web App Manifest 和離線頁。個人分享及密語成功祝福讀取網頁標題。分享預覽 PNG（1200 × 630）由同一張 HTML 封面輸出，不包含組員資訊。調整封面後，可在本機預覽啟動時以 `python tools/export_cover.py` 重新輸出；此維護工具使用 Playwright 與 Chromium。
 - `assets/favicon.svg` 為原創小樹標誌，網頁導覽、主畫面與 Apple Touch 圖示使用相同圖案。
 
@@ -56,7 +58,8 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | `member-data.js` | `memberAssignments.rooms` 記錄房號、房型與姓名。`rides` 依現有順序編車號，記錄司機、乘客及適用的 `pickup`。回程沿用去程名單；有異動的車在 `returnChange` 記錄回程司機及提早返程安排。 |
 | `entry.js`、`entry.css`、`assets/christmas/invitation.svg`、`bough.svg` | 邀請卡、輸入與通關狀態、登出及場景。角色共用原有 `cast.svg`。 |
 | `guide-data.js` | 顯示版本與更新日期、禮物要求、預設清單、旅宿備品、天氣地區及已取得公開同意的回憶網址。 |
-| `index.html`、`style.css`、`assets/` | 手冊結構、手機導覽、聖誕插畫與本機圖示。 |
+| `design-system.css`、`assets/fonts/` | 色票、字級、間距、圓角、操作高度、動態參數及字型授權。 |
+| `index.html`、`style.css`、`poster.css`、`entry.css`、`assets/` | 手冊結構、手機導覽、聖誕插畫與本機圖示。 |
 | `travel-core.js` | 台灣時間、活動階段、共用格式化、依行程產生的移動路段、具逾時及請求共用的道路查詢。 |
 | `app.js`、`map-view.js` | 集合、倒數、即將開始的活動、分配與時間軸；延遲初始化 Leaflet、站點彈窗、站間交通及統計。 |
 | `activities.js`、`activities.css` | 自行車與神秘行程卡、禮物準備、日期提醒與動畫。角色共用 `cast.svg`。 |
@@ -86,7 +89,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 ## 發布與驗證
 
 1. 更新 `guide-data.js` 中的版本、資料日期，並記錄到 CHANGELOG。
-2. 修改檔案後執行 `python3 tools/release.py`。此工具更新首頁及延遲腳本的內容雜湊，並按本機檔案內容更新離線快取版本與路徑。執行靜態網站無須執行此工具。
+2. 修改檔案後執行 `python3 tools/release.py`。此工具更新字型、首頁樣式及延遲腳本的內容雜湊，並按本機檔案內容更新離線快取版本與路徑。執行靜態網站無須執行此工具。
 3. 可用 `node --test tests/core.test.cjs` 執行核心測試，再依回歸清單驗證操作及手機畫面。已安裝 Python Playwright 的測試環境可執行 `python3 tests/entry_flow.py --engine webkit` 或 `--engine chromium`。測試預設使用本機 3000 埠，可加 `--url` 指定子路徑、`--screenshots 目錄` 輸出三張實際操作截圖。
 4. 提交至 `main`。在 GitHub **Settings → Pages → Deploy from a branch** 選擇 **main / (root)**。部署成功後從原網址開啟並驗證。
 
