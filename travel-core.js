@@ -28,7 +28,7 @@ function localTime(date = new Date()) {
   return {date: [parts.year, parts.month, parts.day].join('-'), time: parts.hour + ':' + parts.minute};
 }
 function scheduleLabel(event) {
-  return (event.time || event.period) + (event.tentative ? '（暫定）' : '');
+  return (event.time || event.period) + (event.until ? '－' + event.until : '') + (event.tentative ? '（暫定）' : '');
 }
 function minimumLabel(event) { return '每人低消 NT$' + event.minimum; }
 function eventTime(day, event) {
@@ -66,7 +66,7 @@ function dayStops(dayIndex) {
   let gap = false;
   for (const event of trip.days[dayIndex].events) {
     const key = event.map || event.place;
-    if (!key) { gap = true; continue; }
+    if (!key) { if (!event.transit) gap = true; continue; }
     let stop = stops[stops.length - 1];
     if (!stop || gap || key !== stop.key) {
       stop = {key, dayIndex, number: stops.length + 1, gapBefore: gap, events: []};

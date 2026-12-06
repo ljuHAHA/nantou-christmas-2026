@@ -20,7 +20,6 @@ PRINT_LAYOUT = """
 .poster-script {font-size:45px;margin:12px 0}
 .poster-title {font-size:81px}
 .poster-group {font-size:28px}
-.poster-wish {font-size:21px}
 .poster-facts {align-self:start;margin:0 40px;padding:17px;gap:25px}
 .poster-facts span {font-size:21px}
 .poster-facts .icon {width:23px;height:23px}

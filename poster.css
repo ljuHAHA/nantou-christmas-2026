@@ -23,7 +23,6 @@
 .poster-title span:nth-child(3) {color:var(--brown);transform:rotate(-3deg)}
 .poster-title span:nth-child(4) {transform:translateY(.025em) rotate(3deg)}
 .poster-title span:nth-child(5) {transform:rotate(-4deg)}
-.poster-wish {color:#614831;font:400 clamp(.96rem,1.8vw,1.32rem)/1.4 var(--font-handwriting-zh);letter-spacing:.03em}
 .poster-scene {grid-area:scene;width:100%;height:auto;display:block;position:relative;pointer-events:none;align-self:end}
 .poster-sprig {position:absolute;width:clamp(42px,6vw,82px);left:2.4%;top:3.5%;transform:rotate(8deg);opacity:.87;pointer-events:none}
 .poster-ribbon {position:absolute;right:2.1%;top:2.5%;width:clamp(33px,4.6vw,59px);transform:rotate(12deg);pointer-events:none}
@@ -58,7 +57,6 @@
   #trip-title {margin:4px auto 1px}
   .poster-title {font-size:clamp(2.6rem,11.8vw,3.4rem);padding:0 .03em}
   .poster-group {font-size:1.375rem}
-  .poster-wish {font-size:1rem;letter-spacing:0}
   .poster-scene {width:100%;height:clamp(116px,35vw,155px)}
   .poster-facts {gap:2px 12px;margin:1px 4px 0;padding:6px 0 8px}
   .poster-facts span {font-size:.77rem;gap:4px}
@@ -73,7 +71,7 @@
 @media(max-width:760px) and (max-height:740px) {
   .poster {
     grid-template-columns:minmax(0,1.31fr) minmax(0,1fr);column-gap:4px;
-    grid-template-areas:"edition edition" "script script" "title scene" "wish wish" "facts facts";
+    grid-template-areas:"edition edition" "script script" "title scene" "facts facts";
     padding:7px 9px 0;
   }
   .poster-ribbon {display:none}
@@ -83,7 +81,6 @@
   #trip-title {grid-area:title;text-align:center;margin:2px 0;justify-self:center}
   .poster-title {font-size:clamp(1.88rem,9.1vw,2.85rem);line-height:1.15}
   .poster-group {font-size:1.125rem}
-  .poster-wish {grid-area:wish;justify-self:center;margin-top:0;font-size:.9rem}
   .poster-sprig {left:10px;top:8px;width:24px}
   .poster-scene {height:auto;max-height:81px;align-self:center}
   .poster-facts {gap:1px 9px;padding:5px 0 7px}
@@ -98,7 +95,6 @@
 }
 .poster-facts {background-color:#f4e7d1;border-radius:0 0 9px 10px}
 .poster-facts span:first-child {color:var(--pine)}
-.poster-wish {color:var(--brown)}
 .lake-ripples {animation:lake-breeze var(--motion-drift) var(--ease-soft) infinite alternate}
 @keyframes lake-breeze {from{transform:translateX(-3px);opacity:.5}to{transform:translateX(3px);opacity:.9}}
 @media(prefers-reduced-motion:reduce){.lake-ripples{animation:none}}

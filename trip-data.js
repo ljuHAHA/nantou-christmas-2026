@@ -1,7 +1,13 @@
 // 地圖集中於此。首頁集合卡會沿用第一天第一筆行程的地圖。
 const trip = {
   maps: {
-    bike: 'https://maps.app.goo.gl/e8tEWtEx5CigUJ8k6?g_st=ic',
+    bike: 'https://maps.app.goo.gl/mb5nEWLnYFTgHMV58?g_st=il',
+    craft: 'https://maps.app.goo.gl/56uV7WQkdVV3ZZB46?g_st=ic',
+    green: 'https://www.google.com/maps/search/?api=1&query=台中草悟道',
+    craftPark: 'https://maps.app.goo.gl/nEu3ic35MmgjWyBM6?g_st=il',
+    greenPark: 'https://maps.app.goo.gl/NZKcHLdQKqAVgcPx8?g_st=il',
+    pearPark: 'https://maps.app.goo.gl/mCtCSbaKSMGyjXdb9?g_st=il',
+    hsr: 'https://www.google.com/maps/search/?api=1&query=高鐵台中站',
     pear: 'https://maps.app.goo.gl/Ky1RFCyMcwF39EzK8?g_st=ic',
     church: 'https://www.google.com/maps/search/?api=1&query=福氣教會+高雄市仁武區高鐵路1088號',
     lunch: 'https://www.google.com/maps/search/?api=1&query=素萍小吃+南投縣水里鄉民族路298號',
@@ -12,13 +18,20 @@ const trip = {
   // WGS84 地點標記。來源與查核方式見 MAP-SOURCES.md。
   places: {
     bike: {
-      name: '捷安特日月潭站', address: '南投縣魚池鄉中山路163號 B1', icon: 'bike',
-      coords: [23.8662042, 120.9109611], placeId: 'ChIJCayW2BHWaDQR3wdgnOUbTG8', photo: './assets/lakeside.webp',
+      name: '旅人租車（水社店）', address: '南投縣魚池鄉水社村中山路108號', icon: 'bike',
+      coords: [23.865853, 120.9122621], photo: './assets/lakeside.webp',
       photoLabel: '向山自行車道風景', credit: '陳春寶／日月潭國家風景區管理處',
       source: 'https://media.taiwan.net.tw/zh-tw/portal/media/collection/42454_ph_20230705'
     },
+    craft: {name: '手作教室・基督教宣道會 臺中堂', address: '臺中市北區漢陽街54號', coords: [24.1683149,120.671599],
+      photo: './assets/guide/christmas-tree-wood-carving.webp', photoLabel: '聖誕樹手作作品參考', credit: '主辦人提供', icon: 'tree'},
+    green: {name: '勤美・草悟道', coords: [24.14841,120.66478], description: '散步區域參考點，實際集合位置依當日安排。', icon: 'tree'},
+    craftPark: {name: '城市車旅停車場・武漢一站', coords: [24.1679239,120.671951]},
+    greenPark: {name: '雙龍停車場', coords: [24.1495636,120.6671776]},
+    pearPark: {name: '臺中市北屯國民運動暨兒童運動中心停車場', coords: [24.1834186,120.6854602]},
+    hsr: {name: '高鐵台中站', coords: [24.11167,120.61583]},
     pear: {
-      name: '梨子 崇德店', address: '臺中市北屯區崇德路三段1號', coords: [24.1818373, 120.685714], placeId: 'ChIJFZ4u98AXaTQRjOTmlvr9XDs',
+      name: '梨子咖啡 崇德店', address: '臺中市北屯區崇德路三段1號', coords: [24.1818373, 120.685714], placeId: 'ChIJFZ4u98AXaTQRjOTmlvr9XDs',
       photo: 'https://taichung.travel/content/images/shops/1612/640x480_Filedata635177009145312343.jpg',
       credit: '臺中市政府觀光旅遊局', source: 'https://www.taichung.travel/zh-tw/shop/consume/3705'
     },
@@ -44,10 +57,31 @@ const trip = {
     },
   },
 
+  parking: {
+    bike: {label: '水社店租車點', rate: '設有停車場，海報標示免費停車。', note: '停放位置與適用條件以店家當日公告為準。', map: 'bike'},
+    craft: {label: '手作教室附近', rate: 'NT$60／小時，當日最高 NT$200', map: 'craftPark'},
+    green: {label: '勤美附近', rate: 'NT$30／小時', map: 'greenPark'},
+    pear: {label: '梨子咖啡附近', rate: 'NT$10／半小時', note: '松竹路也有很多停車格可停哦！', map: 'pearPark'}
+  },
+  courseVideo: 'https://www.instagram.com/reel/DgbxEVrxyio/?dmpr=MXUzZjloa2JhbXBjaw==',
+  menu: 'https://www.pearcafe.com.tw/_getfs.php?tb=menu&id=17&fs=fs1',
+  stationNote: '實際接送時間依當日晚餐及高鐵班次安排。',
+  rental: {
+    operator: '旅人租車 TRAVELER BIKE', secondShop: '南投縣魚池鄉日月村中正路305-1號',
+    phones: ['0930-931210', '0906-297881'],
+    services: [['return','甲租乙還'],['cal','租車不限時間'],['parking','免費停車'],['check','客戶保險'],['bike','道路救援']],
+    prices: [['捷安特登山車',200],['捷安特淑女車',200],['捷安特牛奶車',250],['單人電動車',350],['單人電輔車',350],['親子電動車',500],['雙人電動車',500],['協力雙人電動車',700],['特殊車款',700]],
+    models: ['電輔登山自行車','電輔淑女自行車','電輔小折自行車','特殊款電動車','特殊款電動車','特殊款電動車','特殊款電動車','單人越野電動車','雙人協力電動車','親子雙人電動車','捷安特登山車','捷安特淑女車','電動車單人／雙人','雙人電動協力車','20吋小童自行車','24吋大童自行車','捷安特牛奶車'],
+    posters: {
+      models: ['車款照片','./assets/guide/traveler-bike-models.webp',1055,1490],
+      prices: ['原始價目表','./assets/guide/traveler-bike-prices.webp',396,796],
+      route: ['日月潭環湖導覽圖','./assets/guide/traveler-bike-cycling-map.webp',448,772]
+    }
+  },
   days: [
     {
       date: '2026-12-25', label: '12/25（五）', theme: '日月潭聖誕漫遊',
-      transportNote: '自行車路線、租車費用與里程待確認。晚餐後返回四蒔旅宿的交通安排待確認。',
+      transportNote: '自行車實際路線與里程依當日安排。晚餐後返回四蒔旅宿的交通安排待確認。',
       events: [
         {time: '08:30', title: '高雄福氣教會出發', detail: '高雄市仁武區高鐵路1088號', icon: 'bus', map: 'church'},
         {time: '11:00', title: '午餐｜素萍小吃', detail: '南投縣水里鄉民族路298號', icon: 'meal', map: 'lunch'},
@@ -59,15 +93,17 @@ const trip = {
       ]
     },
     {
-      date: '2026-12-26', label: '12/26（六）', theme: '台中聖誕驚喜之旅',
-      transportNote: '部分行程尚未公布，目前僅統計已確認路段。',
+      date: '2026-12-26', label: '12/26（六）', theme: '台中・刻出屬於自己的聖誕回憶', english: 'MAKE YOUR OWN CHRISTMAS MEMORIES',
+      transportNote: '草悟道以區域參考點估算。自由午餐、選用停車場與各車分流另計；高雄下車點待確認。',
       events: [
         {period: '早上', title: '民宿悠閒早餐', icon: 'meal', place: 'hotel'},
         {time: '10:30', title: '四蒔旅宿 Check-out', icon: 'bed', map: 'hotel'},
-        {time: '11:00', tentative: true, title: '出發前往台中', icon: 'bus'},
-        {period: '中午至下午', title: '台中聖誕驚喜行程・敬請期待', feature: 'surprise', icon: 'gift'},
+        {time: '10:45', title: '往台中出發', nav: 'craft', transit: true, icon: 'bus'},
+        {betweenStops: true, title: '午餐自理', transit: true, icon: 'meal', detail: '含前往台中的交通時間。可路上解決，也可事先抵達手作課程地點，再走路至漢口路覓食。'},
+        {time: '12:50', title: '刻一棵自己的聖誕樹', feature: 'craft', map: 'craft', icon: 'tree'},
+        {time: '15:30', title: '出發勤美遛一遛', map: 'green', icon: 'bus', detail: '出發前往台中勤美、草悟道周邊散步。'},
         {time: '18:00', meal: '晚餐', minimum: 500, map: 'pear', icon: 'meal'},
-        {period: '晚餐後', title: '返回高雄', icon: 'bus'}
+        {time: '20:00', title: '出發返回高雄', icon: 'return'}
       ]
     }
   ]
@@ -75,7 +111,11 @@ const trip = {
 
 // 各介面從同一筆餐廳資料取得晚餐名稱。
 for (const day of trip.days) {
-  for (const event of day.events) {
+  for (const [index, event] of day.events.entries()) {
+    if (event.betweenStops) {
+      event.time = day.events[index - 1]?.time;
+      event.until = day.events[index + 1]?.time;
+    }
     if (event.meal) event.title = event.meal + '｜' + trip.places[event.map].name;
   }
 }

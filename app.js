@@ -22,7 +22,7 @@ function externalLabel(className, text) {
   return link;
 }
 function setMapLink(link, event) {
-  link.href = trip.maps[event.map];
+  link.href = trip.maps[event.nav || event.map];
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.setAttribute('aria-label', (event.mapLabel || '開啟地圖') + '，' + event.title + '（另開分頁）');
@@ -45,57 +45,51 @@ const memberSearch = byId('member-search');
 const memberLinks = byId('member-links');
 let memberView = 'rooms';
 
+let rideDirection = 'rides';
 function renderMembers() {
-  const isRoom = memberView === 'rooms';
+  const rooms = memberView === 'rooms';
   const query = memberSearch.value.trim();
+  const groups = rooms ? memberAssignments.rooms : memberAssignments[rideDirection];
+  const returning = rideDirection === 'returnRides';
   const cards = [];
-  for (const group of memberAssignments[memberView]) {
-    const names = isRoom ? group.guests : [group.driver, ...group.passengers];
+  byId('ride-directions').hidden = rooms;
+  byId('ride-totals').hidden = rooms;
+  if (!rooms) {
+    for (const button of byId('ride-directions').children) button.setAttribute('aria-pressed', String(button.dataset.direction === rideDirection));
+    const totals = rideStats(rideDirection);
+    byId('ride-totals').textContent = totals.cars + ' 台車 · ' + totals.drivers + ' 位司機 · ' + totals.passengers +
+      ' 位乘客 · 共 ' + totals.total + ' 人' + (returning ? '｜高鐵下車 ' + totals.dropped + ' 人，續往高雄 ' + totals.continuing + ' 人' : '');
+  }
+  for (const group of groups) {
+    const names = rooms ? group.guests : occupants(group);
     if (!names.some(name => name.includes(query))) continue;
-
     const card = element('li', 'member-card');
     const heading = element('h3', 'member-card-title');
-    const isMine = typeof selectedPerson !== 'undefined' && names.includes(selectedPerson);
+    const isMine = names.includes(selectedPerson);
     card.classList.toggle('is-mine', isMine);
-    if (isRoom) {
-      heading.append(element('span', 'room-number', group.number), element('span', 'room-type', group.type));
+    heading.append(rooms ? element('span','room-number',group.number) : icon('car'),
+      element('span','', rooms ? group.type : group.driver + '車'));
+    card.append(heading);
+    if (isMine) card.append(element('span','mine-label',rooms ? '我的房間' : '我的車輛'));
+    if (rooms) {
+      card.append(element('p','member-names',names.join('、')),element('p','allocation-detail','入住 ' + names.length + ' 人'));
     } else {
-      const number = memberAssignments.rides.indexOf(group) + 1;
-      card.append(element('p', 'allocation-detail', '第 ' + number + ' 車'));
-      heading.append(element('span', 'roster-label', '去程駕駛'), document.createTextNode(group.driver));
-    }
-    const people = element('p', 'member-names');
-    if (!isRoom) people.append(element('span', 'roster-label', '去程乘客'));
-    people.append(document.createTextNode((isRoom ? group.guests : group.passengers).join('、')));
-    card.append(heading, people);
-    if (isMine) card.append(element('span', 'mine-label', isRoom ? '我的房間' : '我的車輛'));
-    if (isRoom) {
-      card.append(element('p', 'allocation-detail', '入住 ' + names.length + ' 人'));
-    } else if (group.returnChange) {
-      const crew = returnCrewFor(group);
-      for (const [label, value] of [['回程駕駛', crew.driver], ['回程乘客', crew.passengers.join('、') || '無']]) {
-        const row = element('p', 'member-names');
-        row.append(element('span', 'roster-label', label), document.createTextNode(value));
-        card.append(row);
-      }
-      if (crew.earlyReturn) card.append(element('p', 'pickup-note', crew.earlyReturn.name + '：' + crew.earlyReturn.plan + '。'));
-    } else {
-      card.append(element('p', 'allocation-detail', '回程駕駛與乘客同去程'));
-    }
-    if (!isRoom) card.append(element('p', 'allocation-detail', '團體出發 ' + departure.time + ' · ' + trip.places[departure.map].name +
-      (group.pickup ? '；車站接送時間待確認。' : '')));
-    if (!isRoom && group.pickup) {
-      const { place, passengers } = group.pickup;
-      const note = passengers.join('、') + '在' + place + '等候，由' + group.driver + '接送。';
-      card.append(element('p', 'pickup-note', note));
+      card.append(element('p','member-names','司機　' + group.driver),
+        element('p','member-names','乘客　' + group.passengers.join('、')),
+        element('p','allocation-detail','含司機共 ' + names.length + ' 人'));
+      if (!returning) card.append(element('p','allocation-detail',departure.time + ' 團體出發 · ' + trip.places[departure.map].name));
+      if (group.pickup) card.append(element('p','pickup-note',group.pickup.passengers.join('、') + '在' + group.pickup.place + '等候，由' + group.driver + '接送。時間待確認。'));
+      if (group.dropoff) card.append(stationCard(group));
     }
     cards.push(card);
   }
   byId('member-list').replaceChildren(...cards);
-  byId('member-count').textContent = cards.length
-    ? cards.length + (isRoom ? ' 間房' : ' 台車')
-    : '找不到符合的組員，請試試其他名字。';
+  byId('member-count').textContent = cards.length ? (query ? '符合搜尋：' : '') + cards.length + (rooms ? ' 間房' : ' 台車') : '找不到符合的組員，請試試其他名字。';
 }
+for (const button of byId('ride-directions').children) button.addEventListener('click', () => {
+  rideDirection = button.dataset.direction;
+  renderMembers();
+});
 
 for (const [key, title, symbol] of [['rooms', '查房間', 'bed'], ['rides', '查搭車', 'car']]) {
   const action = element('button', 'member-action');
@@ -138,15 +132,19 @@ function updateHome(state) {
       if (next) {
         box.append(element('strong', '', '下一站 · ' + nextDay.label + ' ' + scheduleLabel(next) + ' ' + next.title));
         const wait = element('p'); wait.id = 'next-wait'; box.append(wait);
-        const place = trip.places[next.map || next.place];
+        const place = trip.places[next.nav || next.map || next.place];
         if (place) {
-          const img = element('img', 'next-photo'); img.alt = place.photoLabel || place.name; img.loading = 'lazy';
-          img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove(); img.src = place.photo;
+          if (place.photo) {
+            const img = element('img', 'next-photo');
+            img.alt = place.photoLabel || place.name; img.loading = 'lazy';
+            img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove();
+            img.src = place.photo;
+            box.append(img);
+            if (place.source) box.append(guideLink('照片 · ' + place.credit, place.source));
+          }
           const nav = externalLabel('map-link', 'Google Maps 導航');
           setMapLink(nav, {...next, map: next.map || next.place});
-          const credit = externalLabel('next-credit', '照片 · ' + place.credit);
-          credit.href = place.source; credit.target = '_blank'; credit.rel = 'noopener noreferrer';
-          box.append(img, credit, nav);
+          box.append(nav);
         } else box.append(element('p', '', '活動地點待確認'));
         const leg = element('p', '', '預估移動時間 · 車程待確認');
         box.append(leg);
@@ -208,10 +206,12 @@ function selectDay(index, fromClick = false) {
   });
   panel.setAttribute('aria-labelledby', 'tab-' + index);
   byId('day-theme').textContent = day.theme;
+  byId('day-english').textContent = day.english || '';
   byId('count').textContent = day.events.length + ' 筆行程';
   const rows = day.events.map(event => {
     const row = element('li', event.feature || event.meal ? 'stop illustrated-stop' : 'stop');
     const time = element(event.time ? 'time' : 'span', 'stop-time', event.time || event.period);
+    if (event.until) time.append(element('small', 'range-end', '至 ' + event.until));
     if (event.tentative) time.append(element('small', '', '暫定'));
     if (event.time) time.dateTime = day.date + 'T' + event.time + ':00+08:00';
     const card = element('div', 'stop-card');
@@ -220,13 +220,19 @@ function selectDay(index, fromClick = false) {
     const content = element('div', 'stop-copy');
     const marker = element('span', 'next-label', '下一站');
     marker.hidden = true;
-    content.append(marker, element('p', 'stop-title', event.title));
+    content.append(marker);
+    if (event.feature === 'craft') {
+      card.classList.add('craft-card');
+      content.append(element('span','guide-script','MY LITTLE CHRISTMAS TREE'));
+    }
+    content.append(element('p', 'stop-title', event.title));
+    if (event.feature === 'craft') content.append(element('small','craft-date',day.label + ' ' + scheduleLabel(event)));
     if (event.detail) content.append(element('span', 'stop-detail', event.detail));
     if (event.meal) content.append(element('span', 'stop-detail', trip.places[event.map].address));
     if (event.minimum) content.append(element('strong', 'meal-minimum', minimumLabel(event)));
     card.append(tile, content);
-    if (event.map) {
-      const link = element('a', 'map-link', event.mapLabel || '開啟地圖');
+    if ((event.map || event.nav) && event.feature !== 'craft') {
+      const link = element('a', 'map-link', event.mapLabel || (event.nav === 'craft' ? '手作教室導航' : '開啟地圖'));
       link.prepend(icon('pin'));
       setMapLink(link, event);
       card.append(link);
@@ -293,7 +299,7 @@ function prepareMap() {
     mapAssets = Promise.all([
       loadMapAsset('link', './assets/leaflet/leaflet.css?v=1.9.4'),
       loadMapAsset('script', './assets/leaflet/leaflet.js?v=1.9.4'),
-      loadMapAsset('script', './map-view.js?v=95d543a338')
+      loadMapAsset('script', './map-view.js?v=38ffb15785')
     ]).catch(error => {
       mapAssets = null;
       throw error;
@@ -312,6 +318,13 @@ function mapBackup() {
       const link = externalLabel('map-link', scheduleLabel(event) + ' ' + event.title);
       setMapLink(link, event);
       box.append(link);
+    }
+    for (const key of new Set(day.events.map(event => event.map))) {
+      const parking = trip.parking[key];
+      if (parking && parking.map !== key) box.append(guideLink(parking.label + '停車導航', trip.maps[parking.map]));
+    }
+    if (i === trip.days.length - 1) {
+      for (const ride of memberAssignments.returnRides.filter(car => car.dropoff)) box.append(guideLink(ride.driver + '車・高鐵接送導航', trip.maps[ride.dropoff.place]));
     }
   });
 }

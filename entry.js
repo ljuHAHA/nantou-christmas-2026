@@ -13,7 +13,6 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
   const feedback = find('entry-feedback'), form = find('pin-form'), reveal = find('pin-reveal');
   const submit = form.querySelector('[type="submit"]');
   const slots = Array.from(entry.querySelector('.pin-slots').children);
-  const welcome = feedback.firstElementChild.cloneNode(true);
   let memoryPass = null;
   let persistent = true;
   let opening = false;
@@ -178,7 +177,7 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
     input.value = input.value.replace(/[^0-9]/g, '').slice(0,4);
     if (input.value && entry.dataset.state === 'error') {
       entry.dataset.state = 'idle'; input.removeAttribute('aria-invalid');
-      feedback.replaceChildren(welcome.cloneNode(true));
+      feedback.replaceChildren();
     }
     displayDigits();
     if (input.value.length === 4) validationTimer = setTimeout(validate, 260);

@@ -11,13 +11,7 @@ const memberAssignments = {
   rides: [
     { driver: '霈洵', passengers: ['佳淯', '若茵', '小嫻'] },
     { driver: '嘉駿', passengers: ['力葳', '湘涵'] },
-    {
-      driver: '柏致', passengers: ['以勒', '輝雄', '長樂'],
-      returnChange: {
-        driver: '長樂',
-        earlyReturn: { name: '柏致', plan: '第二天早上搭車回高雄' }
-      }
-    },
+    { driver: '柏致', passengers: ['以勒', '輝雄', '長樂'] },
     {
       driver: '宗育', passengers: ['鎬宇', '哲宇', '德琳'],
       pickup: { place: '斗六火車站', passengers: ['哲宇', '德琳'] }
@@ -26,13 +20,24 @@ const memberAssignments = {
       driver: '孟穎', passengers: ['千瑜', '怡約', '昱均'],
       pickup: { place: '斗六火車站', passengers: ['昱均'] }
     }
+  ],
+  returnRides: [
+    { driver: '霈洵', passengers: ['佳淯', '若茵', '小嫻'] },
+    { driver: '嘉駿', passengers: ['力葳', '湘涵', '千瑜'] },
+    { driver: '長樂', passengers: ['輝雄', '怡約', '以勒'] },
+    { driver: '宗育', passengers: ['鎬宇', '哲宇', '德琳', '昱均'],
+      dropoff: { place: 'hsr', passengers: ['哲宇', '德琳', '昱均'] } }
   ]
 };
 
-// 車號沿用去程。從原車名單扣除回程駕駛與提早返程者，即為回程乘客。
-function returnCrewFor(ride) {
-  const { driver = ride.driver, earlyReturn } = ride.returnChange || {};
-  const passengers = [ride.driver, ...ride.passengers].filter(name =>
-    name !== driver && name !== earlyReturn?.name);
-  return { driver, passengers, earlyReturn };
+function occupants(ride) { return [ride.driver, ...ride.passengers]; }
+function rideFor(name, direction) {
+  return memberAssignments[direction].find(ride => occupants(ride).includes(name));
+}
+function rideStats(direction) {
+  const cars = memberAssignments[direction];
+  const passengers = cars.reduce((sum, ride) => sum + ride.passengers.length, 0);
+  const dropped = cars.reduce((sum, ride) => sum + (ride.dropoff?.passengers.length || 0), 0);
+  const total = passengers + cars.length;
+  return {cars: cars.length, drivers: cars.length, passengers, total, dropped, continuing: total - dropped};
 }

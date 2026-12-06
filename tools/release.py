@@ -32,6 +32,7 @@ files = ['index.html', 'offline.html', 'manifest.webmanifest', 'assets/favicon.s
 references = list(dict.fromkeys(re.findall(r'(?:src|href|data-sprite)="\./([^"]+\?v=[a-f0-9]+)(?:#[^"]*)?"', html)))
 art = [path for path in references if path.startswith('assets/christmas/')] + ['assets/lakeside.webp']
 art += fonts
+art += [p.relative_to(root).as_posix() for p in sorted((root / 'assets/guide').rglob('*.webp'))]
 files += [path for path in references if path not in art]
 version = hashlib.sha256(''.join(hash_file(f.split('?')[0]) for f in files + art).encode()).hexdigest()[:12]
 worker = root / 'sw.js'

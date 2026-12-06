@@ -21,14 +21,16 @@ window.tripMapView = (() => {
     const place = trip.places[key];
     const box = element('div', 'place-popup');
     box.append(element('h3', '', place.name));
-    const photo = element('img', 'place-photo');
-    photo.alt = place.photoLabel || place.name;
-    photo.width = 230;
-    photo.height = 102;
-    photo.referrerPolicy = 'no-referrer';
-    photo.onerror = () => photo.replaceWith(element('small', '', '照片暫時無法載入，可查看照片來源。'));
-    photo.src = place.photo;
-    box.append(photo, external('照片來源 · ' + place.credit, place.source, 'photo-credit'));
+    if (place.photo) {
+      const photo = element('img', 'place-photo');
+      photo.alt = place.photoLabel || place.name;
+      photo.referrerPolicy = 'no-referrer';
+      photo.onerror = () => photo.remove();
+      photo.src = place.photo;
+      box.append(photo);
+      if (place.source) box.append(external('照片來源 · ' + place.credit, place.source, 'photo-credit'));
+      else box.append(element('small','',place.photoLabel));
+    }
     for (const stop of visits) {
       const heading = element('strong', 'popup-date', trip.days[stop.dayIndex].label + ' · 第 ' + stop.number + ' 站');
       box.append(heading);
@@ -137,7 +139,7 @@ window.tripMapView = (() => {
     if ('ResizeObserver' in window) new ResizeObserver(() => map.invalidateSize()).observe(canvas);
   }
 
-  function roadSegment(stops, list, dayIndex, renderId, updateSummary) {
+  function roadSegment(stops, list, dayIndex, renderId, updateSummary, branch = false) {
     if (stops.length < 2) return;
     const coords = stops.map(stop => trip.places[stop.key].coords);
     const items = stops.slice(1).map((to, i) => {
@@ -150,7 +152,7 @@ window.tripMapView = (() => {
     });
     getRoad(stops).then(road => {
       if (renderId !== revision) return;
-      const opts = {color: colors[dayIndex], weight: 4, opacity: 0.86, interactive: false};
+      const opts = {dashArray: branch ? '8 6' : undefined, color: colors[dayIndex], weight: 4, opacity: 0.86, interactive: false};
       if (road) {
         const path = L.geoJSON(road.geometry, {style: opts, interactive: false}).addTo(lines);
         const roadBounds = path.getBounds();
@@ -172,6 +174,34 @@ window.tripMapView = (() => {
       }
       updateSummary(road?.legs || []);
     });
+  }
+
+  function referenceMarker(key, symbol, title, note) {
+    const place = trip.places[key];
+    const badge = element('span','aux-pin');
+    badge.append(icon(symbol));
+    const graphic = L.divIcon({className:'trip-pin',html:badge,iconSize:[32,32],iconAnchor:[16,16]});
+    const content = element('div','place-popup');
+    content.append(element('h3','',title),element('p','',note),guideLink('開啟導航',trip.maps[key]));
+    L.marker(place.coords,{icon:graphic,title,alt:title}).bindPopup(content).addTo(markers);
+    visibleBounds.extend(place.coords);
+  }
+
+  function returnBranch(section, stops, renderId) {
+    const last = stops.at(-1);
+    if (!last) return;
+    for (const ride of memberAssignments.returnRides.filter(car => car.dropoff)) {
+      const key = ride.dropoff.place;
+      const title = ride.driver + '車接送 · ' + trip.places[key].name;
+      referenceMarker(key, 'train', title, trip.stationNote);
+      const card = element('section','station-card');
+      const list = element('ul','road-legs');
+      card.append(element('h4','',title), element('p','',trip.places[last.key].name + ' → ' + trip.places[key].name + ' → 返回高雄'),
+        element('p','','虛線為本車接送支線，獨立於每日共同路段統計。高雄終點待確認。'),list,
+        guideLink('高鐵台中站導航',trip.maps[key]));
+      section.append(card);
+      roadSegment([last,{key}],list,trip.days.length-1,renderId,()=>{},true);
+    }
   }
 
   function dayGuide(dayIndex, stops, guide, renderId) {
@@ -228,7 +258,7 @@ window.tripMapView = (() => {
     }
     section.append(summary);
     section.append(element('p', 'return-note', trip.days[dayIndex].transportNote));
-    const unlocated = trip.days[dayIndex].events.filter(event => !event.map && !event.place);
+    const unlocated = trip.days[dayIndex].events.filter(event => !event.map && !event.place && !event.nav);
     if (unlocated.length) {
       section.append(element('h4', '', '未指定定位的行程'));
       for (const event of unlocated) {
@@ -237,6 +267,13 @@ window.tripMapView = (() => {
         section.append(row);
       }
     }
+    for (const stop of stops) {
+      const parking = trip.parking[stop.key];
+      if (parking && parking.map !== stop.key) {
+        referenceMarker(parking.map, 'parking', parking.label + '・參考停車場', trip.places[parking.map].name + ' · ' + parking.rate);
+      }
+    }
+    if (dayIndex === trip.days.length-1) returnBranch(section, stops, renderId);
     guide.append(section);
   }
 
@@ -251,7 +288,9 @@ window.tripMapView = (() => {
     visibleBounds = L.latLngBounds([]);
     const guide = byId('map-guide');
     const legend = element('div', 'route-legend');
-    for (const [style, label] of [['road', '實線 道路'], ['example', '點線 示意']]) {
+    const styles = [['road', '實線 道路'], ['example', '點線 示意']];
+    if (scope === 'all' || scope === trip.days.length - 1) styles.push(['branch', '虛線 高鐵接送']);
+    for (const [style, label] of styles) {
       const entry = element('span', '', label);
       entry.prepend(element('i', style));
       legend.append(entry);

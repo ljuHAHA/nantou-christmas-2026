@@ -35,23 +35,32 @@ function placePicture(place) {
 
 function activityDetails(event, day, card) {
   const place = trip.places[event.map];
-  if (event.feature === 'surprise') {
-    const feature = element('div', 'surprise-insert');
-    const stage = element('div', 'scene-holder');
-    stage.append(sceneFrom('secret'), element('span', 'comic-bubble', '噓～～～'));
-    feature.append(element('span', 'ribbon-label', 'SECRET CHRISTMAS TRIP'), element('h4', '', day.theme),
-      stage, element('p', '', '聖誕老人正在偷偷準備第二天的驚喜！'),
-      element('strong', '', '精彩行程，敬請期待！'), element('small', 'surprise-stamp', 'COMING SOON'));
-    card.append(feature);
+  if (event.feature === 'craft') {
+    const detail = element('div', 'craft-detail');
+    detail.append(enlargeable(place.photoLabel, place.photo, 754, 798),
+      element('p','craft-quote','胖胖的、瘦瘦的、歪歪的，'),
+      element('p','craft-quote','只要自己生的都很可愛！'),
+      sceneFrom('wood'), guideLink('觀看手作影片',trip.courseVideo),guideLink('手作教室導航',trip.maps.craft));
+    card.append(detail);
   } else if (event.feature === 'bike') {
     const feature = element('div', 'bike-insert');
-    const scenic = placePicture(place);
-    feature.append(scenic, element('strong', '', '租車地點 · ' + place.name), element('p', '', place.address),
-      element('p', '', '集合入口、租車費用及里程待確認。詳細騎乘路線依當日安排。'),
-      sceneFrom('bike'), cyclingAdvice());
+    feature.append(placePicture(place), element('strong', '', '從' + place.name + '出發環湖'),
+      element('p', '', place.address + ' · 租車點設有停車場。'), sceneFrom('bike'), rentalGuide(), cyclingAdvice());
     card.append(feature);
   } else if (event.meal && place) {
     card.append(placePicture(place));
+    if (event.map === 'pear') {
+      const menu = element('div','dinner-menu');
+      menu.append(element('p','','時間靠近會請大家先點餐唷！'), guideLink('查看菜單',trip.menu));
+      card.append(menu);
+    }
+  }
+  if (trip.parking[event.map]) card.append(parkingInfo(event.map));
+  if (event.icon === 'return') {
+    for (const ride of memberAssignments.returnRides.filter(group => group.dropoff)) {
+      const station = trip.places[ride.dropoff.place].name;
+      card.querySelector('.stop-copy').append(element('small', 'stop-detail', ride.driver + '車先送組員至' + station + '，其餘車輛照原分配返回高雄。'));
+    }
   }
 }
 

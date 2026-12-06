@@ -96,3 +96,66 @@
 @media(max-width:650px){.stop {grid-template-columns:54px minmax(0,1fr)}.gift-feature header {padding-top:14px}.stop-time {font-size:.97rem}.stop-card .activity-picture {grid-column:1/-1}}
 .illustrated-stop .stop-time {align-self:start;margin-top:22px}
 .illustrated-stop::after {top:31px}
+
+/* Fold-out pages in the cycling and craft chapters. */
+.guide-fold {border-top:var(--border);padding-block:2px;color:var(--ink)}
+.guide-fold summary {color:var(--pine);font-weight:var(--weight-semibold)}
+.guide-fold summary .icon,.station-card h4 .icon {vertical-align:middle;margin-inline-end:6px}
+.guide-fold>p,.guide-fold>.map-link,.guide-fold>small {margin:var(--s2) 0}
+.guide-fold>.map-link + .map-link {margin-left:var(--s2)}
+.guide-body {padding:var(--s3);background:var(--card);border-radius:var(--radius-control)}
+.rental-guide {margin-block:var(--s2);background:#f5efdF;border:var(--border);border-radius:var(--radius-control);padding:0 var(--s3)}
+.guide-script,#day-english {color:var(--clay);font:600 1.16rem/1.25 var(--font-handwriting-en);letter-spacing:.035em}
+#day-english:empty {display:none}
+#day-english {margin-top:var(--s3)}
+.guide-body h4 {margin:2px 0;color:var(--brown);font:400 var(--text-2xl)/1.4 var(--font-display)}
+.guide-body>.map-link {margin:var(--s2) 0 var(--s3)}
+.guide-fine,.guide-photo figcaption {font-size:var(--text-xs);color:var(--muted)}
+.guide-photo {margin:var(--s2) auto;max-width:100%}
+.guide-photo img,.bike-model img {display:block;width:100%;height:auto;border-radius:var(--radius-control)}
+.photo-trigger {display:block;cursor:zoom-in}
+.guide-fold .guide-photo img {height:clamp(96px,28vw,200px);object-fit:contain;background:#f4ecdc}
+.guide-fold .guide-photo figcaption {text-align:center;padding-top:var(--s1)}
+.rental-prices {width:100%;border-collapse:collapse;font-size:var(--text-sm)}
+.rental-prices th,.rental-prices td {padding:6px 4px;text-align:left;border-bottom:var(--border)}
+.rental-prices th {color:var(--pine)}
+.rental-prices td:last-child,.rental-prices th:last-child {text-align:right;white-space:nowrap}
+.rental-prices td:last-child,.guide-amount,.craft-date,#ride-totals {font-family:var(--font-numeric);font-variant-numeric:tabular-nums}
+.rental-services {padding:0;display:flex;list-style:none;flex-wrap:wrap;gap:var(--s2) var(--s3);font-size:var(--text-sm)}
+.rental-services .icon {vertical-align:middle;margin-right:3px;color:var(--forest)}
+.bike-model-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.bike-model {min-width:0}.bike-model strong,.bike-model small {display:block;font-size:var(--text-sm)}
+.stop-card>.guide-fold,.dinner-menu,.craft-detail {grid-column:1/-1;min-width:0}
+.craft-card {border-color:var(--champagne)}
+.craft-card .stop-title {font:400 var(--text-2xl)/1.3 var(--font-display);color:var(--pine)}
+.craft-detail {text-align:center}.craft-detail .guide-photo {max-width:310px}
+.craft-detail .map-link {margin:var(--s1)}
+.craft-quote {font:400 var(--text-lg)/1.5 var(--font-handwriting-zh);color:var(--brown)}
+.wood-scene {display:block;width:min(100%,190px);height:auto;margin:0 auto}
+.wood-show {animation:board-lift 5s ease-in-out infinite}
+.wood-peek {animation:board-lift 4s -.8s ease-in-out infinite}
+.wood-star {animation:wood-glint 4s ease-in-out infinite}
+@keyframes board-lift {0%,35%,100% {transform:translateY(0)} 65%,80% {transform:translateY(-4px)}}
+@keyframes wood-glint {0%,30%,100% {opacity:.23}65%{opacity:1}}
+.scenes-paused .wood-scene *,.scenes-hidden .wood-scene * {animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.wood-scene * {animation:none}}
+.blessing {margin-inline:0;font:600 clamp(1.55rem,4vw,2.15rem)/1.35 var(--font-handwriting-en);color:var(--pine)}
+.blessing cite {display:block;font:500 var(--text-sm)/1.6 var(--font-body);color:var(--brown)}
+.direction-switch {display:flex;gap:var(--s2);margin-block:var(--s2)}
+.direction-switch button,.photo-bar button,#fuel-car {min-height:var(--tap);border:var(--border);border-radius:var(--radius-control);background:var(--card);color:var(--pine);font:inherit;padding:5px 9px}
+.direction-switch button {flex:1}.direction-switch [aria-pressed=true] {background:var(--pine);color:var(--card)}
+.direction-switch [data-direction=returnRides][aria-pressed=true] {background:var(--berry)}
+#ride-totals,.station-card {background:var(--pine-tint);border-radius:var(--radius-control);padding:var(--s3)}
+.station-card {margin:var(--s2) 0;font-size:var(--text-sm)}
+.station-card h4 {margin:0;color:var(--pine)}.station-card small {display:block;margin-block:var(--s2)}
+#fuel-car {display:block;width:100%;font-size:1rem}
+.aux-pin {display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--card);border-radius:50%;background:var(--brown);color:white}
+#guide-photo {width:min(96vw,850px);max-width:96vw;padding:0;border:var(--border);border-radius:var(--radius-card);background:var(--card);color:var(--ink);max-height:93vh;max-height:93dvh;overflow:hidden}
+#guide-photo::backdrop {background:#182820c9}
+.photo-bar {display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:var(--border)}
+.photo-bar strong {flex:1;font-size:var(--text-sm)}
+.photo-bar button {flex:none}
+.photo-viewport {overflow:auto;max-height:calc(90vh - 70px);max-height:calc(90dvh - 70px);touch-action:pan-x pan-y pinch-zoom}
+#photo-full {display:block;margin:auto;max-width:100%;max-height:calc(90vh - 70px);max-height:calc(90dvh - 70px);object-fit:contain}
+.zoomed #photo-full {width:max(175%,760px);max-width:none;max-height:none}
+@media(min-width:761px){.bike-model-grid {grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -56,7 +56,27 @@ document.addEventListener('handbook-open', () => {
   else syncNavigation();
 }, {once: true});
 
+setupGuide();
 const fuel = byId('fuel-form');
+const carPicker = byId('fuel-car');
+for (const [direction,label] of [['rides','12/25 去程'],['returnRides','12/26 回程']]) {
+  const group = element('optgroup');
+  group.label = label;
+  memberAssignments[direction].forEach((ride,i) => {
+    const option = element('option','',label + ' · ' + ride.driver + '車（' + occupants(ride).length + ' 人）');
+    option.value = direction + '/' + i;
+    group.append(option);
+  });
+  carPicker.append(group);
+}
+carPicker.addEventListener('change', () => {
+  const [direction, index] = carPicker.value.split('/');
+  const ride = memberAssignments[direction]?.[index];
+  fuel.elements.people.value = ride ? occupants(ride).length : '';
+  byId('fuel-crew').textContent = ride ? '目前搭乘 ' + occupants(ride).length + ' 人，可調整實際分攤人數。' +
+    (ride.dropoff ? '部分乘客於高鐵站下車，實際分攤由同車成員協調。' : '') : '';
+  updateFuel();
+});
 function fuelSummary(oil, people, other) {
   if (!validAmount(oil) || !validAmount(other) || !Number.isSafeInteger(people) || people < 1) return '';
   const cents = Math.round(oil * 100) + Math.round(other * 100);
@@ -78,7 +98,7 @@ function updateFuel() {
   fuel.querySelector('.copy-note')?.remove();
 }
 fuel.addEventListener('input', updateFuel);
-fuel.addEventListener('reset', () => requestAnimationFrame(updateFuel));
+fuel.addEventListener('reset', () => { byId('fuel-crew').textContent = ''; requestAnimationFrame(updateFuel); });
 fuel.addEventListener('submit', event => event.preventDefault());
 byId('fuel-copy').addEventListener('click', () => copyText(byId('fuel-result').textContent, fuel));
 updateFuel();

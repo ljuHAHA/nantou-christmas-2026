@@ -26,7 +26,7 @@ const localRecords = (() => {
 })();
 
 const memberNames = [...new Set([...memberAssignments.rooms.flatMap(room => room.guests),
-  ...memberAssignments.rides.flatMap(ride => [ride.driver, ...ride.passengers])])];
+  ...memberAssignments.rides.flatMap(occupants), ...memberAssignments.returnRides.flatMap(occupants)])];
 let selectedPerson = localRecords.get('selected');
 if (!memberNames.includes(selectedPerson)) selectedPerson = null;
 
@@ -62,17 +62,20 @@ async function copyText(text, target) {
 
 function travelCardFor(name) {
   const room = memberAssignments.rooms.find(group => group.guests.includes(name));
-  const ride = memberAssignments.rides.find(group => group.driver === name || group.passengers.includes(name));
+  const ride = rideFor(name, 'rides');
+  const crew = rideFor(name, 'returnRides');
   const pickup = ride?.pickup?.passengers.includes(name) ? ride.pickup : null;
-  const vehicle = ride ? '第 ' + (memberAssignments.rides.indexOf(ride) + 1) + ' 車' : '待確認';
-  const crew = ride && returnCrewFor(ride);
-  const returnsEarly = name === crew?.earlyReturn?.name;
-  const returnRide = returnsEarly ? crew.earlyReturn.plan : crew ? vehicle + ' · 司機 ' + crew.driver : '待確認';
+  const vehicle = ride ? ride.driver + '車' : '待確認';
+  const returnRide = crew ? crew.driver + '車 · ' + (crew.driver === name ? '你是回程司機' : '司機 ' + crew.driver) : '回程安排待確認';
+  const changed = !!(ride && crew && ride.driver !== crew.driver);
+  const station = crew?.dropoff;
+  const returnNote = station ? (station.passengers.includes(name) ? '於' + trip.places[station.place].name + '下車。' :
+    '本車先送組員至' + trip.places[station.place].name + '，再繼續返回高雄。') : '';
   const place = pickup ? pickup.place : trip.places[departure.map].name;
   const maps = pickup ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place) : trip.maps[departure.map];
   return {
-    name, vehicle, driver: ride?.driver || '待確認', returnRide,
-    returnCompanions: crew && !returnsEarly ? [crew.driver, ...crew.passengers].filter(n => n !== name).join('、') || '無' : null,
+    name, vehicle, changed, returnNote, station, driver: ride?.driver || '待確認', returnRide,
+    returnCompanions: crew ? occupants(crew).filter(n => n !== name).join('、') || '無' : null,
     companions: ride ? [ride.driver, ...ride.passengers].filter(n => n !== name).join('、') : '待確認',
     room: room ? room.number + ' ' + room.type : '待確認',
     roommates: room ? room.guests.filter(n => n !== name).join('、') : '待確認',
@@ -172,18 +175,21 @@ function renderPerson() {
   const info = travelCardFor(selectedPerson);
   box.append(element('h3', '', info.name + '的旅行卡'));
   const list = element('dl', 'personal-facts');
-  const rows = [['集合', info.meeting + ' · ' + info.place], ['去程', info.vehicle + ' · 司機 ' + info.driver],
+  const rows = [['集合', info.meeting + ' · ' + info.place], ['去程', info.vehicle + ' · ' + (info.driver === info.name ? '你是去程司機' : '司機 ' + info.driver)],
     ['去程同車', info.companions], ['回程', info.returnRide]];
-  if (info.returnCompanions) rows.push(['回程同車', info.returnCompanions === info.companions ? '同去程' : info.returnCompanions]);
+  if (info.returnCompanions) rows.push(['回程同車', info.returnCompanions]);
   rows.push(['住宿', info.room], ['室友', info.roommates]);
   if (info.pickup) rows.push(['接送', info.pickup]);
+  if (info.returnNote) rows.push(['回程接送', info.returnNote]);
+  const changeMessage = '注意！你的去程與回程搭乘不同車輛唷！';
+  if (info.changed) box.append(element('p', 'pickup-note', changeMessage));
   for (const [key,value] of rows) list.append(element('dt', '', key), element('dd', '', value));
   const nav = externalLabel('map-link', '集合地點導航');
   nav.href = info.maps; nav.target = '_blank'; nav.rel = 'noopener noreferrer';
   const progress = element('a', 'plain-action');
   progress.id = 'personal-progress'; progress.href = '#packing';
   const shareText = [document.title + '｜' + info.name + '的旅行資訊', '集合：' + info.meeting + ' · ' + info.place,
-    '去程：' + info.vehicle + ' · 司機 ' + info.driver, '回程：' + info.returnRide, '住宿：' + info.room, info.maps].join('\n');
+    '去程：' + info.vehicle + ' · ' + (info.driver === info.name ? '你是去程司機' : '司機 ' + info.driver), '回程：' + info.returnRide, info.changed ? changeMessage : '', info.returnNote, '住宿：' + info.room, info.maps, info.station ? trip.maps[info.station.place] : ''].filter(Boolean).join('\n');
   const actions = element('div', 'actions');
   actions.append(actionButton('複製我的旅行資訊', () => copyText(shareText, box)));
   if (navigator.share) actions.append(actionButton('分享', async () => {
@@ -198,7 +204,9 @@ function renderPerson() {
       choosePerson(null);
       memberSearch.focus();
     }));
-  box.append(list, nav, progress, actions, manage);
+  box.append(list, nav);
+  if (info.station) box.append(guideLink('高鐵台中站導航',trip.maps[info.station.place]));
+  box.append(progress, actions, manage);
 }
 
 function matches(query) {

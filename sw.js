@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = '99a886928dde';
+const RELEASE = '9b5f35538335';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -10,20 +10,21 @@ const SHELL = [
   "assets/app-192.png",
   "assets/app-512.png",
   "assets/apple-touch.png",
-  "design-system.css?v=f5ac9cda7d",
-  "style.css?v=6b401a7376",
-  "activities.css?v=6cef63e0f9",
+  "design-system.css?v=c12c4da707",
+  "style.css?v=09e0b655ca",
+  "activities.css?v=62cdebf488",
   "entry.css?v=ce2dab7997",
-  "poster.css?v=789eee24bc",
-  "entry.js?v=65352c3ce1",
-  "trip-data.js?v=80df1de11f",
-  "member-data.js?v=64d9538c61",
-  "guide-data.js?v=a594d3c384",
-  "travel-core.js?v=9735ed42ef",
-  "activities.js?v=bff9411a49",
-  "app.js?v=87a6499d63",
-  "personal.js?v=15516dd549",
-  "guide-ui.js?v=238ad24895",
+  "poster.css?v=b0d5ad9570",
+  "entry.js?v=e62c21922f",
+  "trip-data.js?v=44a2d0be06",
+  "member-data.js?v=4dc6eda481",
+  "guide-data.js?v=b8137ab295",
+  "travel-core.js?v=785cfe9e17",
+  "field-guide.js?v=3b9a6982e6",
+  "activities.js?v=6f35fb77c9",
+  "app.js?v=b1db9000bc",
+  "personal.js?v=ce22eb29e1",
+  "guide-ui.js?v=e6c01490c3",
   "weather.js?v=04d5060c59"
 ];
 const ART = [
@@ -35,10 +36,31 @@ const ART = [
   "assets/christmas/night.svg?v=6c15f8971b",
   "assets/christmas/park.js?v=1c3871e366",
   "assets/lakeside.webp",
-  "assets/fonts/TripLettering.woff2?v=88466d1519",
-  "assets/fonts/TripScript.woff2?v=829ff47ec9",
-  "assets/fonts/TripText.woff2?v=5f886734ca",
-  "assets/fonts/TripNumbers.woff2?v=57a134485a"
+  "assets/fonts/TripLettering.woff2?v=d42102fd59",
+  "assets/fonts/TripScript.woff2?v=0d39389bb5",
+  "assets/fonts/TripText.woff2?v=57c5755a4b",
+  "assets/fonts/TripNumbers.woff2?v=57a134485a",
+  "assets/guide/christmas-tree-wood-carving.webp",
+  "assets/guide/models/01.webp",
+  "assets/guide/models/02.webp",
+  "assets/guide/models/03.webp",
+  "assets/guide/models/04.webp",
+  "assets/guide/models/05.webp",
+  "assets/guide/models/06.webp",
+  "assets/guide/models/07.webp",
+  "assets/guide/models/08.webp",
+  "assets/guide/models/09.webp",
+  "assets/guide/models/10.webp",
+  "assets/guide/models/11.webp",
+  "assets/guide/models/12.webp",
+  "assets/guide/models/13.webp",
+  "assets/guide/models/14.webp",
+  "assets/guide/models/15.webp",
+  "assets/guide/models/16.webp",
+  "assets/guide/models/17.webp",
+  "assets/guide/traveler-bike-cycling-map.webp",
+  "assets/guide/traveler-bike-models.webp",
+  "assets/guide/traveler-bike-prices.webp"
 ];
 const base = self.registration.scope;
 const prefix = 'nantou-handbook:' + base + ':';
