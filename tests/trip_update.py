@@ -54,7 +54,18 @@ def check_pages(browser):
             assert row.locator('.stop-time').inner_text() == period
             assert link.inner_text() == '活動地點：四蒔旅宿' and link.get_attribute('href') == hotel_link
             assert link.locator('use[href="#i-pin"]').count() == 1
-        assert '活動地點：四蒔旅宿' in p.locator('#gift-event').inner_text()
+        facts = p.locator('#gift-event')
+        assert facts.locator('dt').all_text_contents() == ['活動日期','活動時間','活動地點']
+        assert facts.locator('dd').all_text_contents() == ['12/25（五）','晚餐後','四蒔旅宿']
+        rows = [value.bounding_box() for value in facts.locator('dd').all()]
+        assert all(a['y'] + a['height'] <= b['y'] for a,b in zip(rows, rows[1:]))
+        rules = ['禮物金額：NT$500 以上。','須為全新品、非贈品。','禮物主題不限，盡情發揮創意！','請大家用心準備喔！']
+        for section in ['#christmas', '.reminder-grid']:
+            assert p.locator(section + ' [data-gift-rule] li').all_text_contents() == rules
+        wish = p.locator('#christmas .gift-wish')
+        assert wish.inner_text().splitlines() == ['開開心心送禮物，','歡歡喜喜收禮物！','讓每一份禮物都帶著滿滿的心意。']
+        assert p.locator('#christmas .comic-bubble').inner_text() == '噓～～～'
+        assert p.locator('#christmas .secrecy').inner_text().splitlines() == ['禮物千萬要包好','不要被別人發現！！','把驚喜留到交換禮物的那一刻！']
 
         assert p.locator('.bike-insert img').first.get_attribute('alt')=='向山自行車道風景'
         p.locator('.bike-insert').scroll_into_view_if_needed()

@@ -6,8 +6,11 @@ const giftTasks = [
   ['gift-bag', '已將禮物放進出遊行李']
 ];
 const guide = {
-  version: '3.11', updated: '2026-12-06',
-  gift: {tasks: giftTasks, budget: 'NT$500 以上', condition: '全新品、非贈品'},
+  version: '3.12', updated: '2026-12-06',
+  gift: {
+    tasks: giftTasks, budget: 'NT$500 以上', condition: '全新品、非贈品',
+    theme: '禮物主題不限，盡情發揮創意！', note: '請大家用心準備喔！'
+  },
   cyclingTips: ['穿著舒適、方便活動的衣褲和適合騎車的鞋子。', '攜帶保暖外套與飲用水，騎乘時配戴安全帽。', '依體力調整速度，留意自行車道行人及其他車輛。', '依當日集合安排準時返回。'],
   packing: [
     {title: '我的神秘禮物任務', items: giftTasks},
