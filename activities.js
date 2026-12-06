@@ -23,7 +23,7 @@ function placePicture(place) {
   img.referrerPolicy = 'no-referrer';
   img.onerror = () => img.remove();
   img.src = place.photo;
-  const source = element('a', '', (place.photoLabel || place.name) + ' · ' + place.credit + ' ↗');
+  const source = externalLabel('', (place.photoLabel || place.name) + ' · ' + place.credit);
   source.href = place.source;
   source.rel = 'noopener noreferrer';
   source.target = '_blank';

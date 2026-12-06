@@ -1,7 +1,8 @@
 'use strict';
 
 window.tripMapView = (() => {
-  const colors = ['#205441', '#993b47'];
+  const palette = getComputedStyle(document.documentElement);
+  const colors = ['--pine', '--berry'].map(token => palette.getPropertyValue(token).trim());
   const pins = new Map();
   let map, markers, lines, visibleBounds, activeScope, revision = 0;
   let currentEvent, nextEvent, fittedCenter, fittedZoom;
@@ -9,7 +10,7 @@ window.tripMapView = (() => {
   const canvas = byId('travel-map');
 
   function external(text, url, className) {
-    const link = element('a', className, text);
+    const link = externalLabel(className, text);
     link.href = url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
@@ -27,7 +28,7 @@ window.tripMapView = (() => {
     photo.referrerPolicy = 'no-referrer';
     photo.onerror = () => photo.replaceWith(element('small', '', '照片暫時無法載入，可查看照片來源。'));
     photo.src = place.photo;
-    box.append(photo, external('照片來源 · ' + place.credit + ' ↗', place.source, 'photo-credit'));
+    box.append(photo, external('照片來源 · ' + place.credit, place.source, 'photo-credit'));
     for (const stop of visits) {
       const heading = element('strong', 'popup-date', trip.days[stop.dayIndex].label + ' · 第 ' + stop.number + ' 站');
       box.append(heading);
@@ -46,7 +47,7 @@ window.tripMapView = (() => {
       box.append(arrival);
       arrivalText(trip.days[stop.dayIndex], first).then(text => { arrival.textContent = '抵達交通 · ' + text; });
     }
-    box.append(external('Google Maps 導航 ↗', trip.maps[key], 'place-nav'));
+    box.append(external('Google Maps 導航', trip.maps[key], 'place-nav'));
     return box;
   }
 

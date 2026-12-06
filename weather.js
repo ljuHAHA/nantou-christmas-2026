@@ -16,7 +16,7 @@
     return '天氣狀況待更新';
   }
   function sourceLink(label,url) {
-    const link = element('a','map-link',label + ' ↗');
+    const link = externalLabel('map-link',label);
     link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
     return link;
   }

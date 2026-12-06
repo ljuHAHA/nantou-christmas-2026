@@ -110,7 +110,7 @@
   function controlMotion() {
     const button = document.getElementById('park-motion');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    const visible = new Map([[park, true]]);
+    const visible = new Map([park, document.querySelector('.poster'), document.querySelector('.gift-feature')].filter(Boolean).map(node => [node, true]));
     let paused = false;
     function sync() {
       document.body.classList.toggle('scenes-paused', paused || document.hidden);

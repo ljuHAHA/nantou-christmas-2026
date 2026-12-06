@@ -1,59 +1,37 @@
-/* Hand-lettered invitation. The rest of the handbook keeps its reading typography. */
-@font-face {
-  font-family: Handbook Brush;
-  src: url("./assets/fonts/HandbookBrush.woff") format("woff");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: Handbook Script;
-  src: url("./assets/fonts/HandbookScript.woff") format("woff");
-  font-weight: 600;
-  font-display: swap;
-}
-.masthead {background:#fcf6e9;color:#533c2a;border-bottom:1px solid #d9c6a2}
-.masthead nav a {color:#455a48}
-.masthead nav .icon {color:#88704d}
-.masthead nav a:hover {color:#9d3937}
-.brand {letter-spacing:.04em}
-.brand-mark {border:0}
-.brand-mark img {width:100%;height:100%;display:block}
-#entry-title {font-family:"Handbook Brush",var(--serif);font-weight:400;-webkit-text-stroke:.018em currentColor;color:#75432a}
-#entry-title span {color:#a34c37}
-
+/* Lake invitation, with a compact layout for short phones. */
 .poster {
   position:relative;isolation:isolate;display:grid;
   grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
   grid-template-areas:"copy scene" "facts facts";align-items:center;
   padding:clamp(16px,2.5vw,29px) 18px 0;overflow:hidden;
-  background-color:#f8edd8;
+  background-color:var(--card);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='58'%3E%3Cg fill='%238e6942' fill-opacity='.12'%3E%3Ccircle cx='9' cy='8' r='.65'/%3E%3Ccircle cx='38' cy='35' r='.8'/%3E%3Cpath d='m51 6 2 .4-.2 .6-2-.3zM18 48l2-.7.2.6-2 .6z'/%3E%3C/g%3E%3C/svg%3E");
-  border:1px solid #d1b890;border-radius:15px 18px 12px 13px;color:#664529;
+  border:1px solid #d1b890;border-radius:var(--radius-card);color:#664529;
 }
 .poster:before {content:"";position:absolute;inset:5px;border:1px solid #b892593d;border-radius:10px 13px 8px 8px;pointer-events:none}
 .poster-copy {grid-area:copy;text-align:center;z-index:1;min-width:0;padding:7px 0 13px}
-.poster-edition {color:#7f4336;font:700 clamp(.6rem,1vw,.72rem)/1.35 Georgia,serif;letter-spacing:.16em}
-.poster-script {margin:4px 0 0;color:#944b38;font:600 clamp(1.5rem,3vw,2.5rem)/1 "Handbook Script",cursive;transform:rotate(-3deg)}
-#trip-title {margin:8px auto 5px;font:400 1rem/1 "Handbook Brush",var(--serif);width:fit-content}
-.poster-group {display:flex;align-items:center;justify-content:center;gap:.55em;color:#775132;font-size:clamp(1.02rem,1.8vw,1.45rem);letter-spacing:.06em}
+.poster-edition {color:#7f4336;font:700 clamp(.65rem,1vw,.78rem)/1.35 var(--font-body);letter-spacing:.16em}
+.poster-script {margin:4px 0 0;color:#944b38;font:600 clamp(1.5rem,3vw,2.5rem)/1 var(--font-handwriting-en);transform:rotate(-3deg)}
+#trip-title {margin:8px auto 5px;font:400 1rem/1 var(--font-display);width:fit-content}
+.poster-group {display:flex;align-items:center;justify-content:center;gap:.55em;color:#775132;font-size:clamp(1.375rem,2vw,1.85rem);letter-spacing:.06em}
 .poster-group:before,.poster-group:after {content:"";width:1.1em;height:2px;background:#bd9461;border-radius:80%;transform:rotate(-8deg)}
 .poster-group:after {transform:rotate(8deg)}
-.poster-title {display:block;white-space:nowrap;padding:.06em .03em .08em;color:#294c3a;font-size:clamp(2.95rem,5.85vw,4.85rem);line-height:1.09;letter-spacing:.012em;-webkit-text-stroke:.028em currentColor}
+.poster-title {display:block;white-space:nowrap;padding:.06em .03em .08em;color:var(--pine);font-size:var(--text-hero);line-height:1.09;letter-spacing:.012em;-webkit-text-stroke:.028em currentColor}
 .poster-title span {display:inline-block}
-.poster-title span:nth-child(1) {color:#aa7117;transform:rotate(-6deg)}
-.poster-title span:nth-child(2) {color:#a83235;transform:translateY(-.035em) rotate(3deg)}
-.poster-title span:nth-child(3) {color:#704725;transform:rotate(-3deg)}
+.poster-title span:nth-child(1) {color:#aa6a07;transform:rotate(-6deg)}
+.poster-title span:nth-child(2) {color:var(--berry);transform:translateY(-.035em) rotate(3deg)}
+.poster-title span:nth-child(3) {color:var(--brown);transform:rotate(-3deg)}
 .poster-title span:nth-child(4) {transform:translateY(.025em) rotate(3deg)}
 .poster-title span:nth-child(5) {transform:rotate(-4deg)}
-.poster-wish {color:#614831;font:600 clamp(.82rem,1.45vw,1.02rem)/1.65 var(--serif);letter-spacing:.03em}
+.poster-wish {color:#614831;font:400 clamp(.96rem,1.8vw,1.32rem)/1.4 var(--font-handwriting-zh);letter-spacing:.03em}
 .poster-scene {grid-area:scene;width:100%;height:auto;display:block;position:relative;pointer-events:none;align-self:end}
 .poster-sprig {position:absolute;width:clamp(42px,6vw,82px);left:2.4%;top:3.5%;transform:rotate(8deg);opacity:.87;pointer-events:none}
 .poster-ribbon {position:absolute;right:2.1%;top:2.5%;width:clamp(33px,4.6vw,59px);transform:rotate(12deg);pointer-events:none}
 .poster-facts {grid-area:facts;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 19px;margin:5px 5px 0;padding:10px 2px 13px;border-top:1px dashed #bd9f72;color:#58482f;line-height:1.45}
-.poster-facts span {display:inline-flex;align-items:center;gap:6px;font:600 .91rem/1.45 var(--sans)}
+.poster-facts span {display:inline-flex;align-items:center;gap:6px;font:600 .91rem/1.45 var(--font-body)}
 .poster-facts .icon {width:17px;height:17px;color:#746043}
 .poster-facts b {font:inherit}
-#cover-dates {font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#cover-dates {font-variant-numeric:tabular-nums;letter-spacing:.04em;font-family:var(--font-numeric)}
 .cabin-travel {animation:poster-cabin 14s ease-in-out infinite alternate}
 .cabin-far {animation-direction:alternate-reverse;animation-delay:-4s}
 .hiking-santa {animation:poster-bob 2.4s ease-in-out infinite}
@@ -79,9 +57,9 @@
   .poster-script {font-size:1.42rem;margin-top:1px}
   #trip-title {margin:4px auto 1px}
   .poster-title {font-size:clamp(2.6rem,11.8vw,3.4rem);padding:0 .03em}
-  .poster-group {font-size:1rem}
-  .poster-wish {font-size:.83rem;letter-spacing:0}
-  .poster-scene {width:100%;height:clamp(100px,32vw,145px)}
+  .poster-group {font-size:1.375rem}
+  .poster-wish {font-size:1rem;letter-spacing:0}
+  .poster-scene {width:100%;height:clamp(116px,35vw,155px)}
   .poster-facts {gap:2px 12px;margin:1px 4px 0;padding:6px 0 8px}
   .poster-facts span {font-size:.77rem;gap:4px}
   .poster-facts .icon {width:14px;height:14px}
@@ -104,9 +82,23 @@
   .poster-script {grid-area:script;margin:0;text-align:center;font-size:1.15rem;justify-self:center;line-height:1.25}
   #trip-title {grid-area:title;text-align:center;margin:2px 0;justify-self:center}
   .poster-title {font-size:clamp(1.88rem,9.1vw,2.85rem);line-height:1.15}
-  .poster-group {font-size:.9rem}
-  .poster-wish {grid-area:wish;justify-self:center;margin-top:0;font-size:.77rem}
+  .poster-group {font-size:1.125rem}
+  .poster-wish {grid-area:wish;justify-self:center;margin-top:0;font-size:.9rem}
   .poster-sprig {left:10px;top:8px;width:24px}
   .poster-scene {height:auto;max-height:81px;align-self:center}
   .poster-facts {gap:1px 9px;padding:5px 0 7px}
 }
+
+/* A small printer's ornament and a letterpress baseline give the title its own space. */
+.poster-copy {position:relative}
+.poster-title {position:relative;isolation:isolate;-webkit-text-stroke:.042em currentColor}
+.poster-title::after {
+  content:"";position:absolute;z-index:-1;left:6%;right:3%;height:.12em;bottom:.07em;
+  background:var(--champagne);opacity:.46;border-radius:65% 25% 65% 23%;transform:rotate(-1.6deg);
+}
+.poster-facts {background-color:#f4e7d1;border-radius:0 0 9px 10px}
+.poster-facts span:first-child {color:var(--pine)}
+.poster-wish {color:var(--brown)}
+.lake-ripples {animation:lake-breeze var(--motion-drift) var(--ease-soft) infinite alternate}
+@keyframes lake-breeze {from{transform:translateX(-3px);opacity:.5}to{transform:translateX(3px);opacity:.9}}
+@media(prefers-reduced-motion:reduce){.lake-ripples{animation:none}}

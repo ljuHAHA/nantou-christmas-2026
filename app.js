@@ -16,6 +16,11 @@ function icon(name) {
   svg.append(use);
   return svg;
 }
+function externalLabel(className, text) {
+  const link = element('a', className, text);
+  link.append(icon('external'));
+  return link;
+}
 function setMapLink(link, event) {
   link.href = trip.maps[event.map];
   link.target = '_blank';
@@ -137,9 +142,9 @@ function updateHome(state) {
         if (place) {
           const img = element('img', 'next-photo'); img.alt = place.photoLabel || place.name; img.loading = 'lazy';
           img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove(); img.src = place.photo;
-          const nav = element('a', 'map-link', 'Google Maps 導航 ↗');
+          const nav = externalLabel('map-link', 'Google Maps 導航');
           setMapLink(nav, {...next, map: next.map || next.place});
-          const credit = element('a', 'next-credit', '照片 · ' + place.credit + ' ↗');
+          const credit = externalLabel('next-credit', '照片 · ' + place.credit);
           credit.href = place.source; credit.target = '_blank'; credit.rel = 'noopener noreferrer';
           box.append(img, credit, nav);
         } else box.append(element('p', '', '活動地點待確認'));
@@ -288,7 +293,7 @@ function prepareMap() {
     mapAssets = Promise.all([
       loadMapAsset('link', './assets/leaflet/leaflet.css?v=1.9.4'),
       loadMapAsset('script', './assets/leaflet/leaflet.js?v=1.9.4'),
-      loadMapAsset('script', './map-view.js?v=c20f5155e2')
+      loadMapAsset('script', './map-view.js?v=95d543a338')
     ]).catch(error => {
       mapAssets = null;
       throw error;
@@ -304,7 +309,7 @@ function mapBackup() {
     if (scope !== 'all' && i !== scope) return;
     box.append(element('h3', '', day.label), element('p', '', day.transportNote));
     for (const event of day.events.filter(item => item.map)) {
-      const link = element('a', 'map-link', scheduleLabel(event) + ' ' + event.title + ' ↗');
+      const link = externalLabel('map-link', scheduleLabel(event) + ' ' + event.title);
       setMapLink(link, event);
       box.append(link);
     }

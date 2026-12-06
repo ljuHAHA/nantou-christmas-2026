@@ -1,0 +1,42 @@
+/* Local, SIL OFL subsets. Only the numeric characters switch in mixed UI text. */
+@font-face {
+  font-family:"Trip Lettering"; src:url("./assets/fonts/TripLettering.woff2?v=88466d1519") format("woff2");
+  font-weight:400; font-display:swap;
+}
+@font-face {
+  font-family:"Trip Script"; src:url("./assets/fonts/TripScript.woff2?v=829ff47ec9") format("woff2");
+  font-weight:600; font-display:swap;
+}
+@font-face {
+  font-family:"Trip Text"; src:url("./assets/fonts/TripText.woff2?v=5f886734ca") format("woff2");
+  font-weight:400 750; font-display:swap;
+}
+@font-face {
+  font-family:"Trip Numbers"; src:url("./assets/fonts/TripNumbers.woff2?v=57a134485a") format("woff2");
+  font-weight:400 800; font-display:swap;
+  unicode-range:U+0020,U+0024-0025,U+002B-003A,U+2013-2014;
+}
+:root {
+  color-scheme:light;
+  --paper:#f5ead8; --card:#fff9ef; --ink:#49372c; --brown:#704725;
+  --pine:#254c3b; --forest:#527b57; --deep:#203f32; --muted:#646650;
+  --berry:#a83235; --clay:#aa5038; --gold:#f2b72b; --champagne:#d8b879;
+  --lake:#83b4ae; --mountain:#a7b99c;
+  --line:#d9cbb5; --tint:#eee2cc; --pine-tint:#e4ebdc; --focus:#8a5223;
+
+  --font-body:"Trip Text","Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",system-ui,sans-serif;
+  --font-handwriting-zh:"Trip Lettering","Kaiti TC","DFKai-SB",var(--font-body);
+  --font-handwriting-en:"Trip Script","Bradley Hand",cursive;
+  --font-display:var(--font-handwriting-zh);
+  --font-numeric:"Trip Numbers",var(--font-body);
+  --text-xs:.78rem; --text-sm:.875rem; --text-base:1rem; --text-lg:1.125rem;
+  --text-xl:clamp(1.25rem,3.6vw,1.45rem); --text-2xl:clamp(1.4rem,4.5vw,1.7rem);
+  --text-3xl:clamp(1.75rem,5vw,2.35rem); --text-hero:clamp(2.6rem,9vw,5rem);
+  --weight-regular:400; --weight-medium:500; --weight-semibold:600; --weight-bold:700;
+  --leading-tight:1.18; --leading-normal:1.5; --leading-relaxed:1.65;
+  --tracking-label:.09em; --tracking-title:.025em;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
+  --radius-control:10px; --radius-card:18px; --border:1px solid var(--line);
+  --shadow-paper:0 2px 5px #7047250b; --tap:44px;
+  --motion-feedback:150ms; --motion-drift:7s; --ease-soft:cubic-bezier(.36,0,.25,1);
+}

@@ -4,24 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5ead8">
-  <meta name="description" content="今年聖誕，最好的禮物是有你們同行。2026/12/25–12/26，一起走訪南投、日月潭與台中，入住四蒔旅宿。查看集合地點、行程、禮物任務與個人旅行資訊。">
+  <meta name="description" content="今年聖誕，最好的禮物是有你們同行。 2026.12.25 — 12.26｜南投・日月潭・台中">
   <title>湘涵小組・聖誕去旅行</title>
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:title" content="湘涵小組・聖誕去旅行">
-  <meta property="og:description" content="今年聖誕，最好的禮物是有你們同行。2026/12/25–12/26，一起走訪南投、日月潭與台中，入住四蒔旅宿。查看集合地點、行程、禮物任務與個人旅行資訊。">
+  <meta property="og:description" content="今年聖誕，最好的禮物是有你們同行。 2026.12.25 — 12.26｜南投・日月潭・台中">
   <meta property="og:url" content="https://ljuhaha.github.io/nantou-christmas-2026/">
-  <meta property="og:image" content="https://ljuhaha.github.io/nantou-christmas-2026/assets/christmas/travel-invitation-2026.png">
+  <meta property="og:image" content="https://ljuhaha.github.io/nantou-christmas-2026/assets/christmas/travel-invitation-2026.png?v=3.8">
   <meta property="og:image:alt" content="湘涵小組・聖誕去旅行，日月潭湖畔的聖誕旅行邀請卡">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/apple-touch.png">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=6d2ae9cc45">
-  <link rel="stylesheet" href="./activities.css?v=0fecd6651a">
-  <link rel="stylesheet" href="./entry.css?v=5cfdf23216">
-  <link rel="stylesheet" href="./poster.css?v=17b026f01c">
+  <link rel="stylesheet" href="./design-system.css?v=f5ac9cda7d">
+  <link rel="stylesheet" href="./style.css?v=6b401a7376">
+  <link rel="stylesheet" href="./activities.css?v=6cef63e0f9">
+  <link rel="stylesheet" href="./entry.css?v=ce2dab7997">
+  <link rel="stylesheet" href="./poster.css?v=789eee24bc">
   <script defer src="./entry.js?v=65352c3ce1"></script>
 </head>
 <body id="top" class="at-entry">
@@ -128,6 +129,7 @@
         <use href="./assets/christmas/lake-poster.svg?v=b70b61aaaa#wire" />
         <g transform="translate(458 40) rotate(7)"><g class="cabin-travel"><use href="./assets/christmas/lake-poster.svg?v=b70b61aaaa#gondola" /></g></g>
         <g transform="translate(553 53) scale(.66) rotate(6)"><g class="cabin-travel cabin-far"><use href="./assets/christmas/lake-poster.svg?v=b70b61aaaa#gondola" /></g></g>
+        <g class="lake-ripples" fill="none" stroke="#f8eed6" stroke-width="2.2" stroke-linecap="round"><path d="M116 166q12 2 28 0m111-8q10 2 20 0m146-6q11 2 25 0"/></g>
         <g fill="#809573" opacity=".55"><ellipse cx="308" cy="246" rx="44" ry="5"/><ellipse cx="405" cy="234" rx="31" ry="4"/></g>
         <g transform="translate(254 120) scale(1.05)"><g class="hiking-santa">
           <use href="./assets/christmas/lake-poster.svg?v=b70b61aaaa#sack" transform="translate(-14 -5) rotate(-8 40 80)"/>
@@ -266,7 +268,7 @@
   </main>
   <p id="offline-banner" hidden>離線查閱中 · 地圖、天氣與外部導航需連網。</p>
   <nav id="bottom-nav" aria-label="手機導覽"></nav>
-  <footer><div><span><svg class="icon"><use href="#i-tree"/></svg>湘涵小組・聖誕去旅行</span><details><summary id="version-label"></summary><p>新版湖畔旅行封面，更新活動名稱、分享預覽與主畫面名稱。</p><p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p><p id="offline-status"></p><button id="apply-update" type="button" class="plain-action" hidden>套用新版</button></details></div><button type="button" id="entry-logout">登出旅行手冊</button><a href="#top">回到頁首 ↑</a></footer>
+  <footer><div><span><svg class="icon"><use href="#i-tree"/></svg>湘涵小組・聖誕去旅行</span><details><summary id="version-label"></summary><p>更新手寫旅行封面、通關邀請卡、行程與個人清單排版。</p><p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p><p id="offline-status"></p><button id="apply-update" type="button" class="plain-action" hidden>套用新版</button></details></div><button type="button" id="entry-logout">登出旅行手冊</button><a href="#top">回到頁首 ↑</a></footer>
 <template id="secret-scene">
     <svg class="scene-art" aria-hidden="true" viewBox="0 0 340 112" focusable="false">
       <ellipse cx="172" cy="100" rx="106" ry="5" fill="#dfd3b1"/>
@@ -381,14 +383,14 @@
   <template id="handbook-scripts">
   <script defer src="./trip-data.js?v=80df1de11f"></script>
   <script defer src="./member-data.js?v=64d9538c61"></script>
-  <script defer src="./guide-data.js?v=dfa8ddfbcf"></script>
+  <script defer src="./guide-data.js?v=a594d3c384"></script>
   <script defer src="./travel-core.js?v=9735ed42ef"></script>
-  <script defer src="./activities.js?v=b0ac27fc34"></script>
-  <script defer src="./app.js?v=7873a1f0d3"></script>
-  <script defer src="./personal.js?v=a8a9a5e888"></script>
-  <script defer src="./guide-ui.js?v=0ab6834216"></script>
-  <script data-optional src="./weather.js?v=0f2d240834"></script>
-  <script data-optional src="./assets/christmas/park.js?v=ce4cca8f7b" data-sprite="./assets/christmas/cast.svg?v=1c8ccd158f"></script>
+  <script defer src="./activities.js?v=bff9411a49"></script>
+  <script defer src="./app.js?v=87a6499d63"></script>
+  <script defer src="./personal.js?v=15516dd549"></script>
+  <script defer src="./guide-ui.js?v=238ad24895"></script>
+  <script data-optional src="./weather.js?v=04d5060c59"></script>
+  <script data-optional src="./assets/christmas/park.js?v=1c3871e366" data-sprite="./assets/christmas/cast.svg?v=1c8ccd158f"></script>
   </template>
 </body>
 </html>

@@ -103,7 +103,7 @@ function showMemories() {
   if (phase !== 'after') return;
   for (const [label,url] of Object.entries(guide.memories)) {
     if (!url.startsWith('https://')) continue;
-    const link = element('a','map-link',label + ' ↗'); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    const link = externalLabel('map-link',label); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
     box.append(link);
   }
 }

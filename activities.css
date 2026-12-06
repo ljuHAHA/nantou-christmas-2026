@@ -1,18 +1,18 @@
 /* Gift stationery and illustrated itinerary inserts */
-.gift-feature {min-width:0;overflow-wrap:anywhere;border:1px solid #cbbb98;border-radius:12px;background:#fffaf0;box-shadow:0 3px 10px #4935220a;color:#294a3c}
-.gift-feature header {padding:18px 18px 12px;background:#793746;color:#fff6df;border-radius:11px 11px 0 0;text-align:center}
-.ribbon-label,.surprise-stamp,#gift-mission small {font:700 .7rem/1.6 Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
+.gift-feature {min-width:0;overflow-wrap:anywhere;border:var(--border);border-radius:var(--radius-card);background:var(--card);box-shadow:var(--shadow-paper);color:var(--ink)}
+.gift-feature header {padding:18px 18px 12px;background:var(--berry);color:var(--card);border-radius:17px 17px 0 0;text-align:center}
+.ribbon-label,.surprise-stamp {font:600 1.25rem/1.15 var(--font-handwriting-en);letter-spacing:.025em;text-transform:uppercase}
 .gift-feature header .ribbon-label {color:#f4d6a2}
-.gift-feature h2 {margin:2px 0;font:700 clamp(1.38rem,4.8vw,1.7rem)/1.45 var(--serif)}
+.gift-feature h2 {margin:2px 0;font:400 var(--text-2xl)/1.45 var(--font-display);-webkit-text-stroke:.022em currentColor}
 .gift-feature header p {margin:3px 0;font-size:.94rem}
-.gift-paper {margin:13px 13px 0;padding:7px 7px 14px;background:#fbf1d9;border:1px solid #d3b980;outline:1px dashed #e2cda4;outline-offset:-5px;border-radius:8px;text-align:center}
+.gift-paper {margin:13px 13px 0;padding:7px 7px 14px;background:#fbf1d9;border:1px solid #d3b980;border-radius:var(--radius-control);text-align:center}
 .scene-holder {position:relative;width:100%;max-width:380px;margin:auto}
 .scene-art {width:100%;height:auto;display:block;overflow:visible;pointer-events:none}
-.comic-bubble {position:absolute;top:5%;left:4%;color:#842f42;padding:3px 9px 4px;border:2px solid #79494a;border-radius:50% 50% 12% 50%;background:#fffcf2;font:800 clamp(.95rem,3.8vw,1.22rem)/1.4 var(--serif);transform:rotate(-6deg)}
+.comic-bubble {position:absolute;top:5%;left:4%;color:var(--berry);padding:3px 9px 4px;border:2px solid #79494a;border-radius:50% 50% 12% 50%;background:#fffcf2;font:400 clamp(1.1rem,4.5vw,1.5rem)/1.4 var(--font-handwriting-zh);transform:rotate(-6deg)}
 .secrecy {margin:0;line-height:1.35}
 .secrecy strong,.secrecy b,.secrecy span {display:block}
-.secrecy strong {color:#893346;font:800 1.32rem/1.4 var(--serif)}
-.secrecy b {color:#55303a;font:800 clamp(1.37rem,5.4vw,1.7rem)/1.4 var(--serif)}
+.secrecy strong {color:var(--berry);font:700 1.32rem/1.4 var(--font-body)}
+.secrecy b {color:var(--berry);font:700 clamp(1.37rem,5.4vw,1.7rem)/1.4 var(--font-body)}
 .secrecy span {margin-top:5px;font-size:.9rem}
 .gift-facts {padding:12px 16px;font-size:.91rem;line-height:1.55}
 .gift-facts p {margin:3px 0}
@@ -20,16 +20,16 @@
 #gift-season:empty {display:none}
 #gift-mission {border-top:1px dashed #c6b489;scroll-margin:70px}
 #gift-mission summary {display:flex;align-items:center;gap:8px;padding:11px 15px;min-height:48px;cursor:pointer;font-weight:750}
-#gift-mission summary:after {content:"﹀";margin-left:auto;color:var(--berry)}
-#gift-mission[open] summary:after {transform:rotate(180deg)}
-#gift-mission small {display:block;color:#785e36;font-size:.63rem}
-#gift-percent {border:1px solid #c7c9a8;border-radius:20px;padding:1px 7px;white-space:nowrap;font:700 .85rem/1.55 var(--numeric);color:#355342}
+#gift-mission summary:after {content:"";width:8px;height:8px;margin-left:auto;border:solid var(--berry);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#gift-mission[open] summary:after {transform:rotate(225deg)}
+#gift-mission small {display:block;color:var(--brown);font:600 var(--text-xs)/1.5 var(--font-body);letter-spacing:var(--tracking-label)}
+#gift-percent {border:1px solid #c7c9a8;border-radius:20px;padding:1px 7px;white-space:nowrap;font:700 .85rem/1.55 var(--font-numeric);color:#355342}
 .mission-body {padding:0 15px 13px}
 .mission-body progress,.mission-body label {display:block;width:100%}
 .mission-body .check-row {display:flex;min-height:44px;gap:9px}
 #mission-message {margin:6px 0;color:#743644;font-size:.92rem}
-#day-theme {font:700 1.18rem/1.5 var(--serif);margin:12px 0 6px;color:#305641}
-.stop-time {min-width:0;align-self:center;font:700 .96rem/1.45 var(--numeric);overflow-wrap:anywhere}
+#day-theme {font:700 1.18rem/1.5 var(--font-body);margin:12px 0 6px;color:#305641}
+.stop-time {min-width:0;align-self:center;font:700 .96rem/1.45 var(--font-numeric);overflow-wrap:anywhere}
 .stop-time small {display:block;font-size:.73rem;color:#855337}
 .stop-card .map-link svg {width:17px;height:17px}
 .meal-minimum {display:table;margin-top:6px;padding:3px 9px;color:#7f3546;background:#f6e7df;border-radius:4px;font-size:.9rem}
@@ -45,13 +45,13 @@
 .activity-advice ul,.reminder-grid ul {padding-left:1.15em;margin:3px 0}
 .surprise-insert {padding:14px 8px;border:1px solid #cbb388;border-radius:8px;background:#f4ecd9;text-align:center}
 .surprise-insert .ribbon-label {color:#844451}
-.surprise-insert h4 {font:700 clamp(1.15rem,4.7vw,1.55rem)/1.4 var(--serif);margin:2px 0 6px}
+.surprise-insert h4 {font:400 var(--text-xl)/1.4 var(--font-display);-webkit-text-stroke:.02em currentColor;margin:2px 0 6px}
 .surprise-insert strong {display:block;color:#742c42}
 .surprise-stamp {display:table;margin:9px auto 0;color:#725837;border:1px solid #b69b6a;padding:1px 9px;border-radius:3px}
 #gift-dialog {padding:20px;border:1px solid #be9e63;border-radius:14px;background:#fff9e9;color:#274735;max-width:min(360px,calc(100% - 28px));max-height:85dvh;overflow:auto}
 #gift-dialog::backdrop {background:#1d3028a6}
 #gift-dialog form {display:grid;gap:9px;text-align:center}
-#gift-dialog h2 {font:700 1.28rem/1.5 var(--serif);margin:10px 20px 0}
+#gift-dialog h2 {font:700 1.28rem/1.5 var(--font-body);margin:10px 20px 0}
 #gift-dialog p {margin:0}
 #gift-dialog strong {color:#873449}
 #gift-dialog button {min-height:44px;border-radius:6px;color:var(--pine);border:1px solid #c4b798;background:#fffdf6;cursor:pointer}
@@ -93,6 +93,6 @@
 @keyframes gold-stars {50%{opacity:.35}}
 .scenes-hidden .scene-art *,.scenes-paused .scene-art * {animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.scene-art *{animation:none!important}}
-@media(max-width:650px){.stop {grid-template-columns:54px minmax(0,1fr)}.gift-feature header {padding-top:14px}.stop-time {font-size:.87rem}.stop-card .activity-picture {grid-column:1/-1}}
+@media(max-width:650px){.stop {grid-template-columns:54px minmax(0,1fr)}.gift-feature header {padding-top:14px}.stop-time {font-size:.97rem}.stop-card .activity-picture {grid-column:1/-1}}
 .illustrated-stop .stop-time {align-self:start;margin-top:22px}
 .illustrated-stop::after {top:31px}

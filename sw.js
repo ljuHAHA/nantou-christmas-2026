@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = '74bca9923d46';
+const RELEASE = '99a886928dde';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -10,20 +10,21 @@ const SHELL = [
   "assets/app-192.png",
   "assets/app-512.png",
   "assets/apple-touch.png",
-  "style.css?v=6d2ae9cc45",
-  "activities.css?v=0fecd6651a",
-  "entry.css?v=5cfdf23216",
-  "poster.css?v=17b026f01c",
+  "design-system.css?v=f5ac9cda7d",
+  "style.css?v=6b401a7376",
+  "activities.css?v=6cef63e0f9",
+  "entry.css?v=ce2dab7997",
+  "poster.css?v=789eee24bc",
   "entry.js?v=65352c3ce1",
   "trip-data.js?v=80df1de11f",
   "member-data.js?v=64d9538c61",
-  "guide-data.js?v=dfa8ddfbcf",
+  "guide-data.js?v=a594d3c384",
   "travel-core.js?v=9735ed42ef",
-  "activities.js?v=b0ac27fc34",
-  "app.js?v=7873a1f0d3",
-  "personal.js?v=a8a9a5e888",
-  "guide-ui.js?v=0ab6834216",
-  "weather.js?v=0f2d240834"
+  "activities.js?v=bff9411a49",
+  "app.js?v=87a6499d63",
+  "personal.js?v=15516dd549",
+  "guide-ui.js?v=238ad24895",
+  "weather.js?v=04d5060c59"
 ];
 const ART = [
   "assets/christmas/bough.svg?v=01cff8738a",
@@ -32,10 +33,12 @@ const ART = [
   "assets/christmas/lake-poster.svg?v=b70b61aaaa",
   "assets/christmas/lights.svg?v=4b12dff27c",
   "assets/christmas/night.svg?v=6c15f8971b",
-  "assets/christmas/park.js?v=ce4cca8f7b",
+  "assets/christmas/park.js?v=1c3871e366",
   "assets/lakeside.webp",
-  "assets/fonts/HandbookBrush.woff",
-  "assets/fonts/HandbookScript.woff"
+  "assets/fonts/TripLettering.woff2?v=88466d1519",
+  "assets/fonts/TripScript.woff2?v=829ff47ec9",
+  "assets/fonts/TripText.woff2?v=5f886734ca",
+  "assets/fonts/TripNumbers.woff2?v=57a134485a"
 ];
 const base = self.registration.scope;
 const prefix = 'nantou-handbook:' + base + ':';

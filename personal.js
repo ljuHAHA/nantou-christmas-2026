@@ -178,7 +178,7 @@ function renderPerson() {
   rows.push(['住宿', info.room], ['室友', info.roommates]);
   if (info.pickup) rows.push(['接送', info.pickup]);
   for (const [key,value] of rows) list.append(element('dt', '', key), element('dd', '', value));
-  const nav = element('a', 'map-link', '集合地點導航 ↗');
+  const nav = externalLabel('map-link', '集合地點導航');
   nav.href = info.maps; nav.target = '_blank'; nav.rel = 'noopener noreferrer';
   const progress = element('a', 'plain-action');
   progress.id = 'personal-progress'; progress.href = '#packing';
