@@ -1,6 +1,6 @@
 {
-  "id": "./", "name": "湘涵組｜南投聖誕遊", "short_name": "南投聖誕遊", "lang": "zh-Hant-TW",
-  "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#f7f5ed", "theme_color": "#193e34",
+  "id": "./", "name": "湘涵小組・聖誕去旅行", "short_name": "湘涵小組・聖誕去旅行", "lang": "zh-Hant-TW",
+  "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#faf5e9", "theme_color": "#f5ead8",
   "icons": [
     {"src":"./assets/app-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
     {"src":"./assets/app-512.png","sizes":"512x512","type":"image/png","purpose":"any"}

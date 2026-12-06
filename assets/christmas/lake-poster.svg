@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 306">
+  <title>冬日的日月潭湖畔</title>
+  <defs>
+    <g id="pine">
+      <path d="M-2 3 1-44 4 3" fill="#74553b"/>
+      <path d="M0-53-10-33l6-2-12 17 8-2-13 16q19 4 40-3L8-21l6 2L6-34l5 1Z" fill="#3c6752"/>
+      <path d="m0-45-4 16 4-2-7 15 6-2-8 11" fill="none" stroke="#82a17a" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <g id="grove"><use href="#pine" transform="translate(8 -1) scale(.78)"/><use href="#pine" transform="translate(-7 3) scale(.63)"/></g>
+    <g id="reeds" fill="none" stroke-linecap="round"><path d="M2 0q-2-10-8-16M1 0q1-13 6-22M4 0q4-8 11-11" stroke="#587957" stroke-width="2.2"/></g>
+    <g id="spark" fill="#e6a331"><path d="m0-9 2.4 6.5L9 0 2.4 2.5 0 9l-2.5-6.5L-9 0l6.5-2.5Z"/></g>
+    <g id="package" stroke="#634a37" stroke-width="2.2" stroke-linejoin="round">
+      <path fill="currentColor" d="m-17-24 34 1 1 22-35 2z"/><path fill="currentColor" d="m-19-28 38 1 1 7-39 1z"/>
+      <path fill="#f9d184" d="m-3-27 7 .4.7 26-7 .6z"/>
+      <path fill="none" stroke="#b7783e" d="M1-28q-15-1-12-8 3-5 12 8Zm0 0q1-13 8-12 8 3-8 12Z"/>
+    </g>
+    <g id="wheel" fill="none">
+      <circle r="20" stroke="#5f4e41" fill="#f6dfaa" stroke-width="3.4"/>
+      <circle r="16" stroke="#bba383" fill="#f5e9c8" stroke-width="1.3"/>
+      <path d="M-16 0h32M0-16v32m-12-28 24 24m-24 0 24-24" stroke="#b29c7d" stroke-width="1.4"/>
+    </g>
+    <g id="bike" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#wheel" transform="translate(-32)"/><use href="#wheel" transform="translate(33)"/>
+      <g fill="none" stroke="#496754" stroke-width="4"><path d="m-32 0 16-33L0 1l20-26M-32 0 0 1m-19-36 37 10m16 25L19-41l-9-1"/></g>
+      <path d="m-23-35 16 1" stroke="#794e38" stroke-width="6"/><path d="m-4-5 9 11m-1 0 6 1" fill="none" stroke="#70543b" stroke-width="3"/>
+      <path d="m17-46 21-3-1 15-15 2z" fill="#d09953" stroke="#75573f" stroke-width="2"/>
+      <path d="m21-43 15-2m-13 7 12-2m-9-5 2 9m3-10 1 8" fill="none" stroke="#f0c584" stroke-width="1.6"/>
+      <path d="m24-46-4-9m9 9 2-10" stroke="#68805a" stroke-width="2"/><circle fill="#ad4541" cx="20" cy="-55" r="3"/><circle fill="#e5b343" cx="32" cy="-57" r="3.5"/>
+    </g>
+    <g id="holly" stroke-linejoin="round">
+      <path fill="#507957" d="M0 0q0-12 4-21 5 4 8 2 0 5 5 5-4 9-17 14Zm0 1q-9-10-21-10 1 5-4 7 6 1 5 6 10 4 20-3Z"/>
+      <path d="m0 0 11-12M0 1-17-4" fill="none" stroke="#9eb080" stroke-width="1.4"/>
+      <g fill="#b1473e"><circle r="3.5" cx="0" cy="0"/><circle r="3.5" cx="5" cy="3"/><circle r="3" cx="-3" cy="5"/></g>
+    </g>
+  </defs>
+  <g id="lakeshore">
+    <!-- The irregular edges leave the cream paper visible around the landscape. -->
+    <circle cx="389" cy="67" r="28" fill="#f2c36b"/>
+    <g stroke="#d5a357" fill="none" stroke-linecap="round" stroke-width="2">
+      <path d="m388 29 1-7m-23 14-4-5m49 5 5-6m-63 23-6-2m79 1 6-2"/>
+    </g>
+    <g fill="#ece0bf"><path d="M92 57q8-6 15-4 4-13 17-12 11 0 15 10 8-2 17 4Z"/><path d="M434 30q5-8 14-7 4-10 14-6 7 1 8 7 7-2 15 3Z"/></g>
+    <g fill="none" stroke="#977858" stroke-width="2" stroke-linecap="round">
+      <path d="M269 36q5-2 8 2 2-5 7-6m10 10q3-1 5 2 2-4 5-5"/>
+    </g>
+    <path d="M12 141q25-11 46-30l28-14 27-21 15 7 43-24q8-6 16 1l52 32 26-14 25 13 44-30q8-7 15 0l31 24 22-13q7-5 13 0l32 19 21-13 38 20 20-9 73 48Z" fill="#c2cdb9"/>
+    <path d="m34 144 33-23 38-8 25-22 27 9 39-26 10 3 37 29 24-14 34 14 37-18 19 9 47-34 15 8 42 33 20-7 41 22 24-5 63 34Z" fill="#92afa0"/>
+    <path d="M13 157q29-24 60-31l45-11 30-17 24 12 23-8 39 15 29-6 20 12 38-15 28 9 61-28q6-3 13 1l37 20 27-7 28 12 16-4 63 33-13 29Z" fill="#6d9584"/>
+    <g fill="none" stroke-linecap="round" stroke="#b8c7a9" stroke-width="2.4" opacity=".85">
+      <path d="m65 124 32-10 31-18m50 3 17-13 11-5m153 25 28-13m37 4 24 12m-192 0 14 4"/>
+    </g>
+    <path d="M8 160q31-11 51-9l29-7 28 1 31-8 24 1 28-10 29 4 29-2 27 7 37-6 26-10 26 5 31-4 21 6 26-5 26 6 24-3 19 7 31 1 24 13 15 7q-106 35-287 48T8 167Z" fill="#47765e"/>
+    <path d="M6 164q61-3 99-10 32-7 63-11 46-9 85-6 35 3 66-2 32-7 56-6 19 2 34-1 27 1 49 5 51 7 111 12l38 28-31 43-87 20-142 30-136 13-108-21-63-20-21-18 11-25-23-16Z" fill="#89bdb5"/>
+    <path d="M19 177q55-9 100-14 48-8 117-13 31-1 55-6-67 1-117 5-47 4-82 9" fill="#b7d3be"/>
+    <path d="M104 197q82-13 157-12 73 1 159-19-67 23-142 30-92 8-174 1Z" fill="#75aaa4"/>
+    <g fill="none" stroke-linecap="round" stroke-width="2.5">
+      <path stroke="#dbe7ce" d="m42 171 25-3m82 9 30-3m79-21 19-1m56 10 24-3m61-16 31 2m-216 54 24-1m138-15 41-4m64-16 21 1"/>
+      <path stroke="#669a94" d="m105 183 16-2m183-25 22-2m44 16 19-2m-205 36 24-1m80-8 29-2m182-20 17-1"/>
+    </g>
+    <!-- Small roofs across the lake and a low, tree-covered islet. -->
+    <g transform="translate(151 130)" stroke="#696b50" stroke-width="1.2" stroke-linejoin="round">
+      <path d="m0 0 14-2 1 9-15 2zm17-4 18-1v9l-18 2z" fill="#f8e3bb"/>
+      <path d="m-3 1 7-7 9 1 4 4zm17-4 9-6 10 1 5 4z" fill="#ad6750"/>
+      <path d="M6 3v4m19-6v4" stroke="#7a8e78" stroke-width="2"/>
+    </g>
+    <path d="M241 166q10-6 24-6 13-7 28-4 10-3 24 3l9 1q-23 7-85 6Z" fill="#587e65"/>
+    <path d="M248 168q43 1 68-5" fill="none" stroke="#d5d5a7" stroke-width="2"/>
+    <use href="#grove" transform="translate(279 158) scale(.24)"/>
+    <!-- A curving lakeside path and the planked pier. -->
+    <path d="M5 221q32 8 59 7 71-8 102-6 58 4 119-11 65-17 103-15 45 2 61-22 22-31 64-38 37-6 76 12 39 15 43 43l-1 37-17 27-30 16-48 8-44 13-77 4-42-3-59 6-57-4-41 1-56-9-52 2-48-11-37-3-47-15 22-4-29-8 11-3-28-12Z" fill="#b1bd89"/>
+    <path d="M36 247q76 4 140-1 75-4 133-17 66-16 96-23 59-15 76-45-4 22-32 39-36 23-104 41-85 23-185 24-59 1-124-18Z" fill="#e5c897"/>
+    <path d="M44 245q88 7 171-4m128-18q53-12 83-28" fill="none" stroke="#f5e3b9" stroke-width="2.8" stroke-linecap="round"/>
+    <g stroke="#886b46" stroke-width="2" stroke-linejoin="round">
+      <path d="m48 218 105-54 54 1-109 60Z" fill="#c29663"/>
+      <path d="m49 218 49 7 109-60v5L99 232l-50-9Z" fill="#a67c50"/>
+      <path d="m67 211 48 5m-33-13 49 5m-32-13 49 4m-32-13 48 4m-31-13 46 4m-30-12 45 3" fill="none" stroke="#9c794e"/>
+      <path d="M59 217v-25m43 3v-24m42 2v-21m-87 44 88-42" fill="none" stroke-width="4" stroke-linecap="round"/>
+      <path d="M60 198q17 4 41-23 24 1 43-20" fill="none" stroke="#ddbd8a"/>
+    </g>
+    <use href="#pine" transform="translate(560 179) scale(1.48)"/>
+    <use href="#pine" transform="translate(586 188) scale(.94)"/>
+    <use href="#pine" transform="translate(530 159) scale(.68)"/>
+    <!-- Grasses and wildflower heads along the low, sunny shore. -->
+    <g fill="#85976c"><path d="m27 228 9-6-4 7 10-4-7 6Zm155 50 6-7-1 6 8-3-6 6Zm245-37 5-9-1 7 6-4-3 7Zm168-36 7-8-2 7 8-2-7 5Z"/></g>
+    <g fill="#f5d77f"><circle cx="186" cy="271" r="2.4"/><circle cx="191" cy="275" r="2"/><circle cx="457" cy="234" r="2.2"/><circle cx="463" cy="236" r="1.9"/></g>
+    <path d="M470 255q32-7 59-3m-379 16q45 7 97 0m71-11 27-6m206-41q26 0 45 5" fill="none" stroke="#91a373" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#f6e5ae"><circle cx="114" cy="247" r="2.4"/><circle cx="123" cy="250" r="2"/><circle cx="440" cy="252" r="3"/><circle cx="448" cy="248" r="2"/><circle cx="576" cy="211" r="2.6"/></g>
+    <use href="#reeds" transform="translate(65 239) scale(.7)"/><use href="#reeds" transform="translate(163 279) scale(.7)"/>
+    <use href="#reeds" transform="translate(444 257)"/><use href="#reeds" transform="translate(594 230) scale(.7)"/>
+    <g fill="none" stroke="#d0dbbc" stroke-width="1.8" stroke-linecap="round"><path d="m206 162 13-2m195-7 19-1m-294 25 8-1m210 6 15-2m-130 6 14-1"/></g>
+    <use href="#bike" transform="translate(156 235) rotate(-6) scale(1.08)"/>
+    <!-- A Christmas tree built from parcels with different ribbon and paper patterns. -->
+    <g transform="translate(523 251) rotate(3)">
+      <use href="#package" color="#b95147" transform="translate(-19) rotate(-5) scale(1.15 1.1)"/>
+      <use href="#package" color="#6f9d87" transform="translate(19 1) rotate(3) scale(1.06 .99)"/>
+      <use href="#package" color="#e3b653" transform="translate(0 -31) rotate(-4) scale(1.1 .93)"/>
+      <use href="#package" color="#b74b40" transform="translate(1 -58) rotate(5) scale(.73 .77)"/>
+      <path fill="#eeb847" stroke="#92663b" stroke-width="1.7" d="m1-105 3 7 8 1-6 5 1 8-7-4-7 3 2-8-5-5 7-1z"/>
+      <path stroke="#f7dbac" stroke-width="1.8" d="m-32-18 3-3m3 8 3-3m39-1 4 3m3-10 4 3"/>
+    </g>
+  </g>
+
+  <g id="wire" fill="none" stroke-linecap="round">
+    <path d="M329 11q128 35 294 48" stroke="#6c6955" stroke-width="2"/>
+    <path d="M329 7q128 35 294 48" stroke="#c5ae80" stroke-width="1.2"/>
+  </g>
+  <g id="gondola" stroke="#674934" stroke-width="2.4" stroke-linejoin="round">
+    <path d="m1 0-2 8-7 6v4" fill="none" stroke-linecap="round"/>
+    <path d="m-21 18 28 1q5 0 6 6l1 20q-2 6-8 6l-25-1q-6-1-6-6l1-21q0-5 3-5Z" fill="#b8453b"/>
+    <path d="m-20 22 13 1-1 13-13-1zm17 1 12 1 1 12-13 .5z" fill="#c6e4d5"/>
+    <path d="m-18 32 5-7m11 8 5-7" fill="none" stroke="#fff5dc" stroke-width="1.8"/>
+    <path d="m-17 43 20 1" fill="none" stroke="#da7e63" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g id="sack" stroke="#674932" stroke-width="3" stroke-linejoin="round">
+    <path d="m8 54 13-3 3 15-13 3z" fill="#8bac85"/><path d="m9 51 13-3 1 5-14 3z" fill="#7d9470"/>
+    <path d="m15 49 2 17" fill="none" stroke="#edcc7b"/>
+    <path d="m28 61-6-11 12 4 8-5-2 12c16 18 13 40-2 47-16 6-41 2-42-9 1-12 12-33 32-38Z" fill="#ca8950"/>
+    <path d="m26 61 14 1m-6 1-10 13" fill="none" stroke="#894a3c"/>
+    <use href="#holly" transform="translate(14 90) rotate(-24) scale(.55)"/>
+  </g>
+  <g id="ribbon" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#holly" transform="translate(28 26) rotate(100) scale(1.05)"/>
+    <path fill="#a44237" d="M27 20q-6 14-17 21l7-1 2 6q10-11 12-23Zm4 0q6 8 18 10l-5 2 1 5q-12-4-16-14Z"/>
+    <path fill="#b65044" d="M29 19Q11 0 7 9q-3 5 1 14 2 4 21-1 12 11 20 5 5-4 6-15 0-5-8-4-8 2-18 11Z"/>
+    <path d="m13 15 11 5m12 0 11-5" fill="none" stroke="#e78b70" stroke-width="2"/>
+    <path d="m25 17 8-1 1 8-8 1Z" fill="#e6ad66"/>
+  </g>
+  <g id="sprig" stroke-linecap="round">
+    <path d="M4 65Q32 32 78 9" fill="none" stroke="#698362" stroke-width="2"/>
+    <g fill="#799479"><path d="M16 49Q6 41 7 27q13 6 11 20Zm10-10Q18 27 22 15q12 10 7 22Zm15-11Q37 15 43 6q10 10 1 21Zm13-8Q56 4 63 2q6 12-7 17ZM19 50q12-15 27-11-6 12-27 11Zm15-13q13-13 24-9-5 10-24 9Zm18-13q13-12 24-8-7 11-24 8Z"/></g>
+    <g fill="#b04b40"><circle cx="12" cy="52" r="3.8"/><circle cx="8" cy="47" r="3"/><circle cx="66" cy="14" r="3.3"/></g>
+  </g>
+</svg>

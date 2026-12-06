@@ -1,0 +1,112 @@
+/* Hand-lettered invitation. The rest of the handbook keeps its reading typography. */
+@font-face {
+  font-family: Handbook Brush;
+  src: url("./assets/fonts/HandbookBrush.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Handbook Script;
+  src: url("./assets/fonts/HandbookScript.woff") format("woff");
+  font-weight: 600;
+  font-display: swap;
+}
+.masthead {background:#fcf6e9;color:#533c2a;border-bottom:1px solid #d9c6a2}
+.masthead nav a {color:#455a48}
+.masthead nav .icon {color:#88704d}
+.masthead nav a:hover {color:#9d3937}
+.brand {letter-spacing:.04em}
+.brand-mark {border:0}
+.brand-mark img {width:100%;height:100%;display:block}
+#entry-title {font-family:"Handbook Brush",var(--serif);font-weight:400;-webkit-text-stroke:.018em currentColor;color:#75432a}
+#entry-title span {color:#a34c37}
+
+.poster {
+  position:relative;isolation:isolate;display:grid;
+  grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+  grid-template-areas:"copy scene" "facts facts";align-items:center;
+  padding:clamp(16px,2.5vw,29px) 18px 0;overflow:hidden;
+  background-color:#f8edd8;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='58'%3E%3Cg fill='%238e6942' fill-opacity='.12'%3E%3Ccircle cx='9' cy='8' r='.65'/%3E%3Ccircle cx='38' cy='35' r='.8'/%3E%3Cpath d='m51 6 2 .4-.2 .6-2-.3zM18 48l2-.7.2.6-2 .6z'/%3E%3C/g%3E%3C/svg%3E");
+  border:1px solid #d1b890;border-radius:15px 18px 12px 13px;color:#664529;
+}
+.poster:before {content:"";position:absolute;inset:5px;border:1px solid #b892593d;border-radius:10px 13px 8px 8px;pointer-events:none}
+.poster-copy {grid-area:copy;text-align:center;z-index:1;min-width:0;padding:7px 0 13px}
+.poster-edition {color:#7f4336;font:700 clamp(.6rem,1vw,.72rem)/1.35 Georgia,serif;letter-spacing:.16em}
+.poster-script {margin:4px 0 0;color:#944b38;font:600 clamp(1.5rem,3vw,2.5rem)/1 "Handbook Script",cursive;transform:rotate(-3deg)}
+#trip-title {margin:8px auto 5px;font:400 1rem/1 "Handbook Brush",var(--serif);width:fit-content}
+.poster-group {display:flex;align-items:center;justify-content:center;gap:.55em;color:#775132;font-size:clamp(1.02rem,1.8vw,1.45rem);letter-spacing:.06em}
+.poster-group:before,.poster-group:after {content:"";width:1.1em;height:2px;background:#bd9461;border-radius:80%;transform:rotate(-8deg)}
+.poster-group:after {transform:rotate(8deg)}
+.poster-title {display:block;white-space:nowrap;padding:.06em .03em .08em;color:#294c3a;font-size:clamp(2.95rem,5.85vw,4.85rem);line-height:1.09;letter-spacing:.012em;-webkit-text-stroke:.028em currentColor}
+.poster-title span {display:inline-block}
+.poster-title span:nth-child(1) {color:#aa7117;transform:rotate(-6deg)}
+.poster-title span:nth-child(2) {color:#a83235;transform:translateY(-.035em) rotate(3deg)}
+.poster-title span:nth-child(3) {color:#704725;transform:rotate(-3deg)}
+.poster-title span:nth-child(4) {transform:translateY(.025em) rotate(3deg)}
+.poster-title span:nth-child(5) {transform:rotate(-4deg)}
+.poster-wish {color:#614831;font:600 clamp(.82rem,1.45vw,1.02rem)/1.65 var(--serif);letter-spacing:.03em}
+.poster-scene {grid-area:scene;width:100%;height:auto;display:block;position:relative;pointer-events:none;align-self:end}
+.poster-sprig {position:absolute;width:clamp(42px,6vw,82px);left:2.4%;top:3.5%;transform:rotate(8deg);opacity:.87;pointer-events:none}
+.poster-ribbon {position:absolute;right:2.1%;top:2.5%;width:clamp(33px,4.6vw,59px);transform:rotate(12deg);pointer-events:none}
+.poster-facts {grid-area:facts;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 19px;margin:5px 5px 0;padding:10px 2px 13px;border-top:1px dashed #bd9f72;color:#58482f;line-height:1.45}
+.poster-facts span {display:inline-flex;align-items:center;gap:6px;font:600 .91rem/1.45 var(--sans)}
+.poster-facts .icon {width:17px;height:17px;color:#746043}
+.poster-facts b {font:inherit}
+#cover-dates {font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.cabin-travel {animation:poster-cabin 14s ease-in-out infinite alternate}
+.cabin-far {animation-direction:alternate-reverse;animation-delay:-4s}
+.hiking-santa {animation:poster-bob 2.4s ease-in-out infinite}
+.poster-step,.poster-mitten {transform-box:fill-box;transform-origin:center top}
+.poster-step {animation:poster-stride 1.2s ease-in-out infinite alternate}
+.poster-step.alternate {animation-direction:alternate-reverse}
+.poster-mitten {animation:poster-stride 2.4s ease-in-out -.5s infinite alternate}
+.trail-deer {animation:poster-hop 3.7s ease-in-out -.9s infinite}
+.poster-glint,.poster-lamps {animation:poster-glow 5.8s ease-in-out infinite alternate}
+@keyframes poster-cabin {from{transform:translate(-15px,-.7px)}to{transform:translate(19px,1.4px)}}
+@keyframes poster-bob {0%,50%,100%{transform:translateY(0)}25%,75%{transform:translateY(-1.7px)}}
+@keyframes poster-stride {from{transform:rotate(-9deg)}to{transform:rotate(10deg)}}
+@keyframes poster-hop {0%,45%,68%,100%{transform:translateY(0)}56%{transform:translateY(-4px)}}
+@keyframes poster-glow {from{opacity:.64}to{opacity:1}}
+.scenes-paused .poster-scene *, .scenes-hidden .poster-scene * {animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.poster-scene *{animation:none!important}}
+@media(max-width:760px) {
+  .masthead nav {display:none}
+  .mast-inner {min-height:44px}
+  .poster {grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "scene" "facts";padding:9px 7px 0}
+  .poster-copy {padding:3px 0 0}
+  .poster-edition {font-size:.61rem}
+  .poster-script {font-size:1.42rem;margin-top:1px}
+  #trip-title {margin:4px auto 1px}
+  .poster-title {font-size:clamp(2.6rem,11.8vw,3.4rem);padding:0 .03em}
+  .poster-group {font-size:1rem}
+  .poster-wish {font-size:.83rem;letter-spacing:0}
+  .poster-scene {width:100%;height:clamp(100px,32vw,145px)}
+  .poster-facts {gap:2px 12px;margin:1px 4px 0;padding:6px 0 8px}
+  .poster-facts span {font-size:.77rem;gap:4px}
+  .poster-facts .icon {width:14px;height:14px}
+  .poster-facts span:first-child {flex-basis:100%;justify-content:center}
+  .poster-ribbon {width:31px;right:12px;top:12px}
+  .poster-sprig {width:41px;left:4%;top:10px}
+}
+/* Keep the departure button within reach on a short phone. */
+/* The entry flow moves focus here for screen readers. The heading is not a control. */
+#trip-title[tabindex="-1"]:focus {outline:none}
+@media(max-width:760px) and (max-height:740px) {
+  .poster {
+    grid-template-columns:minmax(0,1.31fr) minmax(0,1fr);column-gap:4px;
+    grid-template-areas:"edition edition" "script script" "title scene" "wish wish" "facts facts";
+    padding:7px 9px 0;
+  }
+  .poster-ribbon {display:none}
+  .poster-copy {display:contents}
+  .poster-edition {grid-area:edition;text-align:center;font-size:.6rem;letter-spacing:.10em}
+  .poster-script {grid-area:script;margin:0;text-align:center;font-size:1.15rem;justify-self:center;line-height:1.25}
+  #trip-title {grid-area:title;text-align:center;margin:2px 0;justify-self:center}
+  .poster-title {font-size:clamp(1.88rem,9.1vw,2.85rem);line-height:1.15}
+  .poster-group {font-size:.9rem}
+  .poster-wish {grid-area:wish;justify-self:center;margin-top:0;font-size:.77rem}
+  .poster-sprig {left:10px;top:8px;width:24px}
+  .poster-scene {height:auto;max-height:81px;align-self:center}
+  .poster-facts {gap:1px 9px;padding:5px 0 7px}
+}

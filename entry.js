@@ -166,7 +166,7 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
     input.disabled = reveal.disabled = true;
     input.blur();
     message('entry-success', [['strong','通關成功！'], ['span','原來是你呀！'],
-      ['span','歡迎加入我們的聖誕旅行！'], ['em','耶穌愛我，' + pass.pin]]);
+      ['span','歡迎加入「' + document.title + '」！'], ['em','耶穌愛我，' + pass.pin]]);
     setTimeout(() => {
       if (currentPass()) openBook();
       else lockBook();

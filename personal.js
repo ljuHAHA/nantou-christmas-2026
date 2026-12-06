@@ -182,7 +182,7 @@ function renderPerson() {
   nav.href = info.maps; nav.target = '_blank'; nav.rel = 'noopener noreferrer';
   const progress = element('a', 'plain-action');
   progress.id = 'personal-progress'; progress.href = '#packing';
-  const shareText = [info.name + '的南投聖誕遊', '集合：' + info.meeting + ' · ' + info.place,
+  const shareText = [document.title + '｜' + info.name + '的旅行資訊', '集合：' + info.meeting + ' · ' + info.place,
     '去程：' + info.vehicle + ' · 司機 ' + info.driver, '回程：' + info.returnRide, '住宿：' + info.room, info.maps].join('\n');
   const actions = element('div', 'actions');
   actions.append(actionButton('複製我的旅行資訊', () => copyText(shareText, box)));

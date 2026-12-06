@@ -13,10 +13,10 @@ app.write_text(re.sub(r'map-view.js\?v=[\w.-]+', 'map-view.js?v=' + hash_file('m
 index = root / 'index.html'
 html = re.sub(r'(?<=\./)([\w./-]+\.(?:js|css|svg))\?v=[\w.-]+', lambda m: m[1] + '?v=' + hash_file(m[1])[:10], index.read_text())
 index.write_text(html)
-files = ['index.html', 'offline.html', 'manifest.webmanifest', 'assets/nantou.webp', 'assets/favicon.svg',
+files = ['index.html', 'offline.html', 'manifest.webmanifest', 'assets/favicon.svg',
          'assets/app-192.png', 'assets/app-512.png', 'assets/apple-touch.png']
 references = list(dict.fromkeys(re.findall(r'(?:src|href|data-sprite)="\./([^"]+\?v=[a-f0-9]+)(?:#[^"]*)?"', html)))
-art = [path for path in references if path.startswith('assets/christmas/')] + ['assets/lakeside.webp']
+art = [path for path in references if path.startswith('assets/christmas/')] + ['assets/lakeside.webp', 'assets/fonts/HandbookBrush.woff', 'assets/fonts/HandbookScript.woff']
 files += [path for path in references if path not in art]
 version = hashlib.sha256(''.join(hash_file(f.split('?')[0]) for f in files + art).encode()).hexdigest()[:12]
 worker = root / 'sw.js'

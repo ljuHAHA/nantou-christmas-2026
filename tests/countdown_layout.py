@@ -48,6 +48,20 @@ def check(browser, url, width, height):
         page.goto(url)
         page.locator("#entry-pin").fill("1425")
         page.locator("#handbook").wait_for()
+        page.evaluate("document.fonts.ready")
+        name = "湘涵小組・聖誕去旅行"
+        assert page.title() == name
+        assert page.locator('meta[property="og:title"]').get_attribute("content") == name
+        assert page.get_by_role("heading", name=name, exact=True).is_visible()
+        assert page.locator(".poster-title").text_content() == "聖誕去旅行"
+        assert page.locator("#cover-dates").text_content() == "2026.12.25 — 12.26"
+        assert page.locator("#cover-stay").text_content() == "四蒔旅宿"
+        assert page.locator(".poster-facts").inner_text().count("南投・日月潭・台中") == 1
+        assert page.locator(".cover + .christmas-park").count() == 1
+        assert page.locator(".poster-title").evaluate("""el=>{
+          const label = el.getBoundingClientRect(), art = document.querySelector('.poster-scene').getBoundingClientRect();
+          return label.right <= art.left+1 || label.bottom <= art.top+1;
+        }""")
         timer = page.locator("#count-units")
         page.locator(".actor-running").wait_for()
         assert timer.locator("small").all_text_contents() == ["天", "小時", "分鐘", "秒"]

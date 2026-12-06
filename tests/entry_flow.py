@@ -79,7 +79,7 @@ def visual_flow(browser, args, size):
     if w==375: field.press('Enter')
     elif w==320: page.locator('.entry-submit').click()
     page.locator('.entry-success').wait_for()
-    assert page.locator('.entry-success').inner_text().splitlines()==['通關成功！','原來是你呀！','歡迎加入我們的聖誕旅行！','耶穌愛我，1425']
+    assert page.locator('.entry-success').inner_text().splitlines()==['通關成功！','原來是你呀！','歡迎加入「湘涵小組・聖誕去旅行」！','耶穌愛我，1425']
     page.wait_for_timeout(180); photo('welcome')
     page.locator('#handbook').wait_for()
     assert page.url.endswith('#members')
