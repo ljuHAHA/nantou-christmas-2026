@@ -19,7 +19,7 @@ test('依台灣出發秒數與最後一天日期切換', () => {
     assert.equal(run('scheduledProgress(new Date("' + time + '")).phase'),phase);
   }
   assert.equal(run('scheduledProgress(new Date("2026-12-25T02:00:00Z")).next.time'), '11:00');
-  assert.equal(run('scheduledProgress(new Date("2026-12-25T16:01:00Z")).next.title'), '民宿早餐');
+  assert.equal(run('scheduledProgress(new Date("2026-12-25T16:01:00Z")).next.title'), '民宿悠閒早餐');
 });
 test('房車名單一致、沒有重複分配；地圖路段符合交通方式', () => {
   const groups = JSON.parse(run('JSON.stringify(memberAssignments)'));
@@ -28,8 +28,8 @@ test('房車名單一致、沒有重複分配；地圖路段符合交通方式',
   assert.equal(rooms.length,new Set(rooms).size);
   assert.deepEqual(rooms,cars);
   for(const ride of groups.rides) for(const name of ride.pickup?.passengers || []) assert.ok(ride.passengers.includes(name));
-  assert.equal(run('dayStops(0).length'),6);
-  assert.equal(run('travelSections(dayStops(1)).map(s=>s.mode).join(",")'),'road,ropeway');
+  assert.equal(run('dayStops(0).length'),5);
+  assert.equal(run('travelSections(dayStops(1)).length'),0);
 });
 
 test('五車回程名單只調整第 3 車，提早返程者與團體乘車者互斥', () => {
@@ -49,4 +49,30 @@ test('五車回程名單只調整第 3 車，提早返程者與團體乘車者�
   assert.equal(groupReturn.length, 18);
   assert.equal(new Set(groupReturn).size, 18);
   assert.ok(!groupReturn.includes('柏致'));
+});
+
+test('新版行程的時間、地點與統計斷點', () => {
+  assert.equal(run('trip.days.map(d=>d.events.length).join("/")'),'7/6');
+  assert.equal(run('dayStops(0).map(s=>s.key).join("/")'),'church/lunch/bike/hotel/dinner');
+  assert.equal(run('dayStops(1).map(s=>s.key).join("/")'),'hotel/pear');
+  assert.equal(run('travelSections(dayStops(0))[0].stops.length-1'),4);
+  assert.equal(run('trip.days[1].events[4].minimum'),500);
+  for (const [instant, current, next] of [
+    ['2026-12-25T19:00:00+08:00','晚餐｜131多肉花園餐廳','聖誕交換禮物'],
+    ['2026-12-26T13:30:00+08:00','出發前往台中','台中聖誕驚喜行程・敬請期待'],
+    ['2026-12-26T18:00:00+08:00','晚餐｜梨子 崇德店','返回高雄']
+  ]) {
+    const state=run('scheduledProgress(new Date("'+instant+'"))');
+    assert.equal(state.current.title,current);
+    assert.equal(state.next.title,next);
+    assert.equal(run('eventTime(trip.days[0],trip.days[0].events[5])'),null);
+  }
+});
+test('台灣日曆日提醒、三日前視窗與晚餐後停止催促', () => {
+  for (const [day,stage,remind] of [[10,'find',false],[11,'find',false],[12,'think',false],[18,'think',false],
+    [19,'wrap',false],[21,'wrap',false],[22,'wrap',true],[23,'soon',true],[24,'soon',true],[25,'today',true],[26,'quiet',false]]) {
+    const result=run('giftTiming(new Date("2026-12-'+day+'T00:01:00+08:00"))');
+    assert.equal(result.stage,stage); assert.equal(result.remind,remind);
+  }
+  assert.equal(run('giftTiming(new Date("2026-12-25T11:00:00Z")).stage'),'quiet');
 });

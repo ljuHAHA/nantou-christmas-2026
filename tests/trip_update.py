@@ -1,0 +1,147 @@
+"""Browser regression for the Dec 6 itinerary, personal mission and route gaps."""
+import argparse
+from datetime import datetime
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+parser = argparse.ArgumentParser()
+parser.add_argument('url')
+parser.add_argument('--engine', default='chromium')
+parser.add_argument('--executable')
+parser.add_argument('--screens', type=Path)
+args = parser.parse_args()
+
+
+def unlock(page):
+    page.locator('#entry-pin').fill('1425')
+    page.locator('#handbook').wait_for()
+
+
+def assert_layout(page):
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'horizontal overflow'
+    for node in page.locator('.stop-title,.stop-time,.secrecy b,#gift-tasks label').all():
+        if node.is_visible():
+            assert node.evaluate('el => el.scrollWidth <= el.clientWidth + 1'), node.text_content()
+
+
+def shot(page, name, target):
+    if not args.screens:
+        return
+    args.screens.mkdir(parents=True, exist_ok=True)
+    page.locator(target).evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+    page.screenshot(path=str(args.screens / (name + '.png')))
+
+
+def check_pages(browser):
+    sizes = [(320,568),(360,740),(375,667),(390,844),(430,932),(1200,900)]
+    for width, height in sizes:
+        ctx = browser.new_context(viewport={'width':width,'height':height}, is_mobile=width<800,
+            has_touch=width<800, service_workers='block', ignore_https_errors=True, timezone_id='America/Los_Angeles')
+        p=ctx.new_page()
+        errors=[]
+        p.on('pageerror', lambda e: errors.append(str(e)))
+        p.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
+        p.goto(args.url)
+        unlock(p)
+        assert p.locator('#timeline > li').count()==7
+        assert '車埕' not in p.locator('#timeline').inner_text()
+        assert '13:00' in p.locator('#timeline .stop-time').nth(2).text_content()
+        assert '暫定' in p.locator('#timeline .stop-time').nth(2).text_content()
+        assert '19:00' in p.locator('#timeline .stop-time').nth(4).text_content()
+        assert p.locator('.bike-insert img').get_attribute('alt')=='向山自行車道風景'
+        p.locator('.bike-insert').scroll_into_view_if_needed()
+        p.wait_for_function("document.querySelector('.bike-insert img')?.naturalWidth>0")
+        assert_layout(p)
+        countdown=p.locator('#count-units')
+        assert countdown.evaluate("""e=>[...e.children].every(cell=>[...cell.children].every(n=>{
+          const b=cell.getBoundingClientRect(),r=n.getBoundingClientRect();return r.left>=b.left-1 && r.right<=b.right+1}))""")
+        if width==390:
+            shot(p,'gift-home-390','#christmas')
+            shot(p,'cycling-390','.bike-insert')
+        p.locator('#tab-1').click()
+        assert p.locator('#timeline > li').count()==6
+        assert '九族' not in p.locator('#timeline').inner_text()
+        assert '台中聖誕驚喜之旅' in p.locator('.surprise-insert').inner_text()
+        assert '每人低消 NT$500' in p.locator('#timeline').inner_text()
+        assert '晚餐後' in p.locator('#timeline > li').last.inner_text()
+        assert_layout(p)
+        if width==390:
+            shot(p,'surprise-390','.surprise-insert')
+        assert p.locator('#tab-1').get_attribute('aria-selected')=='true'
+        assert p.locator('.park-actor').count()>0
+        p.locator('#park-motion').click()
+        assert p.locator('.secret-box').first.evaluate("e=>getComputedStyle(e).animationPlayState")=='paused'
+        assert not errors,errors
+        ctx.close()
+        print(args.engine,width,'schedule, scene, countdown, layout & console OK',flush=True)
+
+
+def check_mission(browser):
+    ctx=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,
+        reduced_motion='reduce',service_workers='block',ignore_https_errors=True,timezone_id='America/Los_Angeles')
+    p=ctx.new_page()
+    p.clock.install(time=datetime.fromisoformat('2026-12-22T00:01:00+08:00'))
+    p.goto(args.url)
+    p.evaluate("""localStorage.setItem('nantou.travel.v1.packing.guest',JSON.stringify({checked:['gift','brush','item-legacy'],custom:[{id:'item-legacy',label:'我的眼鏡'}]}))""")
+    assert p.locator('#gift-dialog').count()==0
+    unlock(p)
+    dialog=p.locator('#gift-dialog')
+    if args.screens: shot(p,'reminder-390','#gift-dialog')
+    dialog.locator('[value=mission]').click()
+    p.locator('#gift-mission[open]').wait_for()
+    assert p.locator('#gift-percent').text_content()=='33%'
+    assert p.locator('#gift-ready').is_checked() and not p.locator('#gift-wrap').is_checked()
+    assert p.locator('[data-item=item-legacy]').is_checked()
+    p.locator('#gift-wrap').check()
+    assert p.locator('#gift-percent').text_content()=='67%' and p.locator('[data-item=gift-wrap]').is_checked()
+    p.reload();p.locator('#handbook').wait_for()
+    assert not dialog.is_visible()
+    p.locator('#packing summary').click()
+    p.locator('[data-item=gift-bag]').check()
+    assert p.locator('#gift-percent').text_content()=='100%' and '任務完成' in p.locator('#mission-message').text_content()
+    p.clock.fast_forward(86400000);p.reload();p.locator('#handbook').wait_for()
+    assert not dialog.is_visible()
+    p.locator('#member-search').fill('長樂');p.locator('#member-search').press('Enter')
+    assert p.locator('#gift-percent').text_content()=='0%'
+    dialog.locator('button[autofocus]').click()
+    p.reload();p.locator('#handbook').wait_for()
+    assert not dialog.is_visible()
+    p.clock.fast_forward(86400000);p.reload();p.locator('#handbook').wait_for()
+    assert dialog.is_visible()
+    p.keyboard.press('Escape');assert not dialog.is_visible()
+    assert p.locator('.scene-blink').first.evaluate('e=>getComputedStyle(e).animationName')=='none'
+    assert p.locator('#gift-percent').text_content()=='0%'
+    ctx.close();print(args.engine,'PIN-trigger, daily/Taipei cutoff, checklist migration, member isolation & reduced motion OK',flush=True)
+
+
+def check_map(browser):
+    ctx=browser.new_context(viewport={'width':375,'height':700},service_workers='block',ignore_https_errors=True)
+    p=ctx.new_page()
+    requests=[]
+    p.on('request',lambda req: requests.append(req.url) if 'router.project-osrm' in req.url else None)
+    p.goto(args.url+'#map');unlock(p)
+    p.locator('#map-guide .waypoint-button').first.wait_for()
+    assert p.locator('#map-guide .waypoint-button').count()==5
+    p.locator('#map-scopes button').nth(1).click()
+    assert p.locator('#map-guide .waypoint-button').count()==2
+    assert '部分行程尚未公布' in p.locator('#map-guide').inner_text()
+    assert '距離待確認' in p.locator('.transport-summary').inner_text()
+    p.locator('.waypoint-button').last.click()
+    assert 'Ky1RFCyMcwF39EzK8' in p.locator('.place-nav').get_attribute('href')
+    p.locator('#map-scopes button').last.click()
+    assert p.locator('.leaflet-marker-icon').count()==6
+    p.locator('#map-scopes button').first.click()
+    p.wait_for_function("document.querySelector('.transport-summary').textContent.includes('已納入 4 段')",timeout=20000)
+    assert len(requests)==1
+    p.route('**/router.project-osrm.org/**',lambda r:r.fulfill(status=503,body='unavailable'))
+    p.reload();p.locator('#road-note').wait_for()
+    assert '距離待確認' in p.locator('.road-legs').inner_text()
+    p.locator('#list-mode').click()
+    assert p.locator('#timeline .map-link').count()==5
+    ctx.close();print(args.engine,'day 1 / day 2 / full map, navigation, real OSRM and forced road failure OK',flush=True)
+
+
+with sync_playwright() as pw:
+    b=getattr(pw,args.engine).launch(executable_path=args.executable)
+    check_pages(b);check_mission(b);check_map(b)
+    b.close()

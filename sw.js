@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = '8100256005b3';
+const RELEASE = '216f37b4cfab';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -12,15 +12,17 @@ const SHELL = [
   "assets/app-512.png",
   "assets/apple-touch.png",
   "style.css?v=ce7256cef6",
+  "activities.css?v=0fecd6651a",
   "entry.css?v=5cfdf23216",
   "entry.js?v=ad41a3f41a",
-  "trip-data.js?v=29913539ad",
+  "trip-data.js?v=80df1de11f",
   "member-data.js?v=64d9538c61",
-  "guide-data.js?v=0852edb2e0",
-  "travel-core.js?v=d47311f39b",
-  "app.js?v=1173476640",
-  "personal.js?v=c1fbf008cb",
-  "guide-ui.js?v=ad24fe4971",
+  "guide-data.js?v=8322193f8c",
+  "travel-core.js?v=9735ed42ef",
+  "activities.js?v=b0ac27fc34",
+  "app.js?v=7873a1f0d3",
+  "personal.js?v=82bb471bc2",
+  "guide-ui.js?v=0ab6834216",
   "weather.js?v=0f2d240834"
 ];
 const ART = [
@@ -29,7 +31,8 @@ const ART = [
   "assets/christmas/cast.svg?v=f455532a9f",
   "assets/christmas/lights.svg?v=4b12dff27c",
   "assets/christmas/night.svg?v=6c15f8971b",
-  "assets/christmas/park.js?v=a4766bb61e"
+  "assets/christmas/park.js?v=ce4cca8f7b",
+  "assets/lakeside.webp"
 ];
 const base = self.registration.scope;
 const prefix = 'nantou-handbook:' + base + ':';

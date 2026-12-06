@@ -1,16 +1,24 @@
 'use strict';
 
+const giftTasks = [
+  ['gift', '已買好交換禮物'],
+  ['gift-wrap', '已經偷偷包裝好'],
+  ['gift-bag', '已將禮物放進出遊行李']
+];
 const guide = {
-  version: '3.5', updated: '2026-12-03',
-  gift: {budget: 'NT$500 以上', condition: '全新品、非贈品'},
+  version: '3.6', updated: '2026-12-06',
+  gift: {tasks: giftTasks, budget: 'NT$500 以上', condition: '全新品、非贈品'},
+  cyclingTips: ['穿著舒適、方便活動的衣褲和適合騎車的鞋子。', '攜帶保暖外套與飲用水，騎乘時配戴安全帽。', '依體力調整速度，留意自行車道行人及其他車輛。', '依當日集合安排準時返回。'],
   packing: [
-    {title: '必備物品', items: [['gift', '交換禮物'], ['brush', '牙刷'], ['paste', '牙膏'], ['id', '身分證／健保卡'], ['clothes', '換洗衣物'], ['coat', '保暖外套']]},
+    {title: '我的神秘禮物任務', items: giftTasks},
+    {title: '必備物品', items: [['brush', '牙刷'], ['paste', '牙膏'], ['id', '身分證／健保卡'], ['clothes', '換洗衣物'], ['coat', '保暖外套']]},
     {title: '建議攜帶', items: [['charger', '手機充電器'], ['battery', '行動電源'], ['rain', '雨傘或雨衣'], ['water', '水壺'], ['shoes', '舒適好走的鞋子'], ['medicine', '個人常用藥品'], ['motion', '暈車藥（有需要者）']]}
   ],
   provided: '民宿有提供洗髮乳、沐浴乳、浴毛巾及吹風機。',
   weather: [
+    {name: '台中北屯', place: 'pear', official: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6600008'},
     {name: '南投水里', place: 'lunch', official: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000811'},
-    {name: '魚池／日月潭', place: 'pier', official: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000809'}
+    {name: '魚池／日月潭', place: 'bike', official: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000809'}
   ],
   // 僅填入已取得公開同意的活動連結。
   memories: {'團體合照': '', '共同相簿': '', '旅行精彩瞬間': '', '精心時刻分享': ''}

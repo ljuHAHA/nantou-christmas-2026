@@ -21,7 +21,7 @@ window.tripMapView = (() => {
     const box = element('div', 'place-popup');
     box.append(element('h3', '', place.name));
     const photo = element('img', 'place-photo');
-    photo.alt = place.name;
+    photo.alt = place.photoLabel || place.name;
     photo.width = 230;
     photo.height = 102;
     photo.referrerPolicy = 'no-referrer';
@@ -31,12 +31,13 @@ window.tripMapView = (() => {
     for (const stop of visits) {
       const heading = element('strong', 'popup-date', trip.days[stop.dayIndex].label + ' · 第 ' + stop.number + ' 站');
       box.append(heading);
-      stop.events.forEach(event => box.append(element('div', '', event.time + '　' + event.title)));
+      stop.events.forEach(event => box.append(element('div', '', scheduleLabel(event) + '　' + event.title)));
       const first = stop.events[0];
-      if (first.detail) box.append(element('small', '', first.detail));
+      if (place.address || first.detail) box.append(element('small', '', place.address || first.detail));
+      if (first.minimum) box.append(element('strong', 'meal-minimum', minimumLabel(first)));
       if (place.description) box.append(element('p', '', place.description));
       if (validAmount(first.stayMinutes)) box.append(element('p', '', '預估停留 ' + formatDuration(first.stayMinutes)));
-      else if (stop.events.length > 1) {
+      else if (stop.events.length > 1 && stop.events.every(event => event.time)) {
         const day = trip.days[stop.dayIndex];
         const last = stop.events[stop.events.length - 1];
         box.append(element('p', '', '同址活動間隔 ' + formatDuration((eventTime(day, last) - eventTime(day, first)) / 60000)));
@@ -45,8 +46,7 @@ window.tripMapView = (() => {
       box.append(arrival);
       arrivalText(trip.days[stop.dayIndex], first).then(text => { arrival.textContent = '抵達交通 · ' + text; });
     }
-    const params = new URLSearchParams({api: '1', destination: place.coords.join(','), destination_place_id: place.placeId});
-    box.append(external('Google Maps 導航 ↗', 'https://www.google.com/maps/dir/?' + params, 'place-nav'));
+    box.append(external('Google Maps 導航 ↗', trip.maps[key], 'place-nav'));
     return box;
   }
 
@@ -173,24 +173,10 @@ window.tripMapView = (() => {
     });
   }
 
-  function cableSegment(from, list) {
-    const cable = trip.ropeway;
-    const ends = [trip.places[from.key].coords, cable.terminal];
-    L.polyline(ends, {color: colors[from.dayIndex], weight: 4, dashArray: '11 7', interactive: false}).addTo(lines);
-    L.circleMarker(cable.terminal, {radius: 6, color: colors[from.dayIndex], fillColor: '#fffaf0', fillOpacity: 1})
-      .bindTooltip(cable.name).addTo(markers);
-    visibleBounds.extend(cable.terminal);
-    const leg = element('li');
-    const stat = external(formatDistance(cable.km * 1000, 3) + '｜' + formatDuration(cable.minutes) + ' ↗', cable.source, 'leg-stat');
-    stat.prepend(icon('cable'));
-    leg.append(element('span', 'leg-name', '日月潭站 → ' + cable.name), stat);
-    list.append(leg);
-  }
-
   function dayGuide(dayIndex, stops, guide, renderId) {
     const section = element('section', 'map-day day-' + dayIndex);
     const head = element('h3', '', trip.days[dayIndex].label);
-    head.append(element('small', '', '路線與站點'));
+    head.append(element('small', '', trip.days[dayIndex].theme));
     const stopList = element('ol', 'waypoints');
     section.append(head, stopList);
     for (const stop of stops) {
@@ -206,7 +192,7 @@ window.tripMapView = (() => {
       const button = element('button', 'waypoint-button');
       button.type = 'button';
       button.append(element('b', 'stop-no', String(stop.number)),
-        element('span', 'point-time', stop.events.map(event => event.time).join(' / ')),
+        element('span', 'point-time', stop.events.map(scheduleLabel).join(' / ')),
         element('span', 'point-name', place.name), element('small', 'waypoint-state'));
       button.addEventListener('click', () => {
         map.setView(place.coords, 15, {animate: false});
@@ -222,16 +208,14 @@ window.tripMapView = (() => {
     const summary = element('div', 'transport-summary');
     const totals = [];
     const plan = travelSections(stops);
-    const cables = plan.filter(part => part.mode === 'ropeway');
     const expected = plan.filter(part => part.mode === 'road').reduce((n, part) => n + part.stops.length - 1, 0);
     const updateSummary = (results = []) => {
       totals.push(...results.filter(leg => validAmount(leg?.distance) && validAmount(leg?.duration)));
-      const metres = totals.reduce((sum, leg) => sum + leg.distance, 0) + cables.length * trip.ropeway.km * 1000;
+      const metres = totals.reduce((sum, leg) => sum + leg.distance, 0);
       const seconds = totals.reduce((sum, leg) => sum + leg.duration, 0);
-      const count = totals.length + cables.length;
-      summary.replaceChildren(element('h4', '', '每日交通摘要'), element('p', '', '已納入 ' + count + ' 段 · 總移動距離 ' + formatDistance(count ? metres : null)),
+      const count = totals.length;
+      summary.replaceChildren(element('h4', '', '每日交通摘要'), element('p', '', '已確認汽車路段 ' + expected + ' 段'), element('p', '', '已納入 ' + count + ' 段 · 總移動距離 ' + formatDistance(count ? metres : null)),
         element('p', '', '汽車 ' + totals.length + ' 段 · ' + formatDuration(totals.length ? seconds / 60 : null)));
-      if (cables.length) summary.append(element('p', '', '纜車去程 · ' + formatDistance(trip.ropeway.km * 1000, 3) + '｜' + formatDuration(trip.ropeway.minutes)));
       if (totals.length < expected || trip.days[dayIndex].events.some(event => !event.map && !event.place)) {
         summary.append(element('small', '', '部分路段尚未納入，僅加總已有距離與時間的移動。'));
       }
@@ -239,22 +223,19 @@ window.tripMapView = (() => {
     };
     updateSummary();
     for (const part of plan) {
-      if (part.mode === 'road') roadSegment(part.stops, legs, dayIndex, renderId, updateSummary);
-      else cableSegment(part.stops[0], legs);
+      roadSegment(part.stops, legs, dayIndex, renderId, updateSummary);
     }
     section.append(summary);
-    if (cables.length) section.append(element('p', 'return-note',
-      '纜車虛線連接兩端車站。若回程搭纜車，從九族文化村站搭回日月潭站，再前往停車處。停車位置、回程時間及接駁方式待確認。'));
+    section.append(element('p', 'return-note', trip.days[dayIndex].transportNote));
     const unlocated = trip.days[dayIndex].events.filter(event => !event.map && !event.place);
     if (unlocated.length) {
       section.append(element('h4', '', '未指定定位的行程'));
       for (const event of unlocated) {
-        const row = element('p', 'unlocated', event.time + '　' + event.title);
+        const row = element('p', 'unlocated', scheduleLabel(event) + '　' + event.title);
         row.prepend(icon(event.icon === 'bus' ? 'return' : event.icon));
         section.append(row);
       }
     }
-    if (section.querySelector('.return-note')) section.querySelector('.return-note').prepend(icon('parking'));
     guide.append(section);
   }
 
@@ -269,7 +250,7 @@ window.tripMapView = (() => {
     visibleBounds = L.latLngBounds([]);
     const guide = byId('map-guide');
     const legend = element('div', 'route-legend');
-    for (const [style, label] of [['road', '實線 道路'], ['cable', '虛線 纜車'], ['example', '點線 示意']]) {
+    for (const [style, label] of [['road', '實線 道路'], ['example', '點線 示意']]) {
       const entry = element('span', '', label);
       entry.prepend(element('i', style));
       legend.append(entry);

@@ -85,11 +85,16 @@ updateFuel();
 
 byId('version-label').textContent = '網站 v' + guide.version + ' · 更新 ' + guide.updated;
 document.querySelectorAll('[data-provided]').forEach(node => { node.textContent = guide.provided; });
-byId('gift-rule').textContent = '請準備 ' + guide.gift.budget + '的禮物，須為' + guide.gift.condition + '。';
+document.querySelectorAll('[data-gift-rule]').forEach(node => {
+  node.textContent = '請準備 ' + guide.gift.budget + '的禮物，須為' + guide.gift.condition + '。';
+});
+const exchange = giftTiming();
+if (exchange) byId('gift-event').textContent = [exchange.day.label, exchange.gift.session, scheduleLabel(exchange.gift) + '交換禮物'].filter(Boolean).join(' · ');
 for (const day of trip.days) {
-  const gift = day.events.find(event => event.icon === 'gift');
-  if (gift) byId('gift-event').textContent = day.label + ' ' + gift.time + ' · ' + (trip.places[gift.map || gift.place]?.name || '活動地點待確認');
+  const dinner = day.events.find(event => event.minimum);
+  if (dinner) byId('dinner-rule').textContent = day.label + ' ' + scheduleLabel(dinner) + ' · ' + trip.places[dinner.map].name + '，' + minimumLabel(dinner) + '。';
 }
+document.querySelector('[data-cycling]').append(...guide.cyclingTips.map(text => element('li', '', text)));
 
 function showMemories() {
   const {phase} = scheduledProgress();

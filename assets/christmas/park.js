@@ -4,7 +4,6 @@
 (() => {
   const spriteURL = document.currentScript.dataset.sprite;
   const park = document.querySelector('.christmas-park');
-  const portrait = document.querySelector('.secret-portrait');
   const svgNS = 'http://www.w3.org/2000/svg';
 
   function svgNode(tag, attributes = {}) {
@@ -105,16 +104,16 @@
     const pair = layer(route, 'parade-pair');
     actor(pair, 'deer', 'galloping');
     actor(pair, 'santa', 'running', '和小麋鹿賽跑的聖誕老人');
-    portrait.append(figure('santa', 'shush'));
-    portrait.classList.add('has-art');
+
   }
 
   function controlMotion() {
     const button = document.getElementById('park-motion');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    const visible = new Map([[park, true], [portrait, true]]);
+    const visible = new Map([[park, true]]);
     let paused = false;
     function sync() {
+      document.body.classList.toggle('scenes-paused', paused || document.hidden);
       for (const [node, onScreen] of visible) node.classList.toggle('art-paused', paused || document.hidden || !onScreen);
       button.hidden = reduce.matches;
       button.setAttribute('aria-pressed', String(paused));

@@ -129,13 +129,13 @@ function updateHome(state) {
     lastNext = next; lastCurrent = current; lastHomePhase = phase;
     box.replaceChildren();
     if (phase === 'during') {
-      if (current) box.append(element('p', '', '預定進行中 · ' + current.time + ' ' + current.title));
+      if (current) box.append(element('p', '', (next && !next.time ? '最近排定 · ' : '預定進行中 · ') + scheduleLabel(current) + ' ' + current.title));
       if (next) {
-        box.append(element('strong', '', '下一站 · ' + nextDay.label + ' ' + next.time + ' ' + next.title));
+        box.append(element('strong', '', '下一站 · ' + nextDay.label + ' ' + scheduleLabel(next) + ' ' + next.title));
         const wait = element('p'); wait.id = 'next-wait'; box.append(wait);
         const place = trip.places[next.map || next.place];
         if (place) {
-          const img = element('img', 'next-photo'); img.alt = place.name; img.loading = 'lazy';
+          const img = element('img', 'next-photo'); img.alt = place.photoLabel || place.name; img.loading = 'lazy';
           img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove(); img.src = place.photo;
           const nav = element('a', 'map-link', 'Google Maps 導航 ↗');
           setMapLink(nav, {...next, map: next.map || next.place});
@@ -151,8 +151,9 @@ function updateHome(state) {
     }
   }
   if (next && byId('next-wait')) {
-    const remaining = Math.ceil((eventTime(nextDay, next) - Date.now()) / 60000);
-    byId('next-wait').textContent = '距預定開始 ' + formatDuration(Math.max(0, remaining));
+    const start = eventTime(nextDay, next);
+    const remaining = start === null ? null : Math.ceil((start - Date.now()) / 60000);
+    byId('next-wait').textContent = remaining === null ? '確切時間依當日安排' : '距預定開始 ' + formatDuration(Math.max(0, remaining));
   }
 }
 
@@ -166,14 +167,14 @@ function showUpcoming() {
     const event = selected.events[i];
     const isCurrent = current === event;
     const isNext = next === event;
-    const done = !isCurrent && (selected.date < local.date || selected.date === local.date && event.time <= local.time);
+    const done = !isCurrent && (selected.date < local.date || selected.date === local.date && i < state.anchor);
     if (done) completed++;
     row.classList.toggle('is-current', isCurrent);
     row.classList.toggle('is-next', isNext);
     row.classList.toggle('is-done', done);
     const badge = row.querySelector('.next-label');
     badge.hidden = false;
-    badge.textContent = isCurrent ? '預定進行中' : isNext ? '下一站' : done ? '預定已完成' : '尚未開始';
+    badge.textContent = isCurrent ? (next && !next.time ? '最近排定' : '預定進行中') : isNext ? '下一站' : done ? '預定已完成' : '尚未開始';
   });
   byId('day-meter').max = selected.events.length;
   byId('day-meter').value = completed;
@@ -184,8 +185,8 @@ function showUpcoming() {
   }
   if (!byId('map-panel').hidden) {
     const items = [];
-    if (current) items.push('目前行程　' + current.time + ' ' + current.title);
-    if (next) items.push('下一站　' + next.time + ' ' + next.title);
+    if (current) items.push((next && !next.time ? '最近排定　' : '目前行程　') + scheduleLabel(current) + ' ' + current.title);
+    if (next) items.push('下一站　' + scheduleLabel(next) + ' ' + next.title);
     byId('map-progress').replaceChildren(...items.map(text => element('strong', '', text)),
       element('span', '', '進度依台灣時間與預定行程推算，未使用組員 GPS 位置。'));
     window.tripMapView?.updateProgress(current, next);
@@ -201,11 +202,13 @@ function selectDay(index, fromClick = false) {
     tab.tabIndex = i === index ? 0 : -1;
   });
   panel.setAttribute('aria-labelledby', 'tab-' + index);
+  byId('day-theme').textContent = day.theme;
   byId('count').textContent = day.events.length + ' 筆行程';
   const rows = day.events.map(event => {
-    const row = element('li', 'stop');
-    const time = element('time', '', event.time);
-    time.dateTime = day.date + 'T' + event.time + ':00+08:00';
+    const row = element('li', event.feature || event.meal ? 'stop illustrated-stop' : 'stop');
+    const time = element(event.time ? 'time' : 'span', 'stop-time', event.time || event.period);
+    if (event.tentative) time.append(element('small', '', '暫定'));
+    if (event.time) time.dateTime = day.date + 'T' + event.time + ':00+08:00';
     const card = element('div', 'stop-card');
     const tile = element('span', 'stop-symbol tone-' + event.icon);
     tile.append(icon(event.icon));
@@ -214,12 +217,16 @@ function selectDay(index, fromClick = false) {
     marker.hidden = true;
     content.append(marker, element('p', 'stop-title', event.title));
     if (event.detail) content.append(element('span', 'stop-detail', event.detail));
+    if (event.meal) content.append(element('span', 'stop-detail', trip.places[event.map].address));
+    if (event.minimum) content.append(element('strong', 'meal-minimum', minimumLabel(event)));
     card.append(tile, content);
     if (event.map) {
-      const link = element('a', 'map-link', event.mapLabel || '📍 開啟地圖');
+      const link = element('a', 'map-link', event.mapLabel || '開啟地圖');
+      link.prepend(icon('pin'));
       setMapLink(link, event);
       card.append(link);
     }
+    activityDetails(event, day, card);
     row.append(time, card);
     return row;
   });
@@ -281,7 +288,7 @@ function prepareMap() {
     mapAssets = Promise.all([
       loadMapAsset('link', './assets/leaflet/leaflet.css?v=1.9.4'),
       loadMapAsset('script', './assets/leaflet/leaflet.js?v=1.9.4'),
-      loadMapAsset('script', './map-view.js?v=ded30b5aed')
+      loadMapAsset('script', './map-view.js?v=c20f5155e2')
     ]).catch(error => {
       mapAssets = null;
       throw error;
@@ -295,9 +302,9 @@ function mapBackup() {
   box.replaceChildren();
   trip.days.forEach((day, i) => {
     if (scope !== 'all' && i !== scope) return;
-    box.append(element('h3', '', day.label));
+    box.append(element('h3', '', day.label), element('p', '', day.transportNote));
     for (const event of day.events.filter(item => item.map)) {
-      const link = element('a', 'map-link', event.time + ' ' + event.title + ' ↗');
+      const link = element('a', 'map-link', scheduleLabel(event) + ' ' + event.title + ' ↗');
       setMapLink(link, event);
       box.append(link);
     }

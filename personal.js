@@ -116,7 +116,7 @@ function renderPacking() {
   byId('pack-count').textContent = count + ' / ' + total + ' 件（' + percent + '%）' + (count === total ? '　準備好了，祝你平安出發！' : '');
   const personalProgress = byId('personal-progress');
   if (personalProgress) personalProgress.textContent = '行前準備 ' + count + ' / ' + total + ' 件 · ' + percent + '%';
-  byId('gift-ready').checked = pack.checked.includes('gift');
+  updateGiftMission(pack);
   const list = byId('pack-items');
   const groups = [...guide.packing, {title: '自訂物品', items: pack.custom.map(x => [x.id, x.label])}];
   list.replaceChildren();
@@ -134,7 +134,7 @@ function renderPacking() {
         toggleItem(id, check.checked);
         list.querySelector('[data-item="' + CSS.escape(id) + '"]')?.focus({preventScroll:true});
       });
-      const itemLabel = id === 'gift' ? guide.gift.budget + '交換禮物（' + guide.gift.condition + '）' : label;
+      const itemLabel = id === 'gift' ? label + '（' + guide.gift.budget + '、' + guide.gift.condition + '）' : label;
       field.append(check, element('span', '', itemLabel));
       row.append(field);
       if (id.startsWith('item-')) {
@@ -162,6 +162,7 @@ function choosePerson(name) {
   renderPerson();
   renderMembers();
   renderPacking();
+  if (name) maybeRemindGift();
 }
 function renderPerson() {
   const box = byId('personal-card');
@@ -230,6 +231,6 @@ byId('custom-item').addEventListener('submit', event => {
 byId('pack-reset').addEventListener('click', () => {
   if (confirm('清除這份清單的勾選及自訂物品？')) savePack({checked: [], custom: []});
 });
-byId('gift-ready').addEventListener('change', e => toggleItem('gift', e.target.checked));
+setupGiftMission();
 renderPerson();
 renderPacking();

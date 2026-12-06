@@ -27,8 +27,12 @@ function localTime(date = new Date()) {
   const parts = Object.fromEntries(clock.formatToParts(date).map(part => [part.type, part.value]));
   return {date: [parts.year, parts.month, parts.day].join('-'), time: parts.hour + ':' + parts.minute};
 }
+function scheduleLabel(event) {
+  return (event.time || event.period) + (event.tentative ? '（暫定）' : '');
+}
+function minimumLabel(event) { return '每人低消 NT$' + event.minimum; }
 function eventTime(day, event) {
-  return Date.parse(day.date + 'T' + event.time + ':00+08:00');
+  return event.time ? Date.parse(day.date + 'T' + event.time + ':00+08:00') : null;
 }
 function scheduledProgress(date = new Date()) {
   const local = localTime(date);
@@ -39,13 +43,11 @@ function scheduledProgress(date = new Date()) {
   const end = trip.endAt ? Date.parse(trip.endAt) : Date.parse(last.date + 'T00:00:00+08:00') + 86400000;
   const phase = date < start ? 'before' : date >= end ? 'after' : 'during';
   const events = phase === 'during' ? day?.events || [] : [];
-  let nextDay = day;
-  let next = events.find(e => e.time > local.time);
-  if (!next && phase === 'during') {
-    nextDay = trip.days.find(d => d.date > local.date);
-    next = nextDay?.events[0];
-  }
-  return {phase, start, day, current: events.filter(e => e.time <= local.time).pop(), next, nextDay, local};
+  const anchor = events.reduce((lastIndex, event, i) => event.time && event.time <= local.time ? i : lastIndex, -1);
+  const current = events[anchor];
+  const next = events[anchor + 1];
+  return {phase, start, day, current, next, nextDay: day, local, anchor};
+
 }
 
 async function fetchJSON(url, timeout = 10000) {
@@ -61,15 +63,17 @@ async function fetchJSON(url, timeout = 10000) {
 // 同址的連續活動共用站號，保留各筆活動及時間。
 function dayStops(dayIndex) {
   const stops = [];
+  let gap = false;
   for (const event of trip.days[dayIndex].events) {
     const key = event.map || event.place;
-    if (!key) continue;
+    if (!key) { gap = true; continue; }
     let stop = stops[stops.length - 1];
-    if (!stop || key !== stop.key) {
-      stop = {key, dayIndex, number: stops.length + 1, events: []};
+    if (!stop || gap || key !== stop.key) {
+      stop = {key, dayIndex, number: stops.length + 1, gapBefore: gap, events: []};
       stops.push(stop);
     }
     stop.events.push(event);
+    gap = false;
   }
   return stops;
 }
@@ -79,9 +83,8 @@ function travelSections(stops) {
   const parts = [];
   let road = [];
   for (const stop of stops) {
-    if (road.length && stop.events.some(event => event.arrival === 'ropeway')) {
+    if (stop.gapBefore) {
       if (road.length > 1) parts.push({mode: 'road', stops: road});
-      parts.push({mode: 'ropeway', stops: [road[road.length - 1], stop]});
       road = [];
     }
     road.push(stop);
@@ -123,10 +126,23 @@ async function arrivalText(day, event) {
   for (const part of travelSections(stops)) {
     const i = part.stops.findIndex(stop => stop.events[0] === event);
     if (i < 1) continue;
-    if (part.mode === 'ropeway') return '纜車 · ' + formatDuration(trip.ropeway.minutes);
     const road = await getRoad(part.stops);
     return '汽車 · ' + legText(road?.legs[i - 1]);
   }
   if (stops.some(stop => stop.events.slice(1).includes(event))) return '同一地點';
   return '車程待確認';
+}
+
+function giftTiming(date = new Date()) {
+  const day = trip.days.find(day => day.events.some(event => event.icon === 'gift'));
+  if (!day) return null;
+  const giftIndex = day.events.findIndex(event => event.icon === 'gift');
+  const gift = day.events[giftIndex];
+  const local = localTime(date);
+  const days = (Date.parse(day.date) - Date.parse(local.date)) / 86400000;
+  // A relative event has no known finish. Retire packing prompts once its preceding meal starts.
+  const anchor = gift.time || day.events.slice(0, giftIndex).reverse().find(event => event.time)?.time;
+  const quiet = days < 0 || (days === 0 && anchor && local.time >= anchor);
+  const stage = quiet ? 'quiet' : days >= 14 ? 'find' : days >= 7 ? 'think' : days >= 3 ? 'wrap' : days >= 1 ? 'soon' : 'today';
+  return {day, gift, days, stage, today: local.date, remind: days <= 3 && !quiet};
 }
