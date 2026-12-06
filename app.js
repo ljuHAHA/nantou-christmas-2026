@@ -25,7 +25,8 @@ function setMapLink(link, event) {
   link.href = trip.maps[event.nav || event.map];
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  link.setAttribute('aria-label', (event.mapLabel || '開啟地圖') + '，' + event.title + '（另開分頁）');
+  const labels = [venueLabel(event), event.mapLabel || '開啟地圖', event.title];
+  link.setAttribute('aria-label', labels.filter(Boolean).join('，') + '（另開分頁）');
 }
 
 const firstDay = trip.days[0];
@@ -169,11 +170,13 @@ function updateHome(state) {
     box.replaceChildren();
     if (phase === 'during') {
       if (current) box.append(element('p', '', (next && !next.time ? '最近排定 · ' : '預定進行中 · ') + scheduleLabel(current) + ' ' + current.title));
+      if (current && venueLabel(current)) box.append(element('p', '', venueLabel(current)));
       if (next) {
         box.append(element('strong', '', '下一站 · ' + nextDay.label + ' ' + scheduleLabel(next) + ' ' + next.title));
         const wait = element('p'); wait.id = 'next-wait'; box.append(wait);
         const place = trip.places[next.nav || next.map || next.place];
         if (place) {
+          if (venueLabel(next)) box.append(element('p', '', venueLabel(next)));
           if (place.photo) {
             const img = element('img', 'next-photo');
             img.alt = place.photoLabel || place.name; img.loading = 'lazy';
@@ -272,7 +275,7 @@ function selectDay(index, fromClick = false) {
     if (event.minimum) content.append(element('strong', 'meal-minimum', minimumLabel(event)));
     card.append(tile, content);
     if ((event.map || event.nav) && event.feature !== 'craft' && event.map !== 'pear') {
-      const link = element('a', 'map-link', event.mapLabel || (event.nav === 'craft' ? '手作教室導航' : '開啟地圖'));
+      const link = element('a', 'map-link', venueLabel(event) || event.mapLabel || (event.nav === 'craft' ? '手作教室導航' : '開啟地圖'));
       link.prepend(icon('pin'));
       setMapLink(link, event);
       card.append(link);
@@ -339,7 +342,7 @@ function prepareMap() {
     mapAssets = Promise.all([
       loadMapAsset('link', './assets/leaflet/leaflet.css?v=1.9.4'),
       loadMapAsset('script', './assets/leaflet/leaflet.js?v=1.9.4'),
-      loadMapAsset('script', './map-view.js?v=38ffb15785')
+      loadMapAsset('script', './map-view.js?v=9b50a6b868')
     ]).catch(error => {
       mapAssets = null;
       throw error;

@@ -30,6 +30,9 @@ function localTime(date = new Date()) {
 function scheduleLabel(event) {
   return (event.time || event.period) + (event.until ? '－' + event.until : '') + (event.tentative ? '（暫定）' : '');
 }
+function venueLabel(event) {
+  return event.showVenue ? '活動地點：' + trip.places[event.map].name : '';
+}
 function minimumLabel(event) { return '每人低消 NT$' + event.minimum; }
 function eventTime(day, event) {
   return event.time ? Date.parse(day.date + 'T' + event.time + ':00+08:00') : null;
@@ -69,7 +72,7 @@ function dayStops(dayIndex) {
     if (!key) { if (!event.transit) gap = true; continue; }
     let stop = stops[stops.length - 1];
     if (!stop || gap || key !== stop.key) {
-      stop = {key, dayIndex, number: stops.length + 1, gapBefore: gap, events: []};
+      stop = {key, dayIndex, number: stops.length + 1, gapBefore: gap, returnVisit: stops.some(previous => previous.key === key), events: []};
       stops.push(stop);
     }
     stop.events.push(event);
@@ -86,6 +89,10 @@ function travelSections(stops) {
     if (stop.gapBefore) {
       if (road.length > 1) parts.push({mode: 'road', stops: road});
       road = [];
+    } else if (stop.returnVisit && road.length > 1) {
+      // Split at departure so a return has its own directional estimate and retry.
+      parts.push({mode: 'road', stops: road});
+      road = road.slice(-1);
     }
     road.push(stop);
   }

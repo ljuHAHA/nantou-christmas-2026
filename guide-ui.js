@@ -110,7 +110,7 @@ document.querySelectorAll('[data-gift-rule]').forEach(node => {
   node.textContent = '請準備 ' + guide.gift.budget + '的禮物，須為' + guide.gift.condition + '。';
 });
 const exchange = giftTiming();
-if (exchange) byId('gift-event').textContent = [exchange.day.label, exchange.gift.session, scheduleLabel(exchange.gift) + '交換禮物'].filter(Boolean).join(' · ');
+if (exchange) byId('gift-event').textContent = [exchange.day.label, exchange.gift.session, scheduleLabel(exchange.gift) + '交換禮物', venueLabel(exchange.gift)].filter(Boolean).join(' · ');
 for (const day of trip.days) {
   const dinner = day.events.find(event => event.minimum);
   if (dinner) byId('dinner-rule').textContent = day.label + ' ' + scheduleLabel(dinner) + ' · ' + trip.places[dinner.map].name + '，' + minimumLabel(dinner) + '。';

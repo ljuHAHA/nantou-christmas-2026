@@ -34,6 +34,7 @@ window.tripMapView = (() => {
     for (const stop of visits) {
       const heading = element('strong', 'popup-date', trip.days[stop.dayIndex].label + ' · 第 ' + stop.number + ' 站');
       box.append(heading);
+      if (stop.returnVisit) box.append(element('div', '', scheduleLabel(stop.events[0]) + '返回' + place.name));
       stop.events.forEach(event => box.append(element('div', '', scheduleLabel(event) + '　' + event.title)));
       const first = stop.events[0];
       if (place.address || first.detail) box.append(element('small', '', place.address || first.detail));
@@ -59,7 +60,7 @@ window.tripMapView = (() => {
     const badge = element('span', 'pin-badge day-' + first.dayIndex);
     badge.append(icon(place.icon || first.events[0].icon));
     badge.append(element('b', '', pin.visits.map(stop => stop.number).join('/')));
-    if (pin.visits.length > 1) badge.classList.add('shared-pin');
+    if (pin.visits.some(stop => stop.dayIndex !== first.dayIndex)) badge.classList.add('shared-pin');
     const includes = event => event && pin.visits.some(stop => stop.events.includes(event));
     if (includes(currentEvent)) badge.classList.add('current-pin');
     if (includes(nextEvent)) badge.classList.add('next-pin');
@@ -170,7 +171,7 @@ window.tripMapView = (() => {
         const retry = element('button', 'retry-road', '重新查詢道路');
         retry.type = 'button';
         retry.addEventListener('click', () => { clearFailedRoad(stops); show(activeScope); });
-        list.after(retry);
+        items.at(-1).parentElement.append(retry);
       }
       updateSummary(road?.legs || []);
     });

@@ -48,6 +48,14 @@ def check_pages(browser):
         assert '13:00' in p.locator('#timeline .stop-time').nth(2).text_content()
         assert p.locator('#timeline .stop-time').nth(2).text_content() == '13:00'
         assert '19:00' in p.locator('#timeline .stop-time').nth(4).text_content()
+        hotel_link = p.locator('#timeline > li').nth(3).locator('.map-link').get_attribute('href')
+        for row, period in zip(p.locator('#timeline > li').all()[-2:], ['晚餐後', '晚間']):
+            link = row.locator('.map-link')
+            assert row.locator('.stop-time').inner_text() == period
+            assert link.inner_text() == '活動地點：四蒔旅宿' and link.get_attribute('href') == hotel_link
+            assert link.locator('use[href="#i-pin"]').count() == 1
+        assert '活動地點：四蒔旅宿' in p.locator('#gift-event').inner_text()
+
         assert p.locator('.bike-insert img').first.get_attribute('alt')=='向山自行車道風景'
         p.locator('.bike-insert').scroll_into_view_if_needed()
         p.wait_for_function("document.querySelector('.bike-insert img')?.naturalWidth>0")
@@ -117,11 +125,26 @@ def check_mission(browser):
 def check_map(browser):
     ctx=browser.new_context(viewport={'width':375,'height':700},service_workers='block',ignore_https_errors=True)
     p=ctx.new_page()
+    p.clock.install(time=datetime.fromisoformat('2026-12-25T19:30:00+08:00'))
     requests=[]
     p.on('request',lambda req: requests.append(req.url) if 'router.project-osrm' in req.url else None)
     p.goto(args.url+'#map');unlock(p)
     p.locator('#map-guide .waypoint-button').first.wait_for()
-    assert p.locator('#map-guide .waypoint-button').count()==5
+    assert p.locator('#map-guide .waypoint-button').count()==6
+    assert p.locator('.leaflet-marker-icon').count()==5
+    assert p.locator('.leaflet-marker-icon[title*="四蒔旅宿"]').count()==1
+    day_guide = p.locator('#map-guide')
+    assert '未指定定位的行程' not in day_guide.inner_text()
+    assert '自行車實際路線與里程依當日安排。' in day_guide.inner_text()
+    assert '交通安排待確認' not in day_guide.inner_text()
+    p.locator('#map-next').click()
+    popup = p.locator('.place-popup')
+    assert '17:30' in popup.inner_text() and '晚餐後返回四蒔旅宿' in popup.inner_text()
+    assert '聖誕交換禮物' in popup.inner_text() and '精心時刻分享' in popup.inner_text()
+    home = p.locator('#upcoming-summary')
+    assert '晚餐後 聖誕交換禮物' in home.inner_text() and '活動地點：四蒔旅宿' in home.inner_text()
+    assert home.get_by_text('Google Maps 導航',exact=True).get_attribute('href') == popup.locator('.place-nav').get_attribute('href')
+    p.locator('.leaflet-popup-close-button').click()
     p.locator('#map-scopes button').nth(1).click()
     assert p.locator('#map-guide .waypoint-button').count()==4
     assert '宗育車接送' in p.locator('#map-guide').inner_text()
@@ -139,13 +162,35 @@ def check_map(browser):
     p.locator('#map-scopes button').last.click()
     assert p.locator('.leaflet-marker-icon').count()==12
     p.locator('#map-scopes button').first.click()
-    p.wait_for_function("document.querySelector('.transport-summary').textContent.includes('已納入 4 段')",timeout=20000)
+    p.wait_for_function("document.querySelector('.transport-summary').textContent.includes('已納入 5 段')",timeout=20000)
     assert len(requests)==len(set(requests))
+    expected = p.evaluate('''async () => {
+        const routes = await Promise.all(travelSections(dayStops(0)).map(part => getRoad(part.stops)));
+        const legs = routes.flatMap(route => route.legs);
+        return [legText(legs.at(-1)), formatDistance(legs.reduce((n,l)=>n+l.distance,0)),
+                formatDuration(legs.reduce((n,l)=>n+l.duration,0)/60)];
+    }''')
+    assert p.locator('.leg-name').last.inner_text() == '131多肉花園餐廳 → 四蒔旅宿'
+    assert p.locator('.leg-stat').last.inner_text() == expected[0]
+    summary = p.locator('.transport-summary')
+    assert all(label in summary.inner_text() for label in ['已確認汽車路段 5 段', *expected[1:]])
+    return_url = p.evaluate('''() => [trip.places.dinner, trip.places.hotel]
+        .map(place => [...place.coords].reverse().join(',')).join(';')''')
+    def no_return(url):
+        return ('/route/v1/driving/' + return_url + '?') in url
+    p.route(no_return,lambda r:r.fulfill(json={'code':'NoRoute'}))
+    p.reload();p.locator('#road-note').wait_for()
+    p.wait_for_function("document.querySelector('.transport-summary').textContent.includes('已納入 4 段')")
+    assert '已確認汽車路段 5 段' in summary.inner_text()
+    assert '距離待確認｜車程待確認' in p.locator('.leg-stat').last.inner_text()
+    p.unroute(no_return)
+    p.get_by_role('button',name='重新查詢道路').click()
+    p.wait_for_function("document.querySelector('.transport-summary').textContent.includes('已納入 5 段')")
     p.route('**/router.project-osrm.org/**',lambda r:r.fulfill(status=503,body='unavailable'))
     p.reload();p.locator('#road-note').wait_for()
     assert '距離待確認' in p.locator('.road-legs').inner_text()
     p.locator('#list-mode').click()
-    assert p.locator('#timeline .stop-card > .map-link').count()==5
+    assert p.locator('#timeline .stop-card > .map-link').count()==7
     ctx.close();print(args.engine,'day 1 / day 2 / full map, navigation, real OSRM and forced road failure OK',flush=True)
 
 

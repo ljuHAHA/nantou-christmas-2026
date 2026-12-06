@@ -28,7 +28,7 @@ test('房車名單一致、沒有重複分配；地圖路段符合交通方式',
   assert.equal(rooms.length,new Set(rooms).size);
   assert.deepEqual(rooms,cars);
   for(const ride of groups.rides) for(const name of ride.pickup?.passengers || []) assert.ok(ride.passengers.includes(name));
-  assert.equal(run('dayStops(0).length'),5);
+  assert.equal(run('new Set(dayStops(0).map(stop=>stop.key)).size'),5);
   assert.deepEqual(JSON.parse(run('JSON.stringify(travelSections(dayStops(1))[0].stops.map(s=>s.key))')),['hotel','craft','green','pear']);
 });
 
@@ -53,11 +53,15 @@ test('去回程依方向核對名單、換車、下車及統計', () => {
   assert.deepEqual(check("memberAssignments.returnRides.flatMap(occupants).filter(n=>rideFor(n,'rides').driver!==rideFor(n,'returnRides').driver)").sort(),
     ['柏致','千瑜','以勒','輝雄','長樂','怡約','昱均'].sort());
 });
-test('新版行程的時間、地點與統計斷點', () => {
+test('新版行程的時間、地點與統計斷點', async () => {
   assert.equal(run('trip.days.map(d=>d.events.length).join("/")'),'7/8');
-  assert.equal(run('dayStops(0).map(s=>s.key).join("/")'),'church/lunch/bike/hotel/dinner');
+  assert.equal(run('dayStops(0).map(s=>s.key).join("/")'),'church/lunch/bike/hotel/dinner/hotel');
   assert.equal(run('dayStops(1).map(s=>s.key).join("/")'),'hotel/craft/green/pear');
-  assert.equal(run('travelSections(dayStops(0))[0].stops.length-1'),4);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(travelSections(dayStops(0)).map(part=>part.stops.map(s=>s.key)))')),
+    [['church','lunch','bike','hotel','dinner'],['dinner','hotel']]);
+  assert.equal(run('dayStops(0).at(-1).events.map(scheduleLabel).join("/")'),'晚餐後/晚間');
+  assert.equal(run('dayStops(0).at(-1).events.every(e => venueLabel(e) === "活動地點：四蒔旅宿" && eventTime(trip.days[0],e) === null)'),true);
+  assert.equal(await run('arrivalText(trip.days[0],trip.days[0].events.at(-1))'),'同一地點');
   assert.equal(run('trip.days[1].events[6].minimum'),500);
   for (const [instant, current, next] of [
     ['2026-12-25T19:00:00+08:00','晚餐｜131多肉花園餐廳','聖誕交換禮物'],

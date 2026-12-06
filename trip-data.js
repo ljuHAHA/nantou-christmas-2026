@@ -97,15 +97,15 @@ const trip = {
   days: [
     {
       date: '2026-12-25', label: '12/25（五）', theme: '日月潭聖誕漫遊',
-      transportNote: '自行車實際路線與里程依當日安排。晚餐後返回四蒔旅宿的交通安排待確認。',
+      transportNote: '自行車實際路線與里程依當日安排。',
       events: [
         {time: '08:30', title: '高雄福氣教會出發', detail: '高雄市仁武區高鐵路1088號', icon: 'bus', map: 'church'},
         {time: '11:00', title: '午餐｜素萍小吃', detail: '南投縣水里鄉民族路298號', icon: 'meal', map: 'lunch'},
         {time: '13:00', title: '日月潭自行車環湖', feature: 'bike', icon: 'bike', map: 'bike'},
         {time: '17:30', title: '四蒔旅宿 Check-in', detail: '南投縣魚池鄉有水巷40號', icon: 'bed', map: 'hotel'},
         {time: '19:00', meal: '晚餐', icon: 'meal', map: 'dinner'},
-        {period: '晚餐後', session: '晚間', title: '聖誕交換禮物', icon: 'gift'},
-        {period: '晚間', title: '精心時刻分享', icon: 'chat'}
+        {period: '晚餐後', session: '晚間', title: '聖誕交換禮物', icon: 'gift', map: 'hotel', showVenue: true},
+        {period: '晚間', title: '精心時刻分享', icon: 'chat', map: 'hotel', showVenue: true}
       ]
     },
     {
