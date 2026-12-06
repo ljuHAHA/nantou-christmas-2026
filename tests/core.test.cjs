@@ -40,13 +40,18 @@ test('去回程依方向核對名單、換車、下車及統計', () => {
   assert.deepEqual(outbound.slice().sort(),roster.slice().sort());
   assert.equal(new Set(returning).size,returning.length);
   assert.ok(returning.every(name=>roster.includes(name)));
-  assert.deepEqual(roster.filter(name=>!returning.includes(name)).sort(),['孟穎','柏致']);
-  assert.deepEqual(check("rideStats('rides')"),{cars:5,drivers:5,passengers:14,total:19,dropped:0,continuing:19});
-  assert.deepEqual(check("rideStats('returnRides')"),{cars:4,drivers:4,passengers:13,total:17,dropped:3,continuing:14});
+  assert.deepEqual(returning.slice().sort(),roster.slice().sort());
+  assert.deepEqual(check("rideStats('rides')"),{cars:5,drivers:5,passengers:14,total:19});
+  assert.deepEqual(check("rideStats('returnRides')"),{cars:5,drivers:5,passengers:14,total:19});
+  const flows = check('returnFlows()');
+  assert.deepEqual(flows.station,['哲宇','德琳','昱均']);
+  assert.deepEqual(flows.early,['孟穎','柏致']);
+  assert.equal(flows.afterDinner.length,14);
+  assert.deepEqual(Object.values(flows).flat().sort(),roster.slice().sort());
   assert.deepEqual(check("rideFor('昱均','returnRides').dropoff.passengers"),['哲宇','德琳','昱均']);
   assert.deepEqual(check("rideFor('長樂','returnRides').passengers"),['輝雄','怡約','以勒']);
   assert.deepEqual(check("memberAssignments.returnRides.flatMap(occupants).filter(n=>rideFor(n,'rides').driver!==rideFor(n,'returnRides').driver)").sort(),
-    ['千瑜','以勒','輝雄','長樂','怡約','昱均'].sort());
+    ['柏致','千瑜','以勒','輝雄','長樂','怡約','昱均'].sort());
 });
 test('新版行程的時間、地點與統計斷點', () => {
   assert.equal(run('trip.days.map(d=>d.events.length).join("/")'),'7/8');

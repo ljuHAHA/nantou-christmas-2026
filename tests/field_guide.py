@@ -71,7 +71,7 @@ def verify(browser, url, output=None):
     expect(craft).to_contain_text('只要自己生的都很可愛！')
     expect(craft.get_by_text('觀看手作影片')).to_have_attribute('href','https://www.instagram.com/reel/DgbxEVrxyio/?dmpr=MXUzZjloa2JhbXBjaw==')
     expect(craft.get_by_text('手作教室導航')).to_have_attribute('href','https://maps.app.goo.gl/56uV7WQkdVV3ZZB46?g_st=ic')
-    expect(p.locator('.dinner-menu a')).to_have_attribute('href','https://www.pearcafe.com.tw/_getfs.php?tb=menu&id=17&fs=fs1')
+    expect(p.locator('.dinner-menu a',has_text='梨子咖啡官方網站')).to_have_attribute('href','https://www.pearcafe.com.tw')
     canvas=craft.locator('.guide-photo img');canvas.scroll_into_view_if_needed();canvas.evaluate('img=>img.decode()')
     size=canvas.bounding_box()
     assert abs(size['width']/size['height']-754/798)<.002
@@ -89,11 +89,11 @@ def verify(browser, url, output=None):
     p.set_viewport_size({'width':390,'height':844})
     shot('verse',p.locator('.blessing'))
     p.locator('#lookup-rides').click();expect(p.locator('#member-list>li')).to_have_count(5)
-    expect(p.locator('#ride-totals')).to_contain_text('共 19 人')
-    p.locator('[data-direction=returnRides]').click();expect(p.locator('#member-list>li')).to_have_count(4)
-    expect(p.locator('#ride-totals')).to_contain_text('高鐵下車 3 人，續往高雄 14 人')
-    expect(p.locator('#member-list .station-card')).to_contain_text('宗育、鎬宇')
-    shot('station',p.locator('#member-list .station-card'))
+    expect(p.locator('#ride-totals strong')).to_have_text(['5','5','14','19'])
+    p.locator('[data-direction=returnRides]').click();expect(p.locator('#member-list>li')).to_have_count(5)
+    expect(p.locator('#return-flows .flow-count')).to_have_text(['3 人','2 人','14 人'])
+    expect(p.locator('#member-list .station-card').filter(has_text='高鐵台中站接送')).to_contain_text('宗育、鎬宇')
+    shot('station',p.locator('#member-list .station-card').filter(has_text='高鐵台中站接送'))
     groups=p.evaluate('memberAssignments')
     people=[n for room in groups['rooms'] for n in room['guests']]
     for name in people:

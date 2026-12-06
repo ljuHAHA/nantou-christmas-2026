@@ -46,7 +46,7 @@ def check_pages(browser):
         assert p.locator('#timeline > li').count()==7
         assert '車埕' not in p.locator('#timeline').inner_text()
         assert '13:00' in p.locator('#timeline .stop-time').nth(2).text_content()
-        assert '暫定' in p.locator('#timeline .stop-time').nth(2).text_content()
+        assert p.locator('#timeline .stop-time').nth(2).text_content() == '13:00'
         assert '19:00' in p.locator('#timeline .stop-time').nth(4).text_content()
         assert p.locator('.bike-insert img').first.get_attribute('alt')=='向山自行車道風景'
         p.locator('.bike-insert').scroll_into_view_if_needed()
