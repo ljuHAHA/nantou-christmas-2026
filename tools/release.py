@@ -34,8 +34,10 @@ art = [path for path in references if path.startswith('assets/christmas/')] + ['
 art += fonts
 art += [p.relative_to(root).as_posix() for p in sorted((root / 'assets/guide').rglob('*.webp'))]
 files += [path for path in references if path not in art]
+rental_photos = [p.relative_to(root).as_posix() for p in sorted((root / 'assets/guide').glob('rental-*/*')) if p.is_file()]
+art = [path for path in art if path not in rental_photos]
 menu_files = [p.relative_to(root).as_posix() for p in sorted((root / 'assets/menus').rglob('*')) if p.is_file()]
-version = hashlib.sha256(''.join(hash_file(f.split('?')[0]) for f in files + art + menu_files).encode()).hexdigest()[:12]
+version = hashlib.sha256(''.join(hash_file(f.split('?')[0]) for f in files + art + menu_files + rental_photos).encode()).hexdigest()[:12]
 worker = root / 'sw.js'
 source = re.sub(r"const RELEASE = '[^']*';", f"const RELEASE = '{version}';", worker.read_text())
 source = re.sub(r'const ART = \[.*?\];', 'const ART = ' + json.dumps(art, indent=2) + ';', source, flags=re.S)

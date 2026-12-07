@@ -93,16 +93,31 @@ const trip = {
   },
   stationNote: '班次與接送時間待確認，依當日晚餐及高鐵班次安排。',
   rental: {
-    operator: '旅人租車 TRAVELER BIKE', secondShop: '南投縣魚池鄉日月村中正路305-1號',
+    secondShop: '南投縣魚池鄉日月村中正路305-1號',
     phones: ['0930-931210', '0906-297881'],
     services: [['return','甲租乙還'],['cal','租車不限時間'],['parking','免費停車'],['check','客戶保險'],['bike','道路救援']],
-    prices: [['捷安特登山車',200],['捷安特淑女車',200],['捷安特牛奶車',250],['單人電動車',350],['單人電輔車',350],['親子電動車',500],['雙人電動車',500],['協力雙人電動車',700],['特殊車款',700]],
-    models: ['電輔登山自行車','電輔淑女自行車','電輔小折自行車','特殊款電動車','特殊款電動車','特殊款電動車','特殊款電動車','單人越野電動車','雙人協力電動車','親子雙人電動車','捷安特登山車','捷安特淑女車','電動車單人／雙人','雙人電動協力車','20吋小童自行車','24吋大童自行車','捷安特牛奶車'],
-    posters: {
-      models: ['車款照片','./assets/guide/traveler-bike-models.webp',1055,1490],
-      prices: ['原始價目表','./assets/guide/traveler-bike-prices.webp',396,796],
-      route: ['日月潭環湖導覽圖','./assets/guide/traveler-bike-cycling-map.webp',448,772]
-    }
+    photoDirectory: './assets/guide/rental-20261207/',
+    categories: {classic: '一般自行車', assist: '電輔自行車', electric: '電動車', family: '親子及兒童車', special: '雙人及特殊車款'},
+    models: [
+      {photo: '01', name: '電輔登山自行車', price: 350, categories: ['assist']},
+      {photo: '02', name: '電輔淑女自行車', price: 350, categories: ['assist']},
+      {photo: '03', name: '電輔小折自行車', price: 350, categories: ['assist']},
+      {photo: '04', name: '特殊款電動車', variant: 'A', price: 700, categories: ['electric','special']},
+      {photo: '05', name: '特殊款電動車', variant: 'B', price: 700, categories: ['electric','special']},
+      {photo: '06', name: '特殊款電動車', variant: 'C', price: 700, categories: ['electric','special']},
+      {photo: '07', name: '特殊款電動車', variant: 'D', price: 700, categories: ['electric','special']},
+      {photo: '08', name: '單人越野電動車', price: 700, categories: ['electric']},
+      {photo: '09', name: '雙人協力電動車', price: 700, categories: ['electric','special']},
+      {photo: '10', name: '親子雙人電動車', price: 500, categories: ['electric','family','special']},
+      {photo: '11', name: '捷安特登山車', price: 200, categories: ['classic']},
+      {photo: '12', name: '捷安特淑女車', price: 200, categories: ['classic']},
+      {photo: '13', name: '電動單人／雙人', price: 350, categories: ['electric','special']},
+      {photo: '14', name: '雙人電動協力車', price: 700, categories: ['electric','special']},
+      {photo: '15', name: '20吋小童自行車', price: 200, categories: ['classic','family']},
+      {photo: '16', name: '24吋大童自行車', price: 200, categories: ['classic','family']},
+      {photo: '17', name: '捷安特牛奶車', price: 200, categories: ['classic']}
+    ],
+    routePoster: ['日月潭環湖導覽圖','./assets/guide/traveler-bike-cycling-map.webp',448,772]
   },
   days: [
     {

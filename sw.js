@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = '21eedc82af84';
+const RELEASE = 'c0d6eb6405cd';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -10,22 +10,22 @@ const SHELL = [
   "assets/app-192.png",
   "assets/app-512.png",
   "assets/apple-touch.png",
-  "design-system.css?v=0c2578114b",
+  "design-system.css?v=51c1f01533",
   "style.css?v=3c73649b70",
-  "activities.css?v=60b065fe8a",
+  "activities.css?v=d5bcde7561",
   "entry.css?v=bfc4562dee",
   "poster.css?v=21085d7b97",
   "entry.js?v=e62c21922f",
-  "trip-data.js?v=9b4922788e",
+  "trip-data.js?v=88615e9487",
   "member-data.js?v=2f0e333bf4",
-  "guide-data.js?v=3e9bafad1b",
+  "guide-data.js?v=ce66ffaac3",
   "travel-core.js?v=80003a0168",
-  "field-guide.js?v=f43dac7629",
+  "field-guide.js?v=5d9d4b1a53",
   "menu-reader.js?v=ca1d6fb3dc",
-  "activities.js?v=806f234212",
+  "activities.js?v=3ea01d3fc5",
   "app.js?v=faa633865b",
   "personal.js?v=01df47c1ca",
-  "guide-ui.js?v=5564cb5115",
+  "guide-ui.js?v=641c0424df",
   "weather.js?v=04d5060c59"
 ];
 const ART = [
@@ -37,31 +37,12 @@ const ART = [
   "assets/christmas/night.svg?v=6c15f8971b",
   "assets/christmas/park.js?v=1c3871e366",
   "assets/lakeside.webp",
-  "assets/fonts/TripLettering.woff2?v=c30e7be138",
+  "assets/fonts/TripLettering.woff2?v=e6038c846f",
   "assets/fonts/TripScript.woff2?v=d5c8776659",
-  "assets/fonts/TripText.woff2?v=b8dad99e05",
+  "assets/fonts/TripText.woff2?v=797fd342c0",
   "assets/fonts/TripNumbers.woff2?v=57a134485a",
   "assets/guide/christmas-tree-wood-carving.webp",
-  "assets/guide/models/01.webp",
-  "assets/guide/models/02.webp",
-  "assets/guide/models/03.webp",
-  "assets/guide/models/04.webp",
-  "assets/guide/models/05.webp",
-  "assets/guide/models/06.webp",
-  "assets/guide/models/07.webp",
-  "assets/guide/models/08.webp",
-  "assets/guide/models/09.webp",
-  "assets/guide/models/10.webp",
-  "assets/guide/models/11.webp",
-  "assets/guide/models/12.webp",
-  "assets/guide/models/13.webp",
-  "assets/guide/models/14.webp",
-  "assets/guide/models/15.webp",
-  "assets/guide/models/16.webp",
-  "assets/guide/models/17.webp",
-  "assets/guide/traveler-bike-cycling-map.webp",
-  "assets/guide/traveler-bike-models.webp",
-  "assets/guide/traveler-bike-prices.webp"
+  "assets/guide/traveler-bike-cycling-map.webp"
 ];
 const base = self.registration.scope;
 const prefix = 'nantou-handbook:' + base + ':';
@@ -103,8 +84,8 @@ self.addEventListener('fetch', event => {
         return (home && await cache.match(url('index.html'))) || await cache.match(url('offline.html')) || Response.error();
       }
     })());
-  } else if (request.destination === 'image' && request.url.startsWith(url('assets/menus/'))) {
-    // Fetch only the pages people actually open. Menu images share the release cache.
+  } else if (request.destination === 'image' && (request.url.startsWith(url('assets/menus/')) || request.url.startsWith(url('assets/guide/rental-')))) {
+    // Keep the restaurant and rental pictures people open for offline viewing.
     event.respondWith((async () => {
       const cache = await caches.open(cacheName);
       const hit = await cache.match(request);

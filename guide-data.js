@@ -11,12 +11,12 @@ const registration = {
   organizerNote: '屆時力葳會在 LINE 群組開記事本，請大家記得前往登記喔！',
   tasks: [
     {place: 'lunch', occasion: '午餐', title: '素萍小吃・餐點選擇', item: '已完成素萍小吃餐點登記。', reminder: '請先看看想吃什麼，屆時記得至 LINE 群組記事本登記！'},
-    {place: 'bike', occasion: '自行車活動', title: '旅人租車・車款選擇', item: '已完成自行車款式登記。', reminder: '請先選好想租的自行車款式，屆時記得至 LINE 群組記事本登記！'},
+    {place: 'bike', occasion: '自行車活動', title: '旅人租車・車款選擇', item: '已完成自行車款式登記。', prompt: '先看看你想騎哪一款自行車吧！', reminder: '屆時力葳會在 LINE 群組開記事本，記得登記自己想租的車款唷！'},
     {place: 'pear', occasion: '晚餐', title: '梨子咖啡・餐點選擇', item: '已完成梨子咖啡餐點登記。', reminder: '請先看看想吃的餐點，屆時記得至 LINE 群組記事本登記！'}
   ]
 };
 const guide = {
-  version: '3.15', updated: '2026-12-07',
+  version: '3.16', updated: '2026-12-07',
   registration,
   gift: {
     tasks: giftTasks, budget: 'NT$500 以上', condition: '全新品、非贈品',

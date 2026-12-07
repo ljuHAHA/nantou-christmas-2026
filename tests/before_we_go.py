@@ -80,8 +80,9 @@ def check(browser, url, screens):
     home.get_by_role('link',name='查看車款及價格').click()
     expect(page.locator('#tab-0')).to_have_attribute('aria-selected','true')
     expect(page.locator('#list-mode')).to_have_attribute('aria-pressed','true')
-    for key in ['rental-guide','rental-prices','rental-models']:
-        assert page.locator('#'+key).evaluate('d=>d.open')
+    assert page.locator('#rental-guide').evaluate('d=>d.open')
+    expect(page.locator('.bike-model:visible')).to_have_count(17)
+    expect(page.locator('.rental-registration')).to_contain_text('屆時力葳會在 LINE 群組開記事本')
     expect(page.locator('#timeline .registration-caption')).to_have_count(2)
     expect(page.locator('.bike-pack-note')).to_contain_text('記得準備一個小背包唷')
     page.locator('#tab-1').click()

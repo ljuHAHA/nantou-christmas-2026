@@ -58,6 +58,7 @@ function activityDetails(event, day, card) {
     heading.prepend(icon('bike'));
     note.append(heading, element('strong', '', '記得準備一個小背包唷！'),
       element('p', '', '輕裝出發，方便攜帶水壺、手機及個人用品。'));
+    card.classList.add('cycling-card');
     feature.append(placePicture(place), element('strong', '', '從' + place.name + '出發環湖'),
       element('p', '', place.address + ' · 租車點設有停車場。'), sceneFrom('bike'), note, rentalGuide(), cyclingAdvice());
     card.append(feature);
@@ -81,7 +82,7 @@ function activityDetails(event, day, card) {
     card.append(menu);
   }
   const task = guide.registration.tasks.find(item => item.place === event.map);
-  if (task) card.append(element('p', 'registration-caption', task.reminder));
+  if (task && event.feature !== 'bike') card.append(element('p', 'registration-caption', task.reminder));
   if (trip.parking[event.map] && event.map !== 'pear') card.append(parkingInfo(event.map));
   if (event.icon === 'return') {
     const copy = card.querySelector('.stop-copy');

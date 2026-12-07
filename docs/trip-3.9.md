@@ -25,8 +25,8 @@
 
 | 首頁與頁尾 | 日月潭自行車 | 台中與交通 |
 | --- | --- | --- |
-| [新版封面](preview/trip-3.9/cover.webp) | [租車指南](preview/trip-3.9/rental.webp) | [木雕作品與手作卡](preview/trip-3.9/craft.webp) |
-| [英文經文](preview/trip-3.9/verse.webp) | [九項租車價格](preview/trip-3.9/prices.webp) | [四處停車資訊](preview/trip-3.9/parking.webp) |
+| [新版封面](preview/trip-3.9/cover.webp) | [現行租車指南](trip-3.16.md) | [木雕作品與手作卡](preview/trip-3.9/craft.webp) |
+| [英文經文](preview/trip-3.9/verse.webp) | [現行店家價目表](../assets/guide/rental-20261207/poster.jpg) | [四處停車資訊](preview/trip-3.9/parking.webp) |
 | | [環湖圖放大預覽](preview/trip-3.9/cycling-map.webp) | [高鐵台中站接送卡](preview/trip-3.9/station.webp) |
 
 ## 人數與分車核對

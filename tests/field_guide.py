@@ -44,19 +44,17 @@ def verify(browser, url, output=None):
     expect(guide).to_contain_text('從水社店出發環湖')
     expect(guide.locator('a',has_text='租車地點導航')).to_have_attribute('href','https://maps.app.goo.gl/mb5nEWLnYFTgHMV58?g_st=il')
     shot('rental',guide)
-    guide.get_by_text('查看租車價格',exact=True).click()
+    guide.get_by_text('文字價目表',exact=True).click()
     table=guide.locator('table')
-    assert table.locator('tbody td:last-child').all_text_contents()==['NT$'+str(i) for i in (200,200,250,350,350,500,500,700,700)]
+    expect(table.locator('tbody td:last-child')).to_have_text(
+        ['NT$200']*5+['NT$350']*4+['NT$500']+['NT$700']*7)
     shot('prices',table)
-    photograph(guide.locator('[data-photo="原始價目表"]'));close_photo()
-    guide.get_by_text('查看租車價格',exact=True).click()
-    guide.get_by_text('查看車款照片',exact=True).click()
-    guide.get_by_text('展開全部車款',exact=True).click()
+    guide.get_by_text('文字價目表',exact=True).click()
+    photograph(guide.get_by_role('link',name='查看完整租車價目表'));close_photo()
     expect(guide.locator('.bike-model')).to_have_count(17)
     photograph(guide.locator('.bike-model a').first)
     expect(p.locator('#photo-full')).to_have_attribute('alt','電輔登山自行車')
     close_photo()
-    guide.get_by_text('查看車款照片',exact=True).click()
     guide.get_by_text('查看環湖導覽圖',exact=True).click()
     photograph(guide.locator('[data-photo="日月潭環湖導覽圖"]'))
     shot('cycling-map',p.locator('#guide-photo'))
@@ -124,7 +122,7 @@ def verify(browser, url, output=None):
     expect(p.locator('#fuel-result')).to_contain_text('NT$50.00')
     assert not errors,errors
     ctx.close()
-    print('Photo source, zoom, 17 models, 9 prices, 4 parking entries, directions, 20 cards, HSR and manual fuel split OK')
+    print('Photo source, zoom, 17 priced models, 4 parking entries, directions, 20 cards, HSR and manual fuel split OK')
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()

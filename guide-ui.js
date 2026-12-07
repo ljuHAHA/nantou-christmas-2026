@@ -38,8 +38,6 @@ function openDestination() {
     if (cyclingDay < 0) return;
     if (!byId('map-panel').hidden) changeMode(false);
     if (activeDay !== cyclingDay) selectDay(cyclingDay);
-    byId('rental-prices').open = true;
-    byId('rental-models').open = true;
   }
   const node = byId(id === 'map' ? 'itinerary' : id);
   if (!node) return;
@@ -50,7 +48,8 @@ function openDestination() {
   if (node.tagName === 'DETAILS') node.open = true;
   if (id === 'christmas') node.querySelector('details').open = true;
   if (id === 'rental-guide') node.querySelector('summary').focus({preventScroll:true});
-  node.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  const target = id === 'rental-guide' ? node.closest('.rental-block') : node;
+  target.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   markNav(id === 'rental-guide' ? 'itinerary' : id === 'member-links' || id === 'packing' ? 'members' : id);
 }
 document.addEventListener('click', event => {

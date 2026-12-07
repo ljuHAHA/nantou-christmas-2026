@@ -138,8 +138,29 @@
 .rental-prices td:last-child,.guide-amount,.craft-date,#ride-totals {font-family:var(--font-numeric);font-variant-numeric:tabular-nums}
 .rental-services {padding:0;display:flex;list-style:none;flex-wrap:wrap;gap:var(--s2) var(--s3);font-size:var(--text-sm)}
 .rental-services .icon {vertical-align:middle;margin-right:3px;color:var(--forest)}
-.bike-model-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
-.bike-model {min-width:0}.bike-model strong,.bike-model small {display:block;font-size:var(--text-sm)}
+.rental-guide summary {display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);cursor:pointer;list-style:none}
+.rental-guide summary::-webkit-details-marker {display:none}
+.rental-guide summary::before {content:"";width:.46rem;height:.46rem;flex:none;border:solid var(--forest);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.rental-guide[open]>summary::before,.rental-guide details[open]>summary::before {transform:rotate(45deg)}
+.rental-guide .guide-body {min-width:0;padding:var(--s3) 0;background:transparent}
+.rental-guide .guide-body>.map-link {display:inline-flex;align-items:center;margin:var(--s2) var(--s1) var(--s2) 0;min-height:var(--tap)}
+.rental-guide .rental-poster-link {color:var(--card);background:var(--pine);border-color:var(--pine)}
+.rental-registration strong {color:var(--pine)}
+.rental-registration p {margin-top:var(--s1)}
+.model-catalog {container-type:inline-size;margin:var(--s3) 0}
+.model-filters {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--s2)}
+.model-field {display:grid;gap:var(--s1);color:var(--brown);font-size:var(--text-sm)}
+.model-filters select {min-height:var(--tap);width:100%;min-width:0;padding:var(--s1);border:var(--border);border-radius:var(--radius-control);background:var(--card);color:var(--pine);font:inherit;font-size:var(--text-base)}
+.bike-insert .model-count {margin:var(--s2) 0;color:var(--muted);font-size:var(--text-sm)}
+.bike-model-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:var(--s2);list-style:none;margin:0;padding:0}
+.bike-model {min-width:0;display:flex;flex-direction:column;gap:var(--s1);background:var(--card);border:var(--border);border-radius:var(--radius-control);padding:var(--s1)}
+.bike-model img {width:100%;aspect-ratio:7/4;object-fit:contain;background:var(--tint);border-radius:6px}
+.bike-model strong,.bike-model .model-price {padding-inline:var(--s1);line-height:1.45}
+.bike-model strong {font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--ink);text-wrap:pretty}
+.bike-model .model-price {margin-top:auto;padding-bottom:var(--s1);color:var(--berry);font:var(--weight-bold) var(--text-base)/1.3 var(--font-numeric)}
+.rental-guide .guide-fine {margin-block:var(--s2);line-height:var(--leading-normal);font-size:var(--text-sm)}
+@container (min-width:27rem) {.bike-model-grid {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:38rem) {.bike-model-grid {grid-template-columns:repeat(4,minmax(0,1fr))}}
 .stop-card>.guide-fold,.dinner-menu,.craft-detail {grid-column:1/-1;min-width:0}
 .craft-card {border-color:var(--champagne)}
 .craft-card .stop-title {font:400 var(--text-2xl)/1.3 var(--font-display);color:var(--pine)}
@@ -176,7 +197,19 @@
 .photo-viewport {overflow:auto;max-height:calc(90vh - 70px);max-height:calc(90dvh - 70px);touch-action:pan-x pan-y pinch-zoom}
 #photo-full {display:block;margin:auto;max-width:100%;max-height:calc(90vh - 70px);max-height:calc(90dvh - 70px);object-fit:contain}
 .zoomed #photo-full {width:max(175%,760px);max-width:none;max-height:none}
-@media(min-width:761px){.bike-model-grid {grid-template-columns:repeat(3,minmax(0,1fr))}}
+html:has(#guide-photo[open]) {overflow:hidden}
+#guide-photo.rental-preview[open] {box-sizing:border-box;display:flex;flex-direction:column;position:fixed;inset:0;
+  width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.rental-preview .photo-viewport {flex:1;min-height:0;max-height:none;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.rental-preview #photo-full {width:var(--photo-size,100%);height:var(--photo-size,100%);max-width:none;max-height:none;object-fit:contain;cursor:zoom-in}
+.rental-preview.zoomed #photo-full {cursor:zoom-out}
+@media(max-width:650px){
+  .bike-model-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stop:has(.rental-guide[open]) {grid-template-columns:minmax(0,1fr);gap:0}
+  .stop:has(.rental-guide[open])::before,.stop:has(.rental-guide[open])::after {display:none}
+  .stop:has(.rental-guide[open])>.stop-time {justify-self:start;margin:var(--s2) 0 0}
+}
 
 /* Vehicle figures share one set of columns even when the name filter narrows the list. */
 .ride-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:var(--s3) 0;padding:var(--s3) var(--s1);border:var(--border);border-radius:var(--radius-control);background:var(--pine-tint)}
@@ -278,4 +311,4 @@ html:has(.menu-reader[open]) {overflow:hidden}
 .notebook-status {color:var(--pine);font-weight:var(--weight-semibold)}
 .registration-caption {grid-column:1/-1;margin:var(--s1) 0 0;border-top:var(--border);padding-top:var(--s2);font-size:var(--text-sm);line-height:var(--leading-relaxed);color:var(--brown)}
 .packing-registration-note {margin-bottom:var(--s1);color:var(--muted);font-size:var(--text-sm)}
-#rental-guide {scroll-margin-top:5.5rem}
+.rental-block,#rental-guide {scroll-margin-top:5.5rem}
