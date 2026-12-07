@@ -135,6 +135,11 @@ function renderPacking() {
   for (const group of groups) {
     if (!group.items.length) continue;
     list.append(element('h3', '', group.title));
+    if (group.kind === 'registration') {
+      const help = element('div', 'packing-registration-note');
+      help.append(registrationStatus(), element('p', '', '勾選只記在這台裝置。請另至 LINE 群組記事本完成登記。'));
+      list.append(help);
+    }
     for (const [id, label] of group.items) {
       const row = element('div', 'packing-row');
       const field = element('label', 'check-row');

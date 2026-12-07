@@ -230,8 +230,14 @@ html:has(.menu-reader[open]) {overflow:hidden}
 #menu-position {min-width:5ch;text-align:center;color:var(--brown);white-space:nowrap}
 .menu-reader button:disabled {opacity:.45}
 #menu-zoom[aria-pressed=true] {background:var(--pine);color:var(--card)}
-#menu-originals {display:flex;gap:var(--s4);justify-content:center;flex-wrap:wrap}
-#menu-originals a {min-height:var(--tap);padding:0;gap:var(--s1);font-size:var(--text-sm);text-decoration:underline;border:0;background:transparent}
+#menu-format {display:block;margin:var(--s2) auto 0;border:0;text-decoration:underline}
+#menu-price-list {max-width:36rem;margin:auto;padding:var(--s4);background:var(--card)}
+.menu-prices {border-collapse:collapse;width:100%;margin:0 0 var(--s5);font-variant-numeric:tabular-nums}
+.menu-prices caption {text-align:start;font-size:var(--text-lg);font-weight:var(--weight-bold);color:var(--pine);padding-bottom:var(--s1)}
+.menu-prices th,.menu-prices td {border-bottom:var(--border);padding:var(--s2) 0}
+.menu-prices th {text-align:start;font-weight:var(--weight-medium)}
+.menu-prices td {color:var(--brown);text-align:end;white-space:nowrap;padding-left:var(--s2)}
+.menu-canvas:not(.enlarged) {touch-action:pan-y pinch-zoom}
 @media(max-width:650px),(max-height:520px){
   .menu-reader {width:100%;height:100vh;height:100dvh;margin:0;border:0;border-radius:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 }
@@ -252,3 +258,24 @@ html:has(.menu-reader[open]) {overflow:hidden}
 #vehicle-loan small {display:block;color:var(--muted);margin-block:var(--s2)}
 .bike-pack-note {margin-block:var(--s3);padding-inline-start:var(--s3);border-inline-start:3px solid var(--champagne)}
 .bike-pack-note p {margin:var(--s1) 0}
+
+/* A short preparation list on the same page as the participant's travel card. */
+.before-we-go {min-width:0;padding:var(--s4);background:var(--card);border:var(--border);border-radius:var(--radius-card);color:var(--ink)}
+.before-we-go header {display:flow-root;padding-bottom:var(--s3);border-bottom:1px solid var(--champagne)}
+.before-we-go .task-santa {float:right;width:clamp(48px,12vw,66px);height:auto;margin:var(--s1) 0 var(--s1) var(--s2)}
+.before-we-go h2 {margin:var(--s1) 0;color:var(--pine);font:var(--weight-bold) var(--text-2xl)/var(--leading-tight) var(--font-display)}
+.before-we-go header p {margin:0}
+.before-we-go .ribbon-label {color:var(--berry)}
+#before-tasks {padding:0;list-style:none;margin:0 0 var(--s3)}
+#before-tasks li {display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s2);padding:var(--s3) 0;border-bottom:var(--border)}
+.task-label {flex:1 1 10rem;min-width:0;display:grid;gap:var(--s1)}
+.task-label small {font:var(--weight-medium) var(--text-sm)/var(--leading-normal) var(--font-numeric);color:var(--brown)}
+.task-label strong {font-weight:var(--weight-semibold);color:var(--pine)}
+#before-tasks .map-link {min-height:var(--tap);margin:0;white-space:nowrap;font-size:var(--text-sm)}
+.notebook-note {padding-inline-start:var(--s3);border-inline-start:3px solid var(--champagne);font-size:var(--text-sm);line-height:var(--leading-relaxed)}
+.notebook-note strong {color:var(--berry)}
+.notebook-note p,.packing-registration-note p {margin:var(--s1) 0}
+.notebook-status {color:var(--pine);font-weight:var(--weight-semibold)}
+.registration-caption {grid-column:1/-1;margin:var(--s1) 0 0;border-top:var(--border);padding-top:var(--s2);font-size:var(--text-sm);line-height:var(--leading-relaxed);color:var(--brown)}
+.packing-registration-note {margin-bottom:var(--s1);color:var(--muted);font-size:var(--text-sm)}
+#rental-guide {scroll-margin-top:5.5rem}

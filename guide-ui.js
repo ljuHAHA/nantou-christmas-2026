@@ -33,6 +33,14 @@ window.addEventListener('scroll', () => {
 }, {passive:true});
 function openDestination() {
   const id = location.hash.slice(1);
+  if (id === 'rental-guide') {
+    const cyclingDay = trip.days.findIndex(day => day.events.some(event => event.feature === 'bike'));
+    if (cyclingDay < 0) return;
+    if (!byId('map-panel').hidden) changeMode(false);
+    if (activeDay !== cyclingDay) selectDay(cyclingDay);
+    byId('rental-prices').open = true;
+    byId('rental-models').open = true;
+  }
   const node = byId(id === 'map' ? 'itinerary' : id);
   if (!node) return;
   if (id === 'map' && byId('map-panel').hidden) changeMode(true);
@@ -41,8 +49,9 @@ function openDestination() {
   if ((id === 'lookup-rooms' || id === 'lookup-rides') && node.getAttribute('aria-expanded') !== 'true') node.click();
   if (node.tagName === 'DETAILS') node.open = true;
   if (id === 'christmas') node.querySelector('details').open = true;
+  if (id === 'rental-guide') node.querySelector('summary').focus({preventScroll:true});
   node.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-  markNav(id === 'member-links' || id === 'packing' ? 'members' : id);
+  markNav(id === 'rental-guide' ? 'itinerary' : id === 'member-links' || id === 'packing' ? 'members' : id);
 }
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
@@ -55,6 +64,27 @@ document.addEventListener('handbook-open', () => {
   if (location.hash) openDestination();
   else syncNavigation();
 }, {once: true});
+
+for (const task of guide.registration.tasks) {
+  const day = trip.days.find(d => d.events.some(event => event.map === task.place));
+  if (!day) continue;
+  const row = element('li');
+  const text = element('div', 'task-label');
+  text.append(element('small', '', day.label.split('（')[0] + ' ' + task.occasion),
+    element('strong', '', task.title));
+  let action;
+  if (task.place === 'bike') {
+    action = element('a', 'map-link', '查看車款及價格');
+    action.href = '#rental-guide';
+    action.prepend(icon('bike'));
+  } else {
+    action = menuTrigger(task.place, '查看菜單');
+  }
+  row.append(text, action);
+  byId('before-tasks').append(row);
+}
+byId('notebook-organizer').textContent = guide.registration.organizerNote;
+byId('notebook-status').append(registrationStatus());
 
 setupGuide();
 setupMenuReader();

@@ -19,7 +19,7 @@ def check_grid(page):
 
 
 def check_reader(page, key, total, width):
-    trigger = page.locator('[data-menu="' + key + '"]')
+    trigger = page.locator('#timeline [data-menu="' + key + '"]')
     trigger.click()
     dialog = page.locator('#menu-reader')
     expect(dialog).to_be_visible()
@@ -31,19 +31,30 @@ def check_reader(page, key, total, width):
         page.locator('#menu-category').select_option(str(index))
         page.locator('#menu-page').evaluate('img => img.decode()')
         expect(page.locator('#menu-position')).to_have_text(f'{index + 1} / {total}')
-        assert page.locator('#menu-page').evaluate('e=>e.naturalWidth >= 1400')
+        minimum_width = 1086 if key in ('lunch','pear') else 1400
+        assert page.locator('#menu-page').evaluate('(e,w)=>e.naturalWidth>=w',minimum_width)
     expect(page.locator('#menu-next')).to_be_disabled()
-    page.locator('#menu-prev').click()
-    expect(page.locator('#menu-position')).to_have_text(f'{total - 1} / {total}')
-    page.locator('#menu-next').click()
+    if total > 1:
+        page.locator('#menu-prev').click()
+        expect(page.locator('#menu-position')).to_have_text(f'{total - 1} / {total}')
+        page.locator('#menu-next').click()
     page.locator('#menu-zoom').click()
     assert page.locator('#menu-canvas').evaluate('e=>e.scrollWidth>e.clientWidth')
     page.locator('#menu-zoom').click()
     assert page.locator('#menu-canvas').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
     if key == 'pear':
-        original = page.locator('#menu-originals a').first
-        assert original.get_attribute('href').endswith('menu.pdf')
-        expect(page.locator('#menu-originals a').last).to_have_attribute('href','https://www.pearcafe.com.tw/_getfs.php?tb=menu&id=17&fs=fs1')
+        expect(page.locator('#menu-category option').first).to_have_text('梨子饗宴 · p.9')
+        expect(page.locator('#menu-category optgroup').last).to_have_attribute('label','獨立套餐單')
+        expect(dialog.locator('a[href*="pdf"],a[href*="_getfs"]')).to_have_count(0)
+    elif key == 'lunch':
+        page.locator('#menu-format').click()
+        expect(page.locator('#menu-price-list table')).to_have_count(4)
+        expect(page.locator('#menu-price-list tr')).to_have_count(24)
+        expect(page.locator('#menu-price-list')).to_contain_text('擔仔麵（乾、湯；黃、意、陽）')
+        expect(page.locator('#menu-price-list')).to_contain_text('燙青菜（地、大、空）')
+        expect(page.locator('#menu-price-list a')).to_have_attribute('href','tel:0975294007')
+        page.locator('#menu-format').click()
+        expect(page.locator('#menu-page')).to_be_visible()
     if width == 375:
         page.keyboard.press('Escape')
     else:
@@ -84,6 +95,7 @@ def check(browser, url, size):
         expect(card).to_contain_text('返程時間依個別安排')
     assert not menu_requests
     expect(page.locator('#timeline .stop-time').nth(2)).to_have_text('13:00')
+    check_reader(page, 'lunch', 1, width)
     check_reader(page, 'dinner', 8, width)
     page.locator('#tab-1').click()
     expect(page.locator('#timeline>li').last).to_contain_text('孟穎車另行提前返程')
@@ -98,11 +110,11 @@ def check(browser, url, size):
         btn = dinner.get_by_role('link',name=text)
         expect(btn).to_have_attribute('href', link)
         assert btn.get_attribute('target') == '_blank' and 'noopener' in btn.get_attribute('rel')
-    check_reader(page, 'pear', 17, width)
+    check_reader(page, 'pear', 11, width)
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
     assert not errors, errors
     ctx.close()
-    print(f'{width}×{height} · both directions, personal roles, 8+17 menu pages, zoom, return focus and dinner links OK',flush=True)
+    print(f'{width}×{height} · both directions, personal roles, 1+8+11 menu pages, zoom, return focus and dinner links OK',flush=True)
 
 
 if __name__ == '__main__':

@@ -8,6 +8,14 @@ function guideLink(label, url) {
   return link;
 }
 
+function registrationStatus() {
+  const config = guide.registration;
+  if (config.notebookUrl) {
+    return guideLink('前往登記', config.notebookUrl);
+  }
+  return element('span', 'notebook-status', config.pending);
+}
+
 function guideFold(label) {
   const details = element('details', 'guide-fold');
   details.append(element('summary', '', label));
@@ -79,14 +87,17 @@ function rentalGuide() {
   const rental = trip.rental;
   const guide = guideFold('租車小指南');
   guide.classList.add('rental-guide');
+  guide.id = 'rental-guide';
   const body = element('div', 'guide-body');
   body.append(element('p', 'guide-script', "LET'S RIDE TOGETHER"), element('h4', '', '日月潭・聖誕騎旅'),
     element('strong', '', rental.operator), element('p', '', '從水社店出發環湖，租車點設有停車場。'),
     guideLink('租車地點導航', trip.maps.bike));
   const prices = guideFold('查看租車價格');
+  prices.id = 'rental-prices';
   prices.append(priceTable(), element('p', '', '計價單位及其他費用依店家公告。'),
     enlargeable(...rental.posters.prices, '旅人租車價目表 · 點圖放大'));
   const models = guideFold('查看車款照片');
+  models.id = 'rental-models';
   const all = guideFold('展開全部車款');
   const grid = element('div', 'bike-model-grid');
   for (const [i, name] of rental.models.entries()) {

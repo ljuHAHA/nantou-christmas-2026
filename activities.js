@@ -65,11 +65,11 @@ function activityDetails(event, day, card) {
     const agreement = guideFold('交換禮物小約定');
     agreement.append(giftRuleList());
     card.append(agreement);
-  } else if (event.meal && place) {
-    if (place.photo) card.append(placePicture(place));
+  } else if (trip.menus[event.map] && place) {
+    if (event.meal && place.photo) card.append(placePicture(place));
     const menu = element('div', 'dinner-menu');
     if (event.map === 'pear') menu.append(element('p', '', '時間靠近會請大家先點餐唷！'));
-    menu.append(menuTrigger(event.map));
+    menu.append(menuTrigger(event.map, event.map === 'lunch' ? '查看菜單' : '查看電子菜單'));
     if (event.map === 'pear') {
       const official = guideLink('梨子咖啡官方網站', trip.menus.pear.website);
       official.prepend(icon('globe'));
@@ -80,6 +80,8 @@ function activityDetails(event, day, card) {
     }
     card.append(menu);
   }
+  const task = guide.registration.tasks.find(item => item.place === event.map);
+  if (task) card.append(element('p', 'registration-caption', task.reminder));
   if (trip.parking[event.map] && event.map !== 'pear') card.append(parkingInfo(event.map));
   if (event.icon === 'return') {
     const copy = card.querySelector('.stop-copy');
