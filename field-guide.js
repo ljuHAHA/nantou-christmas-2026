@@ -25,15 +25,17 @@ function parkingInfo(key) {
 }
 
 function stationCard(ride) {
-  const stop = ride.dropoff;
+  const stop = ride.pickup || ride.dropoff;
   const place = trip.places[stop.place].name;
   const section = element('section', 'station-card');
-  const title = element('h4', '', place + '接送');
+  const title = element('h4', '', place + (ride.pickup ? '接人' : '接送'));
   title.prepend(icon('train'));
   section.append(title, element('p', '', '負責司機：' + ride.driver),
-    element('p', '', '高鐵下車：' + stop.passengers.join('、')),
-    element('p', '', '繼續返回高雄：' + occupants(ride).filter(name => !stop.passengers.includes(name)).join('、')),
-    element('small', '', trip.stationNote), guideLink(place + '導航', trip.maps[stop.place]));
+    element('p', '', (ride.pickup ? '車站上車：' : '高鐵下車：') + stop.passengers.join('、')));
+  if (ride.dropoff) section.append(element('p', '', '繼續返回高雄：' +
+    occupants(ride).filter(name => !stop.passengers.includes(name)).join('、')));
+  section.append(element('small', '', ride.pickup ? '接人時間待確認。' : trip.stationNote),
+    guideLink(place + '導航', trip.maps[stop.place]));
   return section;
 }
 

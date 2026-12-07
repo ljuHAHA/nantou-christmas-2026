@@ -7,7 +7,7 @@ from entry_flow import unlock
 
 def check_grid(page):
     cells = page.locator('#ride-totals > li')
-    expect(cells.locator('strong')).to_have_text(['5', '5', '14', '19'])
+    expect(cells.locator('strong')).to_have_text(['5', '5', '15', '20'])
     expect(cells.locator('span')).to_have_text(['台車', '位司機', '位乘客', '人同行'])
     assert cells.evaluate_all("""nodes => {
       const rects = nodes.map(n => n.getBoundingClientRect());
@@ -69,8 +69,8 @@ def check(browser, url, size):
         page.locator('[data-direction=' + direction + ']').click()
         check_grid(page)
         if direction == 'returnRides':
-            expect(page.locator('.flow-count')).to_have_text(['3 人', '2 人', '14 人'])
-            expect(page.locator('.flow-note')).to_contain_text('返回高雄共 16 人')
+            expect(page.locator('.flow-count')).to_have_text(['3 人', '2 人', '15 人'])
+            expect(page.locator('.flow-note')).to_contain_text('返回高雄共 17 人')
             expect(page.locator('#member-list .early-return')).to_contain_text('孟穎載柏致')
         else:
             expect(page.locator('#return-flows')).to_be_hidden()

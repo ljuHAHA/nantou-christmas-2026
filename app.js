@@ -46,6 +46,16 @@ const memberSearch = byId('member-search');
 const memberLinks = byId('member-links');
 let memberView = 'rooms';
 
+const loanPanel = byId('vehicle-loan');
+loanSteps().forEach((steps, day) => {
+  const title = element('h4', '', trip.days[day].label + (day ? ' 回程還車' : ' 去程取車'));
+  title.prepend(icon(day ? 'return' : 'car'));
+  const list = element('ol');
+  for (const step of steps) list.append(element('li', '', step.text));
+  loanPanel.append(title, list);
+});
+loanPanel.append(element('small', '', '取車與交接時間待確認。'));
+
 let rideDirection = 'rides';
 function renderRideSummary(direction) {
   const stats = rideStats(direction);
@@ -60,7 +70,17 @@ function renderRideSummary(direction) {
   }));
   const section = byId('return-flows');
   section.hidden = direction !== 'returnRides';
-  if (section.hidden) return;
+  const pickup = byId('pickup-total');
+  pickup.hidden = !section.hidden;
+  if (section.hidden) {
+    const notes = Array.from(stationGroups(0), ([key, cars]) => {
+      const count = cars.reduce((sum, car) => sum + car.pickup.passengers.length, 0);
+      return trip.places[key].name + '接人 ' + count + ' 人，已計入去程總數。';
+    });
+    pickup.replaceChildren(icon('train'), notes.join(' '));
+    pickup.hidden = notes.length === 0;
+    return;
+  }
   const {station, early, afterDinner} = returnFlows();
   const stationRides = memberAssignments.returnRides.filter(ride => ride.dropoff);
   const earlyRides = memberAssignments.returnRides.filter(ride => ride.earlyReturn);
@@ -85,6 +105,7 @@ function renderMembers() {
   const groups = rooms ? memberAssignments.rooms : memberAssignments[rideDirection];
   const returning = rideDirection === 'returnRides';
   const cards = [];
+  loanPanel.hidden = rooms;
   byId('ride-directions').hidden = rooms;
   byId('ride-totals').hidden = rooms;
   if (!rooms) {
@@ -92,6 +113,7 @@ function renderMembers() {
     renderRideSummary(rideDirection);
   } else {
     byId('return-flows').hidden = true;
+    byId('pickup-total').hidden = true;
   }
   for (const group of groups) {
     const names = rooms ? group.guests : occupants(group);
@@ -111,8 +133,7 @@ function renderMembers() {
         element('p','member-names','乘客　' + group.passengers.join('、')),
         element('p','allocation-detail','含司機共 ' + names.length + ' 人'));
       if (!returning) card.append(element('p','allocation-detail',departure.time + ' 團體出發 · ' + trip.places[departure.map].name));
-      if (group.pickup) card.append(element('p','pickup-note',group.pickup.passengers.join('、') + '在' + group.pickup.place + '等候，由' + group.driver + '接送。時間待確認。'));
-      if (group.dropoff) card.append(stationCard(group));
+      if (group.pickup || group.dropoff) card.append(stationCard(group));
       if (group.earlyReturn) {
         const note = element('div', 'station-card early-return');
         note.append(element('h4', '', '提前直接返回高雄'), element('p', '', earlyReturnNote(group)));
@@ -344,7 +365,7 @@ function prepareMap() {
     mapAssets = Promise.all([
       loadMapAsset('link', './assets/leaflet/leaflet.css?v=1.9.4'),
       loadMapAsset('script', './assets/leaflet/leaflet.js?v=1.9.4'),
-      loadMapAsset('script', './map-view.js?v=9b50a6b868')
+      loadMapAsset('script', './map-view.js?v=d91f1b97f0')
     ]).catch(error => {
       mapAssets = null;
       throw error;
@@ -368,8 +389,12 @@ function mapBackup() {
       const parking = trip.parking[key];
       if (parking && parking.map !== key) box.append(guideLink(parking.label + '停車導航', trip.maps[parking.map]));
     }
-    if (i === trip.days.length - 1) {
-      for (const ride of memberAssignments.returnRides.filter(car => car.dropoff)) box.append(guideLink(ride.driver + '車・高鐵接送導航', trip.maps[ride.dropoff.place]));
+    for (const [key, rides] of stationGroups(i)) {
+      const names = rides.map(ride => ride.driver + '車').join('、');
+      box.append(guideLink(names + '・' + trip.places[key].name + '導航', trip.maps[key]));
+      const loan = memberAssignments.vehicleLoan;
+      const returningLoan = rides.find(ride => ride.dropoff && ride.vehicle === loan.id);
+      if (returningLoan) box.append(guideLink(returningLoan.driver + '・' + trip.places[loan.exchangePlace].name + '還車交接', trip.maps[loan.exchangePlace]));
     }
   });
 }

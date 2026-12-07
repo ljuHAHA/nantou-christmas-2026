@@ -6,7 +6,7 @@ const giftTasks = [
   ['gift-bag', '已將禮物放進出遊行李']
 ];
 const guide = {
-  version: '3.13', updated: '2026-12-06',
+  version: '3.14', updated: '2026-12-07',
   gift: {
     tasks: giftTasks, budget: 'NT$500 以上', condition: '全新品、非贈品',
     theme: '主題不限，盡情發揮創意！', note: '請大家用心準備喔！'
@@ -15,7 +15,7 @@ const guide = {
   packing: [
     {title: '我的神秘禮物任務', items: giftTasks},
     {title: '必備物品', items: [['brush', '牙刷'], ['paste', '牙膏'], ['id', '身分證／健保卡'], ['clothes', '換洗衣物'], ['coat', '保暖外套']]},
-    {title: '建議攜帶', items: [['charger', '手機充電器'], ['battery', '行動電源'], ['rain', '雨傘或雨衣'], ['water', '水壺'], ['shoes', '舒適好走的鞋子'], ['medicine', '個人常用藥品'], ['motion', '暈車藥（有需要者）']]}
+    {title: '建議攜帶', items: [['charger', '手機充電器'], ['battery', '行動電源'], ['rain', '雨傘或雨衣'], ['water', '水壺'], ['daypack', '小背包（自行車活動使用）'], ['shoes', '舒適好走的鞋子'], ['medicine', '個人常用藥品'], ['motion', '暈車藥（有需要者）']]}
   ],
   provided: '民宿有提供洗髮乳、沐浴乳、浴毛巾及吹風機。',
   weather: [

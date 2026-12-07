@@ -53,8 +53,13 @@ function activityDetails(event, day, card) {
     card.append(detail);
   } else if (event.feature === 'bike') {
     const feature = element('div', 'bike-insert');
+    const note = element('aside', 'bike-pack-note');
+    const heading = element('h4', '', '騎車小提醒');
+    heading.prepend(icon('bike'));
+    note.append(heading, element('strong', '', '記得準備一個小背包唷！'),
+      element('p', '', '輕裝出發，方便攜帶水壺、手機及個人用品。'));
     feature.append(placePicture(place), element('strong', '', '從' + place.name + '出發環湖'),
-      element('p', '', place.address + ' · 租車點設有停車場。'), sceneFrom('bike'), rentalGuide(), cyclingAdvice());
+      element('p', '', place.address + ' · 租車點設有停車場。'), sceneFrom('bike'), note, rentalGuide(), cyclingAdvice());
     card.append(feature);
   } else if (event.icon === 'gift') {
     const agreement = guideFold('交換禮物小約定');

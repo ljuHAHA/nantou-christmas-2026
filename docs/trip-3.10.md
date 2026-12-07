@@ -1,5 +1,7 @@
 # 3.10 去回程分流與晚餐電子菜單
 
+本頁記錄歷史版本。出遊請使用 [最新版搭車與住宿](https://ljuhaha.github.io/nantou-christmas-2026/#member-links)。
+
 2026 年 12 月 6 日更新。[開啟旅行手冊](https://ljuhaha.github.io/nantou-christmas-2026/)
 
 ## 手機畫面

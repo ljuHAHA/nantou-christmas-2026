@@ -13,7 +13,8 @@
 | 勤美、草悟道散步區域 | 24.14841, 120.66478 | [臺中觀光旅遊網草悟道介紹](https://travel.taichung.gov.tw/zh-tw/Attractions/Intro/786/) · [區域搜尋](https://www.google.com/maps/search/?api=1&query=台中草悟道) |
 | 雙龍停車場 | 24.1495636, 120.6671776 | [勤美停車](https://maps.app.goo.gl/NZKcHLdQKqAVgcPx8?g_st=il) |
 | 臺中市北屯國民運動暨兒童運動中心停車場 | 24.1834186, 120.6854602 | [晚餐停車](https://maps.app.goo.gl/mCtCSbaKSMGyjXdb9?g_st=il) |
-| 高鐵台中站，宗育車接送 | 24.11167, 120.61583 | [站名導航](https://www.google.com/maps/search/?api=1&query=高鐵台中站) · [車站資料](https://zh.wikipedia.org/wiki/高鐵台中站) |
+| 斗六火車站，柏致與孟穎接人 | 23.711917, 120.541194 | [站名導航](https://www.google.com/maps/search/?api=1&query=斗六火車站) · [車站座標](https://zh.wikipedia.org/wiki/斗六車站) |
+| 高鐵台中站，嘉駿與長樂送人 | 24.11167, 120.61583 | [站名導航](https://www.google.com/maps/search/?api=1&query=高鐵台中站) · [車站資料](https://zh.wikipedia.org/wiki/高鐵台中站) |
 | 梨子咖啡 崇德店（北屯區崇德路三段1號） | 24.1818373, 120.6857140 | [餐廳定位](https://maps.app.goo.gl/Ky1RFCyMcwF39EzK8?g_st=ic) |
 | 131多肉花園餐廳（魚池街798-1號） | 23.9037910, 120.9280996 | [主辦人提供的 Google Maps CID](https://maps.app.goo.gl/qQZPMcvLq65ax7Fi7?g_st=ic) |
 
@@ -22,7 +23,7 @@
 - 道路使用 OSRM 的 driving 服務，以各站的座標依序取得道路幾何、每段距離（公尺）與時間（秒）。畫面顯示公里及約略分鐘，未含停留、塞車或各車接送的繞行。地點標記維持原位，道路端點則使用服務找到的可行駛道路。[OSRM 文件](https://project-osrm.org/docs/v5.24.0/api/#route-service)
 - 底圖由 OpenStreetMap 提供。地圖支援套件 Leaflet 1.9.4 隨專案提供。[OpenStreetMap 版權](https://www.openstreetmap.org/copyright) · [Leaflet 授權](assets/leaflet/LICENSE)
 
-- 日月潭標記為水社店，停車入口依現場指引。自行車路線與里程由當日安排決定。台中以教室、草悟道區域、餐廳作共同汽車路線。自由午餐與參考停車場各自查閱。宗育車從梨子咖啡到高鐵的專屬支線獨立估算。高鐵上落客位置與高雄終點待確認。第一晚從 131多肉花園餐廳返回四蒔旅宿，去餐廳與返宿分別依行進方向取得 OSRM 道路資料。入住、交換禮物與精心時刻分享共用旅宿標記。
+- 日月潭標記為水社店，停車入口依現場指引。自行車路線與里程由當日安排決定。台中以教室、草悟道區域、餐廳作共同汽車路線。自由午餐與參考停車場各自查閱。柏致與孟穎去程經斗六接人後銜接午餐。嘉駿、長樂共用梨子咖啡至高鐵的送人路段；僅長樂的還車路線延伸至高雄福氣教會。支線獨立估算，車站標記供導航參考，實際上落客點依現場安排。第一晚從 131多肉花園餐廳返回四蒔旅宿，去餐廳與返宿分別依行進方向取得 OSRM 道路資料。入住、交換禮物與精心時刻分享共用旅宿標記。
 
 ## 照片
 

@@ -188,20 +188,43 @@ window.tripMapView = (() => {
     visibleBounds.extend(place.coords);
   }
 
-  function returnBranch(section, stops, renderId) {
-    const last = stops.at(-1);
-    if (!last) return;
-    for (const ride of memberAssignments.returnRides.filter(car => car.dropoff)) {
-      const key = ride.dropoff.place;
-      const title = ride.driver + '車接送 · ' + trip.places[key].name;
-      referenceMarker(key, 'train', title, trip.stationNote);
-      const card = element('section','station-card');
-      const list = element('ul','road-legs');
-      card.append(element('h4','',title), element('p','',trip.places[last.key].name + ' → ' + trip.places[key].name + ' → 返回高雄'),
-        element('p','','虛線為本車接送支線，獨立於每日共同路段統計。高雄終點待確認。'),list,
-        guideLink('高鐵台中站導航',trip.maps[key]));
+  function stationBranches(section, stops, day, renderId) {
+    const outbound = day === 0;
+    for (const [key, rides] of stationGroups(day)) {
+      const station = trip.places[key].name;
+      const title = station + (outbound ? '接人' : '送站');
+      const notes = rides.map(ride => {
+        const stop = ride.pickup || ride.dropoff;
+        return ride.driver + '車' + (outbound ? '接' : '送') + stop.passengers.join('、');
+      });
+      referenceMarker(key, 'train', title, notes.join('；') + '。接送時間待確認。');
+      const card = element('section', 'station-card');
+      card.append(element('h4', '', title), ...notes.map(note => element('p', '', note)),
+        element('small', '', '僅適用以上車輛。接送時間待確認，虛線路段另計。'));
+      const list = element('ul', 'road-legs');
+      card.append(list);
+      const via = {key};
+      const branch = outbound ? [stops[0], via, stops[1]] : [stops.at(-1), via];
+      roadSegment(branch, list, day, renderId, () => {}, true);
+      const loan = memberAssignments.vehicleLoan;
+      const returningLoan = !outbound && rides.find(ride => ride.vehicle === loan.id);
+      if (returningLoan) {
+        const place = trip.places[loan.exchangePlace];
+        const otherCars = rides.filter(ride => ride !== returningLoan);
+        if (otherCars.length) card.append(element('p', '', otherCars.map(ride => ride.driver + '車').join('、') + '送站後繼續返回高雄。'));
+        card.append(element('p', '', returningLoan.driver + '車送站後開至' + place.name + '，交給' + loan.returner + '。'));
+        const handoffLeg = element('ul', 'road-legs');
+        card.append(handoffLeg);
+        roadSegment([via, {key: loan.exchangePlace}], handoffLeg, day, renderId, () => {}, true);
+        if (!pins.has(loan.exchangePlace)) referenceMarker(loan.exchangePlace, 'key', '還車交接 · ' + place.name, '車輛交接時間待確認。');
+      }
+      card.append(guideLink(station + '導航', trip.maps[key]));
       section.append(card);
-      roadSegment([last,{key}],list,trip.days.length-1,renderId,()=>{},true);
+    }
+    if (!outbound) {
+      for (const car of memberAssignments.returnRides.filter(ride => ride.earlyReturn)) {
+        section.append(element('p', 'return-note', earlyReturnNote(car)));
+      }
     }
   }
 
@@ -274,7 +297,7 @@ window.tripMapView = (() => {
         referenceMarker(parking.map, 'parking', parking.label + '・參考停車場', trip.places[parking.map].name + ' · ' + parking.rate);
       }
     }
-    if (dayIndex === trip.days.length-1) returnBranch(section, stops, renderId);
+    stationBranches(section, stops, dayIndex, renderId);
     guide.append(section);
   }
 
@@ -290,7 +313,7 @@ window.tripMapView = (() => {
     const guide = byId('map-guide');
     const legend = element('div', 'route-legend');
     const styles = [['road', '實線 道路'], ['example', '點線 示意']];
-    if (scope === 'all' || scope === trip.days.length - 1) styles.push(['branch', '虛線 高鐵接送']);
+    styles.push(['branch', '虛線 個別接送與交接']);
     for (const [style, label] of styles) {
       const entry = element('span', '', label);
       entry.prepend(element('i', style));

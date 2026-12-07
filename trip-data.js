@@ -7,6 +7,7 @@ const trip = {
     craftPark: 'https://maps.app.goo.gl/nEu3ic35MmgjWyBM6?g_st=il',
     greenPark: 'https://maps.app.goo.gl/NZKcHLdQKqAVgcPx8?g_st=il',
     pearPark: 'https://maps.app.goo.gl/mCtCSbaKSMGyjXdb9?g_st=il',
+    douliu: 'https://www.google.com/maps/search/?api=1&query=斗六火車站',
     hsr: 'https://www.google.com/maps/search/?api=1&query=高鐵台中站',
     pear: 'https://maps.app.goo.gl/Ky1RFCyMcwF39EzK8?g_st=ic',
     church: 'https://www.google.com/maps/search/?api=1&query=福氣教會+高雄市仁武區高鐵路1088號',
@@ -29,6 +30,7 @@ const trip = {
     craftPark: {name: '城市車旅停車場・武漢一站', coords: [24.1679239,120.671951]},
     greenPark: {name: '雙龍停車場', coords: [24.1495636,120.6671776]},
     pearPark: {name: '臺中市北屯國民運動暨兒童運動中心停車場', coords: [24.1834186,120.6854602]},
+    douliu: {name: '斗六火車站', coords: [23.711917,120.541194]},
     hsr: {name: '高鐵台中站', coords: [24.11167,120.61583]},
     pear: {
       name: '梨子咖啡 崇德店', address: '臺中市北屯區崇德路三段1號', coords: [24.1818373, 120.685714], placeId: 'ChIJFZ4u98AXaTQRjOTmlvr9XDs'
@@ -81,7 +83,7 @@ const trip = {
       ]
     }
   },
-  stationNote: '實際接送時間依當日晚餐及高鐵班次安排。',
+  stationNote: '班次與接送時間待確認，依當日晚餐及高鐵班次安排。',
   rental: {
     operator: '旅人租車 TRAVELER BIKE', secondShop: '南投縣魚池鄉日月村中正路305-1號',
     phones: ['0930-931210', '0906-297881'],
@@ -110,7 +112,7 @@ const trip = {
     },
     {
       date: '2026-12-26', label: '12/26（六）', theme: '台中・刻出屬於自己的聖誕回憶', english: 'MAKE YOUR OWN CHRISTMAS MEMORIES',
-      transportNote: '草悟道以區域參考點估算。自由午餐、選用停車場與各車分流另計；高雄下車點待確認。',
+      transportNote: '草悟道以區域參考點估算。自由午餐、選用停車場與各車分流另計；一般回程高雄下車點待確認。',
       events: [
         {period: '早上', title: '民宿悠閒早餐', icon: 'meal', place: 'hotel'},
         {time: '10:30', title: '四蒔旅宿 Check-out', icon: 'bed', map: 'hotel'},

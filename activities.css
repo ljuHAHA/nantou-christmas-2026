@@ -242,3 +242,13 @@ html:has(.menu-reader[open]) {overflow:hidden}
   .menu-canvas {grid-column:1;grid-row:2/4}
   .menu-controls {grid-column:2;grid-row:3}
 }
+
+#pickup-total .icon,#vehicle-loan h4 .icon,.bike-pack-note .icon {width:1.1em;height:1.1em;vertical-align:-.18em;margin-inline-end:var(--s2)}
+#vehicle-loan {margin-top:var(--s4)}
+#vehicle-loan summary {min-height:44px;align-content:center}
+#vehicle-loan h4,.bike-pack-note h4 {color:var(--pine);margin:var(--s3) 0 var(--s1)}
+#vehicle-loan ol {margin:0;padding-inline-start:1.65em;line-height:var(--leading-relaxed)}
+#vehicle-loan li::marker {color:var(--forest);font-family:var(--font-numeric)}
+#vehicle-loan small {display:block;color:var(--muted);margin-block:var(--s2)}
+.bike-pack-note {margin-block:var(--s3);padding-inline-start:var(--s3);border-inline-start:3px solid var(--champagne)}
+.bike-pack-note p {margin:var(--s1) 0}

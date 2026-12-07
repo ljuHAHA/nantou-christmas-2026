@@ -151,9 +151,11 @@ def check_map(browser):
     p.goto(args.url+'#map');unlock(p)
     p.locator('#map-guide .waypoint-button').first.wait_for()
     assert p.locator('#map-guide .waypoint-button').count()==6
-    assert p.locator('.leaflet-marker-icon').count()==5
+    assert p.locator('.leaflet-marker-icon').count()==6
     assert p.locator('.leaflet-marker-icon[title*="四蒔旅宿"]').count()==1
     day_guide = p.locator('#map-guide')
+    assert all(text in day_guide.inner_text() for text in ['柏致車接哲宇、德琳','孟穎車接昱均'])
+    assert p.locator('.leaflet-marker-icon[title*=斗六火車站]').count()==1
     assert '未指定定位的行程' not in day_guide.inner_text()
     assert '自行車實際路線與里程依當日安排。' in day_guide.inner_text()
     assert '交通安排待確認' not in day_guide.inner_text()
@@ -167,20 +169,21 @@ def check_map(browser):
     p.locator('.leaflet-popup-close-button').click()
     p.locator('#map-scopes button').nth(1).click()
     assert p.locator('#map-guide .waypoint-button').count()==4
-    assert '宗育車接送' in p.locator('#map-guide').inner_text()
+    assert all(text in day_guide.inner_text() for text in ['嘉駿車送昱均','長樂車送哲宇、德琳','長樂車送站後開至高雄福氣教會'])
+    assert p.locator('.leaflet-marker-icon[title*=高鐵台中站]').count()==1
     assert '已確認汽車路段 3 段' in p.locator('.transport-summary').inner_text()
     p.wait_for_function("document.querySelector('.transport-summary').textContent.includes('已納入 3 段')",timeout=20000)
     p.wait_for_function("document.querySelector('#map-guide .station-card .leg-stat').textContent.includes('公里')",timeout=20000)
     assert p.locator('#map-guide .map-day>.road-legs>li').count()==3
-    assert p.locator('#map-guide .station-card .road-legs>li').count()==1
+    assert p.locator('#map-guide .station-card .road-legs>li').count()==2
     station = p.locator('#map-guide .station-card')
-    legs = station.locator('.road-legs').bounding_box()
+    legs = station.locator('.road-legs').last.bounding_box()
     navigation = station.get_by_role('link', name='高鐵台中站導航').bounding_box()
     assert 12 <= navigation['y'] - (legs['y'] + legs['height']) <= 16
     p.locator('.waypoint-button').last.click()
     assert 'Ky1RFCyMcwF39EzK8' in p.locator('.place-nav').get_attribute('href')
     p.locator('#map-scopes button').last.click()
-    assert p.locator('.leaflet-marker-icon').count()==12
+    assert p.locator('.leaflet-marker-icon').count()==13
     p.locator('#map-scopes button').first.click()
     p.wait_for_function("document.querySelector('.transport-summary').textContent.includes('已納入 5 段')",timeout=20000)
     assert len(requests)==len(set(requests))
@@ -190,8 +193,8 @@ def check_map(browser):
         return [legText(legs.at(-1)), formatDistance(legs.reduce((n,l)=>n+l.distance,0)),
                 formatDuration(legs.reduce((n,l)=>n+l.duration,0)/60)];
     }''')
-    assert p.locator('.leg-name').last.inner_text() == '131多肉花園餐廳 → 四蒔旅宿'
-    assert p.locator('.leg-stat').last.inner_text() == expected[0]
+    assert p.locator('.map-day > .road-legs .leg-name').last.inner_text() == '131多肉花園餐廳 → 四蒔旅宿'
+    assert p.locator('.map-day > .road-legs .leg-stat').last.inner_text() == expected[0]
     summary = p.locator('.transport-summary')
     assert all(label in summary.inner_text() for label in ['已確認汽車路段 5 段', *expected[1:]])
     return_url = p.evaluate('''() => [trip.places.dinner, trip.places.hotel]
@@ -202,13 +205,13 @@ def check_map(browser):
     p.reload();p.locator('#road-note').wait_for()
     p.wait_for_function("document.querySelector('.transport-summary').textContent.includes('已納入 4 段')")
     assert '已確認汽車路段 5 段' in summary.inner_text()
-    assert '距離待確認｜車程待確認' in p.locator('.leg-stat').last.inner_text()
+    assert '距離待確認｜車程待確認' in p.locator('.map-day > .road-legs .leg-stat').last.inner_text()
     p.unroute(no_return)
     p.get_by_role('button',name='重新查詢道路').click()
     p.wait_for_function("document.querySelector('.transport-summary').textContent.includes('已納入 5 段')")
     p.route('**/router.project-osrm.org/**',lambda r:r.fulfill(status=503,body='unavailable'))
     p.reload();p.locator('#road-note').wait_for()
-    assert '距離待確認' in p.locator('.road-legs').inner_text()
+    assert '距離待確認' in p.locator('.map-day > .road-legs').inner_text()
     p.locator('#list-mode').click()
     assert p.locator('#timeline .stop-card > .map-link').count()==7
     ctx.close();print(args.engine,'day 1 / day 2 / full map, navigation, real OSRM and forced road failure OK',flush=True)

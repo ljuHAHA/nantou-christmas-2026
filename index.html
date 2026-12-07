@@ -18,9 +18,9 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/apple-touch.png">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./design-system.css?v=ec5a80943a">
-  <link rel="stylesheet" href="./style.css?v=3e06bd778b">
-  <link rel="stylesheet" href="./activities.css?v=335ab2a2f2">
+  <link rel="stylesheet" href="./design-system.css?v=9316a886df">
+  <link rel="stylesheet" href="./style.css?v=3c73649b70">
+  <link rel="stylesheet" href="./activities.css?v=4b11dd8640">
   <link rel="stylesheet" href="./entry.css?v=bfc4562dee">
   <link rel="stylesheet" href="./poster.css?v=21085d7b97">
   <script defer src="./entry.js?v=e62c21922f"></script>
@@ -82,6 +82,7 @@
   <div id="handbook" hidden></div>
   <template id="handbook-content">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><path d="m12 12 8 8 2-2-2-2 1-1-3-3-2 2"/></symbol>
     <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 10h14M12 4v6M8 14h1m6 0h1M9 18l-4 4m10-4 4 4m-12-2h10"/></symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="m2 11 10-8 10 8M5 10v11h14V10M10 21v-7h4v7"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m7 12 3 3 7-7"/></symbol>
@@ -220,9 +221,11 @@
           <section id="member-panel" class="member-panel" aria-label="組員查詢結果" hidden>
             <div id="ride-directions" class="direction-switch" role="group" aria-label="搭車方向" hidden><button type="button" data-direction="rides">12/25 去程</button><button type="button" data-direction="returnRides">12/26 回程</button></div>
             <ul id="ride-totals" class="ride-stats" aria-label="搭車人數統計" hidden></ul>
+            <p id="pickup-total" class="allocation-detail" hidden></p>
             <section id="return-flows" aria-label="回程分流安排" hidden></section>
             <p id="member-count" class="member-count" role="status"></p>
             <ul id="member-list" class="member-list"></ul>
+            <details id="vehicle-loan" class="guide-fold" hidden><summary><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>車輛借用與歸還</summary></details>
           </section>
         </section>
         <nav id="quick-nav" class="quick-nav" aria-label="首頁快速導覽"></nav>
@@ -292,7 +295,7 @@
       <span><svg class="icon" aria-hidden="true"><use href="#i-tree"/></svg>湘涵小組・聖誕去旅行</span>
       <details>
         <summary id="version-label"></summary>
-        <p>交換禮物小約定同步顯示於首頁、出遊提醒與第一晚行程，日期、時間和地點各有圖示。</p>
+        <p>更新房車分配與兩站接送，新增車輛交接流程及自行車小背包提醒。</p>
         <p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p>
         <p id="offline-status"></p>
         <button id="apply-update" type="button" class="plain-action" hidden>套用新版</button>
@@ -436,15 +439,15 @@
   </form></dialog>
   </template>
   <template id="handbook-scripts">
-  <script defer src="./trip-data.js?v=1fa793c385"></script>
-  <script defer src="./member-data.js?v=49569f8551"></script>
-  <script defer src="./guide-data.js?v=e24da960bd"></script>
+  <script defer src="./trip-data.js?v=e489d812d1"></script>
+  <script defer src="./member-data.js?v=2f0e333bf4"></script>
+  <script defer src="./guide-data.js?v=82fedf303f"></script>
   <script defer src="./travel-core.js?v=80003a0168"></script>
-  <script defer src="./field-guide.js?v=3b9a6982e6"></script>
+  <script defer src="./field-guide.js?v=f73edc3e76"></script>
   <script defer src="./menu-reader.js?v=3c503df05b"></script>
-  <script defer src="./activities.js?v=43c98434bc"></script>
-  <script defer src="./app.js?v=cd075c6b03"></script>
-  <script defer src="./personal.js?v=ae82af76e0"></script>
+  <script defer src="./activities.js?v=dcd56435a9"></script>
+  <script defer src="./app.js?v=faa633865b"></script>
+  <script defer src="./personal.js?v=e8cef63d6c"></script>
   <script defer src="./guide-ui.js?v=7f62d84521"></script>
   <script data-optional src="./weather.js?v=04d5060c59"></script>
   <script data-optional src="./assets/christmas/park.js?v=1c3871e366" data-sprite="./assets/christmas/cast.svg?v=1c8ccd158f"></script>
