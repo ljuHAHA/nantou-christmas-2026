@@ -1,4 +1,13 @@
 // 地圖集中於此。集合卡沿用 meeting 行程的地圖。
+// 站點為既有車站參考座標。東出口以主辦人提供的路名搜尋。
+const douliu = {
+  name: '斗六火車站', coords: [23.711917,120.541194],
+  exit: '東出口－民生路', time: '10:00',
+  note: '請於東出口等候，實際抵達時間依當日路況及群組通知為準。',
+  get location() { return this.name + ' ' + this.exit; },
+  get estimate() { return this.time + ' 左右'; }
+};
+
 const trip = {
   maps: {
     bike: 'https://maps.app.goo.gl/mb5nEWLnYFTgHMV58?g_st=il',
@@ -7,7 +16,7 @@ const trip = {
     craftPark: 'https://maps.app.goo.gl/nEu3ic35MmgjWyBM6?g_st=il',
     greenPark: 'https://maps.app.goo.gl/NZKcHLdQKqAVgcPx8?g_st=il',
     pearPark: 'https://maps.app.goo.gl/mCtCSbaKSMGyjXdb9?g_st=il',
-    douliu: 'https://www.google.com/maps/search/?api=1&query=斗六火車站',
+    douliu: 'https://www.google.com/maps/search/?api=1&query=' + douliu.location.replace(/[ －]/g, '+'),
     hsr: 'https://www.google.com/maps/search/?api=1&query=高鐵台中站',
     pear: 'https://maps.app.goo.gl/Ky1RFCyMcwF39EzK8?g_st=ic',
     church: 'https://www.google.com/maps/search/?api=1&query=福氣教會+高雄市仁武區高鐵路1088號',
@@ -30,7 +39,7 @@ const trip = {
     craftPark: {name: '城市車旅停車場・武漢一站', coords: [24.1679239,120.671951]},
     greenPark: {name: '雙龍停車場', coords: [24.1495636,120.6671776]},
     pearPark: {name: '臺中市北屯國民運動暨兒童運動中心停車場', coords: [24.1834186,120.6854602]},
-    douliu: {name: '斗六火車站', coords: [23.711917,120.541194]},
+    douliu,
     hsr: {name: '高鐵台中站', coords: [24.11167,120.61583]},
     pear: {
       name: '梨子咖啡 崇德店', address: '臺中市北屯區崇德路三段1號', coords: [24.1818373, 120.685714], placeId: 'ChIJFZ4u98AXaTQRjOTmlvr9XDs'

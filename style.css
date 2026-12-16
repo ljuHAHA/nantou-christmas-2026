@@ -50,7 +50,7 @@ h2 {font:var(--weight-bold) var(--text-2xl)/1.4 var(--font-body);letter-spacing:
 .tone-shop,.tone-gift,.tone-car {background:#f2e4db;color:#9a5949}
 .tone-bike {background:#e0eddf;color:var(--pine);box-shadow:inset 0 -2px var(--lake)}
 .tone-boat,.tone-chat {background:#e1ebea;color:#496e70}
-.stop-title {font-size:var(--text-lg);font-weight:var(--weight-bold);line-height:1.5;overflow-wrap:anywhere}
+.stop-title {text-wrap:balance;font-size:var(--text-lg);font-weight:var(--weight-bold);line-height:1.5;overflow-wrap:anywhere}
 .stop-detail {display:block;margin-top:2px;font-size:var(--text-sm);color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
 .map-link {display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);padding:6px 10px;border:1px solid #a3b09c;border-radius:var(--radius-control);color:var(--pine);background:var(--card);font-size:.84rem;font-weight:600;text-align:center}
 .map-link:hover,.member-action:hover {background:#eef0e2;border-color:#94a386}
@@ -66,7 +66,10 @@ h2 {font:var(--weight-bold) var(--text-2xl)/1.4 var(--font-body);letter-spacing:
 .departure-clock>div+div {border-left:1px solid #fff9ef47}
 .departure-clock span {font-size:var(--text-sm);color:#f2deb4}
 .departure-clock time {font:700 2.6rem/1.05 var(--font-numeric);font-variant-numeric:tabular-nums}
-#station-meeting {color:#f2deb4;margin-top:var(--s1)}
+#station-meeting {color:#f2deb4;margin-top:var(--s1);font:600 var(--text-sm)/1.5 var(--font-numeric);text-wrap:balance}
+.station-ticket .group-gathering {display:none}
+.station-exit {display:inline-block}
+#personal-card > a + a {margin-top:var(--s2)}
 #meet-place {position:relative;z-index:1;font-size:1.12rem;letter-spacing:.03em;font-weight:600}
 .ticket-bus {position:absolute;right:18px;bottom:11px;color:#f5efdb;opacity:.11;transform:rotate(-10deg);width:47px;height:47px;stroke-width:1.2}
 .ticket-foot {position:relative;padding:13px 22px 17px;border-top:1px dashed #a8bc9a8c}
@@ -245,7 +248,7 @@ button:disabled {opacity:.62;cursor:default}
 #personal-card {margin:10px 0;padding:12px;border:var(--border);border-left:3px solid var(--pine);border-radius:var(--radius-control);background:#f5f1e6}
 #personal-card h3,.fold h3 {font:700 1.05rem var(--font-body);margin:8px 0}
 .personal-facts {display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s2) var(--s3);margin:.6rem 0}
-.personal-facts dt,.allocation-detail {color:var(--muted);font-size:.87rem}.personal-facts dd {margin:0;overflow-wrap:anywhere}
+.personal-facts dt,.allocation-detail {color:var(--muted);font-size:.87rem}.personal-facts dd {margin:0;overflow-wrap:anywhere;text-wrap:pretty}
 #personal-progress {margin:4px 0}.copy-note textarea {width:100%}
 .member-card.is-mine {border-color:#a68650;background:#fff8e4}.mine-label {color:var(--berry);font-size:.85rem;font-weight:700}
 .day-progress {display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85rem;margin:0 0 5px}

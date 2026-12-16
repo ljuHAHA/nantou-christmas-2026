@@ -12,4 +12,4 @@
 | 車站接送 | [哲宇](preview/trip-3.14/zheyu.webp) · [德琳](preview/trip-3.14/delin.webp) · [昱均](preview/trip-3.14/yujun.webp) · [嘉駿](preview/trip-3.14/jiajun.webp) · [孟穎](preview/trip-3.14/mengying.webp) |
 | 自行車活動 | [騎車小提醒](preview/trip-3.14/daypack.webp) |
 
-車站班次、接送時間、取還車及交接時間待確認。嘉駿車與長樂車回程各分配五人（含司機），實際車輛核定座位數待確認。
+斗六接送已於 [3.18 更新](../README.md)，請以現行手冊為準。回程高鐵班次、送站時間、取還車及交接時間待確認。嘉駿車與長樂車回程各分配五人（含司機），實際車輛核定座位數待確認。

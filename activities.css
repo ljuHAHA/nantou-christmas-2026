@@ -183,6 +183,15 @@
 .direction-switch [data-direction=returnRides][aria-pressed=true] {background:var(--berry)}
 .station-card {background:var(--pine-tint);border-radius:var(--radius-control);padding:var(--s3)}
 .station-card {margin:var(--s2) 0;font-size:var(--text-sm)}
+.pickup-details {display:grid;gap:2px;margin-top:var(--s2);font:500 var(--text-sm)/var(--leading-normal) var(--font-numeric)}
+.pickup-details strong {color:var(--berry);font-size:var(--text-base)}
+.pickup-details small {display:block;color:var(--ink);font-size:var(--text-xs);line-height:var(--leading-relaxed)}
+.map-day .pickup-details {margin:0}
+.map-day .pickup-details small {margin:0}
+.pickup-summary {grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px var(--s2);
+  padding-top:var(--s2);border-top:var(--border);color:var(--pine);font:500 var(--text-sm)/1.5 var(--font-numeric)}
+.pickup-summary span {grid-column:2}
+.pickup-summary strong {font-weight:600}
 .map-day .station-card {display:grid;gap:var(--s2);justify-items:start}
 .map-day .station-card > p {margin:0}
 .map-day .station-card > .road-legs {width:100%;margin:0 0 var(--s2)}
@@ -322,8 +331,15 @@ html:has(#gathering-dialog[open]) {overflow:hidden}
   background:var(--card);color:var(--ink);text-align:center;box-shadow:0 14px 56px #10292138;
 }
 #gathering-dialog::backdrop {background:rgba(24,47,39,.64)}
-.gather-heart,.station-reminder .gather-hands {display:none}
-.station-reminder .gather-heart {display:inline}
+.gather-station-sign {display:none}
+.station-reminder .gather-station-sign {display:inline}
+.station-reminder .gather-watch {animation:none}
+.station-reminder #gather-place {flex-direction:column;gap:0}
+.station-reminder #gather-date {font-size:var(--text-sm)}
+.station-reminder #gather-site {font-size:clamp(1rem,4.6vw,1.15rem)}
+.station-reminder #gather-pickup {padding:10px var(--s2)}
+.station-reminder #gather-pickup strong {font:700 clamp(1.2rem,5.65vw,1.43rem)/1.4 var(--font-numeric);color:var(--pine)}
+.station-reminder #gather-pickup span {font-size:var(--text-sm);font-weight:500}
 .gather-scroll {
   --gather-pad:clamp(14px,5vw,24px);
   max-height:calc(100vh - 2 * var(--gather-inset) - 4px);
@@ -371,7 +387,8 @@ html:has(#gathering-dialog[open]) {overflow:hidden}
   .gather-scene {margin-inline:auto;width:100%;grid-row:1 / 7;align-self:center}
   #gather-title {font-size:1.45rem;margin:0 28px 0 0}
   #gather-details {margin:6px 0}
-  .gather-times>div {padding-block:5px}
+  .gather-times>div,.station-reminder #gather-pickup {padding-block:5px}
+  .station-reminder #gather-pickup strong {margin:0;font-size:1.15rem}
   .gather-times time {font-size:2rem}
   #gather-nudge {font-size:1rem}
   .gather-script {font-size:1.3rem}

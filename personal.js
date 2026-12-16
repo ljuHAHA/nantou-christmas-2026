@@ -76,22 +76,23 @@ function travelCardFor(name) {
     if (station.passengers.includes(name)) returnNote = '於' + stop + '下車。';
     else if (crew.driver === name) returnNote = '送' + station.passengers.join('、') + '至' + stop + '，再繼續返回高雄。';
     else returnNote = '本車先送組員至' + stop + '，再繼續返回高雄。';
-    returnNote += '接送時間待確認。';
+    returnNote += '高鐵送站時間待確認。';
   }
+  const pickupNav = ride?.driver === name ? ride.pickup?.place : null;
+  const pickupStop = trip.places[pickup?.place || pickupNav];
   const meetingKey = pickup?.place || meeting.map;
-  const place = trip.places[meetingKey].name;
+  const place = pickup ? pickupStop.location : trip.places[meetingKey].name;
   const maps = trip.maps[meetingKey];
   return {
-    name, vehicle, changed, returnDriver: crew?.driver, returnNote, station, pickupNav: ride?.driver === name ? ride.pickup?.place : null,
+    name, vehicle, changed, returnDriver: crew?.driver, returnNote, station, pickupNav, pickupStop,
     loanNotes: personalLoanNotes(name), driver: ride?.driver || '待確認', returnRide,
     returnCompanions: crew ? occupants(crew).filter(n => n !== name).join('、') || '無' : null,
     companions: ride ? [ride.driver, ...ride.passengers].filter(n => n !== name).join('、') : '待確認',
     room: room ? room.number + ' ' + room.type : '待確認',
     roommates: room ? room.guests.filter(n => n !== name).join('、') : '待確認',
-    stationPickup: pickup, meeting: pickup ? '接送時間待確認' : meeting.time,
+    stationPickup: pickup, meeting: pickup ? pickupStop.estimate : meeting.time,
     departAt: pickup ? null : departure.time, place, maps,
-    pickup: pickup ? '在' + place + '等候，由' + ride.driver + '接送。' :
-      ride?.driver === name && ride.pickup ? '前往' + trip.places[ride.pickup.place].name + '接' + ride.pickup.passengers.join('、') + '，時間待確認。' : ''
+    pickupPassengers: pickupNav ? ride.pickup.passengers : null
   };
 }
 
@@ -191,25 +192,39 @@ function renderPerson() {
   if (!info) return;
   box.append(element('h3', '', info.name + '的旅行卡'));
   const list = element('dl', 'personal-facts');
-  const meetingRows = [['集合', info.meeting + ' · ' + info.place]];
-  if (info.departAt) meetingRows.push(['準時出發', info.departAt]);
+  const meetingRows = info.stationPickup
+    ? [['集合地點', info.place]]
+    : [['集合', info.meeting + ' · ' + info.place], ['準時出發', info.departAt]];
+  if (info.pickupStop) {
+    if (info.pickupNav) meetingRows.push(['接人地點', info.pickupStop.location]);
+    meetingRows.push(['預計接人', info.pickupStop.estimate]);
+    if (info.pickupPassengers) meetingRows.push(['接送成員', info.pickupPassengers.join('、')]);
+    meetingRows.push(['候車提醒', info.pickupStop.note]);
+  }
   const rows = [...meetingRows, ['去程', info.vehicle + ' · ' + (info.driver === info.name ? '你是去程司機' : '司機 ' + info.driver)],
     ['去程同車', info.companions], ['回程', info.returnRide]];
   if (info.returnCompanions) rows.push(['回程同車', info.returnCompanions]);
   rows.push(['住宿', info.room], ['室友', info.roommates]);
-  if (info.pickup) rows.push(['接送', info.pickup]);
   if (info.returnNote) rows.push(['回程接送', info.returnNote]);
   rows.push(...info.loanNotes);
   if (info.loanNotes.length) rows.push(['交接時間', '時間待確認']);
   const changeMessage = '侯～～～ 別上錯車！去程' + info.vehicle + '，回程' + info.returnDriver + '車。';
   if (info.changed) box.append(element('p', 'pickup-note', changeMessage));
-  for (const [key,value] of rows) list.append(element('dt', '', key), element('dd', '', value));
+  for (const [key,value] of rows) {
+    const detail = element('dd', '', value);
+    if (info.pickupStop && value === info.pickupStop.location) {
+      detail.replaceChildren(info.pickupStop.name + ' ', element('span', 'station-exit', info.pickupStop.exit));
+    }
+    list.append(element('dt', '', key), detail);
+  }
   const nav = externalLabel('map-link', '集合地點導航');
   nav.href = info.maps; nav.target = '_blank'; nav.rel = 'noopener noreferrer';
   const progress = element('a', 'plain-action');
   progress.id = 'personal-progress'; progress.href = '#packing';
   const shareText = [document.title + '｜' + info.name + '的旅行資訊', ...meetingRows.map(([key, value]) => key + '：' + value),
-    '去程：' + info.vehicle + ' · ' + (info.driver === info.name ? '你是去程司機' : '司機 ' + info.driver), '回程：' + info.returnRide, info.changed ? changeMessage : '', info.pickup, info.returnNote, ...info.loanNotes.map(([label, note]) => label + '：' + note), info.loanNotes.length ? '交接時間待確認。' : '', '住宿：' + info.room, info.maps, info.station ? trip.maps[info.station.place] : ''].filter(Boolean).join('\n');
+    '去程：' + info.vehicle + ' · ' + (info.driver === info.name ? '你是去程司機' : '司機 ' + info.driver), '回程：' + info.returnRide, info.changed ? changeMessage : '', info.returnNote, ...info.loanNotes.map(([label, note]) => label + '：' + note), info.loanNotes.length ? '交接時間待確認。' : '', '住宿：' + info.room, info.maps,
+    info.pickupNav ? info.pickupStop.name + '接人導航：' + trip.maps[info.pickupNav] : '',
+    info.station ? trip.maps[info.station.place] : ''].filter(Boolean).join('\n');
   const actions = element('div', 'actions');
   actions.append(actionButton('複製我的旅行資訊', () => copyText(shareText, box)));
   if (navigator.share) actions.append(actionButton('分享', async () => {

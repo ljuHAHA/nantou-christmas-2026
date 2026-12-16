@@ -32,6 +32,14 @@ test('依台灣出發秒數與最後一天日期切換', () => {
   assert.equal(run('scheduledProgress(new Date("2026-12-25T02:00:00Z")).next.time'), '11:00');
   assert.equal(run('scheduledProgress(new Date("2026-12-25T16:01:00Z")).next.title'), '民宿悠閒早餐');
 });
+test('斗六東出口接人的台灣時間自成支線，主行程不繞站', () => {
+  assert.equal(run('eventTime(firstDay, trip.places.douliu)'),Date.parse('2026-12-25T02:00:00Z'));
+  assert.equal(run('trip.places.douliu.location'),'斗六火車站 東出口－民生路');
+  assert.equal(run('trip.maps.douliu.split("query=")[1]'),'斗六火車站+東出口+民生路');
+  assert.equal(run("dayStops(0).some(stop=>stop.key==='douliu')"),false);
+  assert.equal(run("memberAssignments.rides.filter(r=>r.pickup).map(r=>r.driver+':'+r.pickup.passengers.join('/')).join(',')"),
+    '柏致:哲宇/德琳,孟穎:昱均');
+});
 test('房車名單一致、沒有重複分配；地圖路段符合交通方式', () => {
   const groups = JSON.parse(run('JSON.stringify(memberAssignments)'));
   const rooms = groups.rooms.flatMap(g=>g.guests).sort();

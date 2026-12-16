@@ -152,7 +152,16 @@ def check_map(browser):
     assert p.locator('.leaflet-marker-icon[title*="四蒔旅宿"]').count()==1
     day_guide = p.locator('#map-guide')
     assert all(text in day_guide.inner_text() for text in ['柏致車接哲宇、德琳','孟穎車接昱均'])
-    assert p.locator('.leaflet-marker-icon[title*=斗六火車站]').count()==1
+    station_pin = p.locator('.leaflet-marker-icon[title*=斗六火車站]')
+    assert station_pin.count() == 1
+    station_pin.dispatch_event('click')
+    for panel in [day_guide.locator('.station-card'), p.locator('.place-popup')]:
+        assert all(s in panel.inner_text() for s in [
+            '斗六火車站 東出口－民生路', '預計 10:00 左右', '柏致車接哲宇、德琳', '孟穎車接昱均',
+            '請於東出口等候，實際抵達時間依當日路況及群組通知為準。'])
+        assert '待確認' not in panel.locator('.pickup-details').inner_text()
+        assert panel.locator('a').first.get_attribute('href').endswith('query=斗六火車站+東出口+民生路')
+    p.locator('.leaflet-popup-close-button').click()
     assert '未指定定位的行程' not in day_guide.inner_text()
     assert '自行車實際路線與里程依當日安排。' in day_guide.inner_text()
     assert '交通安排待確認' not in day_guide.inner_text()

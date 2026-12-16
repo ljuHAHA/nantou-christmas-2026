@@ -56,11 +56,13 @@ def check(browser, url, directory):
     shot('room',room)
 
     p.locator('#lookup-rides').click()
-    expect(p.locator('#pickup-total')).to_have_text('斗六火車站接人 3 人，已計入去程總數。')
+    expect(p.locator('#pickup-total')).to_have_text('斗六火車站 東出口－民生路 · 預計 10:00 左右 接人 3 人，已計入去程總數。')
     for name,people in [('柏致','哲宇、德琳'),('孟穎','昱均')]:
         car = p.locator('.member-card').filter(has=p.locator('h3',has_text=name))
         expect(car.locator('.station-card')).to_contain_text('車站上車：'+people)
-        expect(car.locator('.station-card a')).to_have_attribute('href','https://www.google.com/maps/search/?api=1&query=斗六火車站')
+        for text in ['預計 10:00 左右', '斗六火車站 東出口－民生路', '請於東出口等候，實際抵達時間依當日路況及群組通知為準。']:
+            expect(car.locator('.station-card')).to_contain_text(text)
+        expect(car.locator('.station-card a')).to_have_attribute('href','https://www.google.com/maps/search/?api=1&query=斗六火車站+東出口+民生路')
     p.locator('[data-direction=returnRides]').click()
     expect(p.locator('#pickup-total')).to_be_hidden()
     for name,people in [('嘉駿','昱均'),('長樂','哲宇、德琳')]:

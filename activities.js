@@ -125,35 +125,38 @@ function updateGiftMission(pack) {
 // The handbook opens once per document, after either a new or a remembered PIN.
 function showArrivalReminder() {
   const dialog = byId('gathering-dialog');
-  if (Date.now() >= departureTime || typeof dialog.showModal !== 'function') {
+  const info = selectedPerson && travelCardFor(selectedPerson);
+  const station = info?.stationPickup && info.pickupStop;
+  const cutoff = station ? eventTime(firstDay, station) : departureTime;
+  if (Date.now() >= cutoff || typeof dialog.showModal !== 'function') {
     maybeRemindGift();
     return;
   }
 
-  const info = selectedPerson && travelCardFor(selectedPerson);
   byId('gather-date').textContent = firstDay.label;
-  if (info?.stationPickup) {
-    byId('gather-title').textContent = '你的接送提醒';
+  if (station) {
     byId('gather-site').textContent = info.place;
     dialog.querySelector('.gather-times').remove();
     dialog.classList.add('station-reminder');
+    dialog.querySelector('.gather-station-sign text').textContent = station.exit.split('－')[0];
     const note = byId('gather-pickup');
     note.hidden = false;
-    note.append(element('strong', '', info.name + '，由' + info.driver + '接送'), info.meeting);
-    byId('gather-nudge').textContent = '請在車站等候唷！';
+    note.append(element('strong', '', station.estimate + '來接你囉！'),
+      element('span', '', info.name + '，由' + info.driver + '接送'));
+    byId('gather-nudge').textContent = '侯～～～不要跑錯出口喔！';
     byId('gather-ok').textContent = '我知道啦！';
   } else {
     byId('gather-site').textContent = trip.places[meeting.map].name;
     setMeetingTimes('gather-meet', 'gather-depart');
-    const [hours, minutes] = meeting.time.split(':').map(Number);
-    dialog.querySelector('.alarm-short')?.setAttribute('transform', 'rotate(' + (hours * 30 + minutes / 2) + ' -5 79)');
-    dialog.querySelector('.alarm-long')?.setAttribute('transform', 'rotate(' + (minutes * 6) + ' -5 79)');
   }
+  const [hours, minutes] = (station || meeting).time.split(':').map(Number);
+  dialog.querySelector('.alarm-short')?.setAttribute('transform', 'rotate(' + (hours * 30 + minutes / 2) + ' -5 79)');
+  dialog.querySelector('.alarm-long')?.setAttribute('transform', 'rotate(' + (minutes * 6) + ' -5 79)');
 
   let celebration;
   const close = () => dialog.close();
   const expire = () => {
-    if (dialog.open && Date.now() >= departureTime) dialog.close('departed');
+    if (dialog.open && Date.now() >= cutoff) dialog.close('departed');
   };
   byId('gather-close').addEventListener('click', close);
   byId('gather-ok').addEventListener('click', () => {

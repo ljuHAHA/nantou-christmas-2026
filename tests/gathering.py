@@ -92,21 +92,44 @@ def pickups(browser, url, screens):
     page, errors = start(browser, url, '18T12:00:00')
     visible(page)
     page.locator('#gather-close').click()
+    station = '斗六火車站 東出口－民生路'
+    location_url = 'https://www.google.com/maps/search/?api=1&query=斗六火車站+東出口+民生路'
+    note = '請於東出口等候，實際抵達時間依當日路況及群組通知為準。'
+    drivers = {'柏致':'哲宇、德琳', '孟穎':'昱均'}
     for name, driver in [('哲宇','柏致'),('德琳','柏致'),('昱均','孟穎'),('柏致',None),('孟穎',None),('雅芳',None)]:
         search = page.locator('#member-search')
         search.fill(name)
         search.press('Enter')
         page.reload()
         dialog = visible(page)
-        expected = ['斗六火車站',driver,'接送時間待確認'] if driver else ['高雄福氣教會','08:00','08:15']
+        expected = [station,driver,'10:00 左右'] if driver else ['高雄福氣教會','08:00','08:15']
         def check(text):
-            assert all(t in text for t in expected), name
+            text = ' '.join(text.split())
+            assert all(t in text for t in expected), (name, text)
             if driver:
                 assert all(t not in text for t in ['高雄福氣教會','08:00','08:15']), name
         check(dialog.inner_text())
-        if screens and name == '昱均':
+        if driver:
+            for text in ['你會準時到嗎？！', '10:00 左右來接你囉！', '侯～～～不要跑錯出口喔！', '我知道啦！']:
+                expect(dialog).to_contain_text(text)
+            expect(dialog.locator('.gather-station-sign text')).to_have_text('東出口')
+            expect(dialog.locator('.gather-station-sign')).to_be_visible()
+            expect(dialog.locator('.alarm-short')).to_have_attribute('transform','rotate(300 -5 79)')
+        if name == '昱均':
             page.evaluate('document.fonts.ready')
-            page.screenshot(path=screens/'station.png')
+            for w,h in [(320,568),(375,667),(430,932),(568,320),(844,390),(1280,800),(390,844)]:
+                page.set_viewport_size({'width':w,'height':h})
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), w
+                assert dialog.evaluate('''d => {
+                    const scroll=d.querySelector('.gather-scroll');
+                    return scroll.scrollWidth <= scroll.clientWidth && scroll.scrollHeight <= scroll.clientHeight+1 &&
+                        [...d.querySelectorAll('#gather-close,#gather-ok,#gather-site,#gather-pickup')].every(e=>{
+                          const b=e.getBoundingClientRect();
+                          return b.top>=0 && b.bottom<=innerHeight && e.scrollWidth<=e.clientWidth+1;
+                        });
+                }'''), (w,h)
+            if screens:
+                page.screenshot(path=screens/'station.png')
         assert page.locator('.gather-head').evaluate('e=>getComputedStyle(e).animationName') == 'none'
         page.locator('#gather-ok').click()
         expect(dialog).to_be_hidden()
@@ -118,11 +141,55 @@ def pickups(browser, url, screens):
         card.get_by_text('分享',exact=True).click()
         check(page.evaluate('window.copied'))
         assert page.evaluate('window.copied===window.shared')
+        if driver or name in drivers:
+            for text in [station, '10:00 左右', note, drivers.get(name,driver)]:
+                expect(card).to_contain_text(text)
+                assert text in page.evaluate('window.shared'), (name, text)
+            assert location_url in page.evaluate('window.shared')
+            assert location_url in card.locator('a').evaluate_all("links=>links.map(a=>a.getAttribute('href'))")
+            if driver:
+                expect(page.locator('#meet-map')).to_have_attribute('href',location_url)
+                assert not any(other in page.evaluate('window.shared') for other in ['哲宇','德琳','昱均'] if other != name)
         if name == '柏致':
             expect(card).to_contain_text('交接時間')
     assert not errors, errors
     page.context.close()
     print('Three station pickups, two pickup drivers, regular passenger, copy, share, reduced motion OK',flush=True)
+
+
+def station_cutoff(browser, url):
+    page, errors = start(browser, url, '25T08:05:00')
+    visible(page)
+    page.evaluate("localRecords.set('selected','哲宇')")
+    page.reload()
+    dialog = visible(page)
+    expect(dialog).to_contain_text('10:00 左右來接你囉！')
+    expect(page.locator('#group-times')).to_be_hidden()
+    assert '高雄福氣教會' not in page.locator('.ticket').inner_text()
+    expect(page.locator('#upcoming-summary')).to_be_hidden()
+    branch = page.locator('#timeline .pickup-summary')
+    for text in ['柏致車、孟穎車接人','預計 10:00 左右','斗六火車站 東出口－民生路']:
+        expect(branch).to_contain_text(text)
+    page.clock.fast_forward(11*60000)
+    visible(page)
+    page.locator('#gather-close').click()
+    expect(dialog).to_be_hidden()
+    expect(page.locator('#gift-dialog')).to_be_visible()
+    page.locator('#gift-dialog .dialog-x').click()
+    page.reload()
+    visible(page)
+    page.clock.fast_forward(103*60000)
+    visible(page)
+    page.clock.fast_forward(60000)
+    expect(dialog).to_be_hidden()
+    page.reload()
+    expect(page.locator('#handbook')).to_be_visible()
+    expect(dialog).to_be_hidden()
+    expect(page.locator('#personal-card')).to_contain_text('斗六火車站 東出口－民生路')
+    expect(page.locator('#personal-card')).to_contain_text('10:00 左右')
+    assert not errors, errors
+    page.context.close()
+    print('Station reminder through departure, X, reload, Taipei 10:00 expiry and persistent pickup info OK',flush=True)
 
 
 def cutoff(browser, url):
@@ -170,4 +237,5 @@ if __name__ == '__main__':
         main_flow(browser,args.url,args.screens)
         pickups(browser,args.url,args.screens)
         cutoff(browser,args.url)
+        station_cutoff(browser,args.url)
         browser.close()

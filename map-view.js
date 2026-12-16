@@ -183,7 +183,9 @@ window.tripMapView = (() => {
     badge.append(icon(symbol));
     const graphic = L.divIcon({className:'trip-pin',html:badge,iconSize:[32,32],iconAnchor:[16,16]});
     const content = element('div','place-popup');
-    content.append(element('h3','',title),element('p','',note),guideLink('開啟導航',trip.maps[key]));
+    content.append(element('h3','',title),element('p','',note));
+    if (symbol === 'train' && place.exit) content.append(pickupDetails(place));
+    content.append(guideLink('開啟導航',trip.maps[key]));
     L.marker(place.coords,{icon:graphic,title,alt:title}).bindPopup(content).addTo(markers);
     visibleBounds.extend(place.coords);
   }
@@ -197,10 +199,12 @@ window.tripMapView = (() => {
         const stop = ride.pickup || ride.dropoff;
         return ride.driver + '車' + (outbound ? '接' : '送') + stop.passengers.join('、');
       });
-      referenceMarker(key, 'train', title, notes.join('；') + '。接送時間待確認。');
+      referenceMarker(key, 'train', title, notes.join('；') + (outbound ? '。' : '。接送時間待確認。'));
       const card = element('section', 'station-card');
-      card.append(element('h4', '', title), ...notes.map(note => element('p', '', note)),
-        element('small', '', '僅適用以上車輛。接送時間待確認，虛線路段另計。'));
+      card.append(element('h4', '', title), ...notes.map(note => element('p', '', note)));
+      if (outbound) card.append(pickupDetails(trip.places[key]));
+      card.append(element('small', '', outbound ? '僅適用以上車輛。車站標記供參考，虛線路段另計。' :
+        '僅適用以上車輛。接送時間待確認，虛線路段另計。'));
       const list = element('ul', 'road-legs');
       card.append(list);
       const via = {key};
