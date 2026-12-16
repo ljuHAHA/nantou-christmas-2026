@@ -18,9 +18,9 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/apple-touch.png">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./design-system.css?v=51c1f01533">
-  <link rel="stylesheet" href="./style.css?v=3c73649b70">
-  <link rel="stylesheet" href="./activities.css?v=d5bcde7561">
+  <link rel="stylesheet" href="./design-system.css?v=32843f64f9">
+  <link rel="stylesheet" href="./style.css?v=dd4a941c23">
+  <link rel="stylesheet" href="./activities.css?v=755c67400e">
   <link rel="stylesheet" href="./entry.css?v=bfc4562dee">
   <link rel="stylesheet" href="./poster.css?v=21085d7b97">
   <script defer src="./entry.js?v=e62c21922f"></script>
@@ -177,9 +177,13 @@
       <aside class="side" aria-label="旅行資訊">
         <section class="ticket" aria-labelledby="meet-title">
           <div class="ticket-body">
-            <div class="ticket-label"><h2 id="meet-title"><svg class="icon"><use href="#i-pin"/></svg>集合地點</h2><span lang="en">DEPARTURE</span></div>
-            <div class="departure-clock"><time id="meet-time"></time><span id="meet-date"></span></div>
+            <div class="ticket-label"><h2 id="meet-title"><svg class="icon"><use href="#i-pin"/></svg>集合地點</h2><time id="meet-date"></time></div>
             <p id="meet-place"></p>
+            <div class="departure-clock" id="group-times">
+              <div><span>集合</span><time id="meet-time"></time></div>
+              <div><span>準時出發</span><time id="depart-time"></time></div>
+            </div>
+            <p id="station-meeting" hidden></p>
             <svg class="ticket-bus icon" aria-hidden="true"><use href="#i-bus"/></svg>
           </div>
           <div class="ticket-foot"><a id="meet-map" class="departure-map" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>開啟地圖</span><svg class="icon"><use href="#i-external"/></svg></a></div>
@@ -302,7 +306,7 @@
       <span><svg class="icon" aria-hidden="true"><use href="#i-tree"/></svg>湘涵小組・聖誕去旅行</span>
       <details>
         <summary id="version-label"></summary>
-        <p>更新旅人租車 17 張車款照片與價格，新增分類、價格篩選及完整海報預覽。</p>
+        <p>分開顯示教會集合與出發時間，通關後依個人安排提醒集合或斗六接送。</p>
         <p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p>
         <p id="offline-status"></p>
         <button id="apply-update" type="button" class="plain-action" hidden>套用新版</button>
@@ -434,6 +438,73 @@
       </g>
     </svg>
   </template>
+<dialog id="gathering-dialog" aria-labelledby="gather-title" aria-describedby="gather-place gather-details">
+  <button type="button" id="gather-close" aria-label="關閉集合提醒">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <div class="gather-scroll">
+    <svg class="gather-scene" aria-hidden="true" viewBox="0 0 340 151">
+      <defs>
+        <path id="gather-pine" d="M0 0 -13 25H-8L-20 46H-13L-26 69H26L13 46H20L8 25H13Z"/>
+        <path id="gather-star" d="M0-7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7" fill="#d39b38"/>
+      </defs>
+      <circle cx="244" cy="57" r="39" fill="#f9e4aa"/>
+      <path fill="#dbe6d7" d="M0 93Q41 77 79 55L130 88 193 62 247 85 298 56 340 77V125H0Z"/>
+      <path fill="#acc6b6" d="M0 75Q91 111 150 95T249 94Q292 99 340 70V125H0Z"/>
+      <g fill="#658b76"><use href="#gather-pine" transform="translate(39 63) scale(.68)"/><use href="#gather-pine" transform="translate(310 61) scale(.78)"/></g>
+      <g fill="#386553"><use href="#gather-pine" transform="translate(8 39)"/><use href="#gather-pine" transform="translate(337 45)"/></g>
+      <path fill="#f3edd9" d="M0 97Q72 111 149 104T340 98V134Q286 153 166 144T0 136Z"/>
+      <g fill="#b8c6a4" opacity=".65"><ellipse cx="171" cy="133" rx="67" ry="8"/><ellipse cx="260" cy="129" rx="37" ry="6"/></g>
+      <use href="#gather-star" x="57" y="36"/><use href="#gather-star" x="232" y="12"/><use href="#gather-star" x="290" y="42"/>
+      <g transform="translate(300 48) scale(-.68 .68)">
+        <use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-deer-leg"/><use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-deer-leg" transform="translate(120) scale(-1 1)"/>
+        <g class="gather-deer"><use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-deer-body"/></g>
+      </g>
+      <g transform="translate(110 12)">
+        <g class="gather-santa">
+          <g class="gather-boot"><use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-boot"/></g>
+          <g transform="translate(120) scale(-1 1)"><g class="gather-boot other"><use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-boot"/></g></g>
+          <use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-santa-coat"/>
+          <g class="gather-head">
+            <use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-santa-head"/><use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-santa-eyes"/>
+          </g>
+          <g transform="translate(120) scale(-1 1)">
+            <g class="gather-watch">
+              <use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-mitten"/>
+              <g stroke="#593a37" stroke-width="2"><circle cx="29" cy="93" r="6" fill="#ffd574"/><path d="M29 89v4l3 1" fill="none"/></g>
+            </g>
+          </g>
+          <g class="gather-alarm" stroke="#593a37" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m-18 98-9 16m35-16 9 16M-5 40v10M-11 40H1"/>
+            <path fill="#ffca66" d="M-42 66Q-48 45-24 45L-20 51-39 69ZM12 45Q34 44 33 64L29 68 9 50Z"/>
+            <circle cx="-5" cy="79" r="33" fill="#ed595b"/>
+            <circle cx="-5" cy="79" r="26" fill="#fffbeb" stroke-width="2.4"/>
+            <path d="M-5 57v3m22 19h-3m-19 22v-3m-22-19h3" stroke-width="2.5"/>
+            <g class="gather-hands">
+              <path class="alarm-long" d="M-5 79V64" stroke="#ad3936"/><path class="alarm-short" d="M-5 79V66" stroke-width="4.5"/>
+              <circle cx="-5" cy="79" r="2" fill="#593a37"/>
+            </g>
+            <path class="gather-heart" fill="#dc5356" stroke="none" d="M-5 92C-34 73-11 60-5 73 1 60 24 73-5 92Z"/>
+            <g class="gather-ring" stroke="#cf8426"><path d="m-50 36-7-6m18-1-3-9m-16 26-9-3"/></g>
+          </g>
+          <g class="gather-hand"><use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-mitten" transform="translate(3 -3)"/></g>
+        </g>
+      </g>
+    </svg>
+    <h2 id="gather-title">你會準時到嗎？！</h2>
+    <p id="gather-place"><span id="gather-date"></span><strong id="gather-site"></strong></p>
+    <div id="gather-details">
+      <div class="gather-times">
+        <div><time id="gather-meet"></time>準時集合！！</div>
+        <div><time id="gather-depart"></time>準時出發！</div>
+      </div>
+      <p id="gather-pickup" hidden></p>
+    </div>
+    <p id="gather-nudge">侯～～～不要讓聖誕老人等你喔！</p>
+    <p class="gather-script" lang="en">See you on time!</p>
+    <button type="button" id="gather-ok">我會準時到！</button>
+  </div>
+</dialog>
 <dialog id="gift-dialog" aria-labelledby="remind-title"><form method="dialog">
     <button class="dialog-x" value="close" aria-label="關閉提醒">×</button>
     <h2 id="remind-title">等等！聖誕老人有件重要的事情要提醒你！</h2>
@@ -447,15 +518,15 @@
   </form></dialog>
   </template>
   <template id="handbook-scripts">
-  <script defer src="./trip-data.js?v=88615e9487"></script>
+  <script defer src="./trip-data.js?v=0b32e058d3"></script>
   <script defer src="./member-data.js?v=2f0e333bf4"></script>
-  <script defer src="./guide-data.js?v=ce66ffaac3"></script>
-  <script defer src="./travel-core.js?v=80003a0168"></script>
+  <script defer src="./guide-data.js?v=b71649f22e"></script>
+  <script defer src="./travel-core.js?v=543a5ee0d4"></script>
   <script defer src="./field-guide.js?v=5d9d4b1a53"></script>
   <script defer src="./menu-reader.js?v=ca1d6fb3dc"></script>
-  <script defer src="./activities.js?v=3ea01d3fc5"></script>
-  <script defer src="./app.js?v=faa633865b"></script>
-  <script defer src="./personal.js?v=01df47c1ca"></script>
+  <script defer src="./activities.js?v=2d5eda85ac"></script>
+  <script defer src="./app.js?v=04140e369e"></script>
+  <script defer src="./personal.js?v=fc38403439"></script>
   <script defer src="./guide-ui.js?v=641c0424df"></script>
   <script data-optional src="./weather.js?v=04d5060c59"></script>
   <script data-optional src="./assets/christmas/park.js?v=1c3871e366" data-sprite="./assets/christmas/cast.svg?v=1c8ccd158f"></script>

@@ -78,7 +78,7 @@ function travelCardFor(name) {
     else returnNote = '本車先送組員至' + stop + '，再繼續返回高雄。';
     returnNote += '接送時間待確認。';
   }
-  const meetingKey = pickup?.place || departure.map;
+  const meetingKey = pickup?.place || meeting.map;
   const place = trip.places[meetingKey].name;
   const maps = trip.maps[meetingKey];
   return {
@@ -88,7 +88,8 @@ function travelCardFor(name) {
     companions: ride ? [ride.driver, ...ride.passengers].filter(n => n !== name).join('、') : '待確認',
     room: room ? room.number + ' ' + room.type : '待確認',
     roommates: room ? room.guests.filter(n => n !== name).join('、') : '待確認',
-    meeting: pickup ? '接送時間待確認' : departure.time + '（團體出發）', place, maps,
+    stationPickup: pickup, meeting: pickup ? '接送時間待確認' : meeting.time,
+    departAt: pickup ? null : departure.time, place, maps,
     pickup: pickup ? '在' + place + '等候，由' + ride.driver + '接送。' :
       ride?.driver === name && ride.pickup ? '前往' + trip.places[ride.pickup.place].name + '接' + ride.pickup.passengers.join('、') + '，時間待確認。' : ''
   };
@@ -185,11 +186,14 @@ function renderPerson() {
   const box = byId('personal-card');
   box.replaceChildren();
   box.hidden = !selectedPerson;
-  if (!selectedPerson) return;
-  const info = travelCardFor(selectedPerson);
+  const info = selectedPerson ? travelCardFor(selectedPerson) : null;
+  renderMeeting(info);
+  if (!info) return;
   box.append(element('h3', '', info.name + '的旅行卡'));
   const list = element('dl', 'personal-facts');
-  const rows = [['集合', info.meeting + ' · ' + info.place], ['去程', info.vehicle + ' · ' + (info.driver === info.name ? '你是去程司機' : '司機 ' + info.driver)],
+  const meetingRows = [['集合', info.meeting + ' · ' + info.place]];
+  if (info.departAt) meetingRows.push(['準時出發', info.departAt]);
+  const rows = [...meetingRows, ['去程', info.vehicle + ' · ' + (info.driver === info.name ? '你是去程司機' : '司機 ' + info.driver)],
     ['去程同車', info.companions], ['回程', info.returnRide]];
   if (info.returnCompanions) rows.push(['回程同車', info.returnCompanions]);
   rows.push(['住宿', info.room], ['室友', info.roommates]);
@@ -204,7 +208,7 @@ function renderPerson() {
   nav.href = info.maps; nav.target = '_blank'; nav.rel = 'noopener noreferrer';
   const progress = element('a', 'plain-action');
   progress.id = 'personal-progress'; progress.href = '#packing';
-  const shareText = [document.title + '｜' + info.name + '的旅行資訊', '集合：' + info.meeting + ' · ' + info.place,
+  const shareText = [document.title + '｜' + info.name + '的旅行資訊', ...meetingRows.map(([key, value]) => key + '：' + value),
     '去程：' + info.vehicle + ' · ' + (info.driver === info.name ? '你是去程司機' : '司機 ' + info.driver), '回程：' + info.returnRide, info.changed ? changeMessage : '', info.pickup, info.returnNote, ...info.loanNotes.map(([label, note]) => label + '：' + note), info.loanNotes.length ? '交接時間待確認。' : '', '住宿：' + info.room, info.maps, info.station ? trip.maps[info.station.place] : ''].filter(Boolean).join('\n');
   const actions = element('div', 'actions');
   actions.append(actionButton('複製我的旅行資訊', () => copyText(shareText, box)));

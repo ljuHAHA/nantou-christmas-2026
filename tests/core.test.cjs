@@ -14,10 +14,21 @@ test('分鐘與無資料邊界，OSRM 秒只除一次', () => {
   assert.equal(run('legText({distance:null,duration:null})'),'距離待確認｜車程待確認');
 });
 test('依台灣出發秒數與最後一天日期切換', () => {
-  for (const [time,phase] of [['2026-12-25T00:29:59Z','before'],['2026-12-25T00:30:00Z','during'],
+  for (const [time,phase] of [['2026-12-25T00:14:59Z','before'],['2026-12-25T00:15:00Z','during'],
     ['2026-12-25T16:00:00Z','during'],['2026-12-26T09:00:00Z','during'],['2026-12-26T16:00:00Z','after']]) {
     assert.equal(run('scheduledProgress(new Date("' + time + '")).phase'),phase);
   }
+  for (const [instant, current, next, gathering] of [
+    ['2026-12-24T23:59:59Z',undefined,undefined,false],
+    ['2026-12-25T00:00:00Z','08:00','08:15',true],
+    ['2026-12-25T00:14:59Z','08:00','08:15',true],
+    ['2026-12-25T00:15:00Z','08:15','11:00',false]
+  ]) {
+    const state = run('scheduledProgress(new Date("' + instant + '"))');
+    assert.equal(state.start, Date.parse('2026-12-25T08:15:00+08:00'));
+    assert.deepEqual([state.current?.time, state.next?.time, state.gathering], [current,next,gathering]);
+  }
+  assert.equal(run('dayStops(0)[0].events.map(scheduleLabel).join("/")'),'08:00/08:15');
   assert.equal(run('scheduledProgress(new Date("2026-12-25T02:00:00Z")).next.time'), '11:00');
   assert.equal(run('scheduledProgress(new Date("2026-12-25T16:01:00Z")).next.title'), '民宿悠閒早餐');
 });
@@ -73,7 +84,7 @@ test('12/07 房車名單、車站與借用車交接', () => {
   assert.deepEqual(roster("guide.packing.flatMap(g=>g.items).filter(([id])=>id==='daypack')"),[['daypack','小背包（自行車活動使用）']]);
 });
 test('新版行程的時間、地點與統計斷點', async () => {
-  assert.equal(run('trip.days.map(d=>d.events.length).join("/")'),'7/8');
+  assert.equal(run('trip.days.map(d=>d.events.length).join("/")'),'8/8');
   assert.equal(run('dayStops(0).map(s=>s.key).join("/")'),'church/lunch/bike/hotel/dinner/hotel');
   assert.equal(run('dayStops(1).map(s=>s.key).join("/")'),'hotel/craft/green/pear');
   assert.deepEqual(JSON.parse(run('JSON.stringify(travelSections(dayStops(0)).map(part=>part.stops.map(s=>s.key)))')),
@@ -90,7 +101,7 @@ test('新版行程的時間、地點與統計斷點', async () => {
     const state=run('scheduledProgress(new Date("'+instant+'"))');
     assert.equal(state.current.title,current);
     assert.equal(state.next.title,next);
-    assert.equal(run('eventTime(trip.days[0],trip.days[0].events[5])'),null);
+    assert.equal(run('eventTime(trip.days[0],trip.days[0].events.at(-2))'),null);
   }
 });
 test('台灣日曆日提醒、三日前視窗與晚餐後停止催促', () => {

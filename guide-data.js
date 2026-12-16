@@ -16,7 +16,7 @@ const registration = {
   ]
 };
 const guide = {
-  version: '3.16', updated: '2026-12-07',
+  version: '3.17', updated: '2026-12-16',
   registration,
   gift: {
     tasks: giftTasks, budget: 'NT$500 以上', condition: '全新品、非贈品',

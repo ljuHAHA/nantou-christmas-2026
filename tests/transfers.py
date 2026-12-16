@@ -4,7 +4,7 @@ from io import BytesIO
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-from entry_flow import unlock
+from entry_flow import enter_handbook, unlock
 
 
 def check(browser, url, directory):
@@ -37,6 +37,7 @@ def check(browser, url, directory):
     card = p.locator('#personal-card')
     expect(card).to_contain_text('雅芳的旅行卡')
     p.reload()
+    enter_handbook(p)
     expect(card).to_contain_text('雅芳的旅行卡')
     roommates = ['佳淯','霈洵','若茵','雅芳']
     for name,filename in zip(roommates, ['jiayu','peixun','ruoyin','yafang']):
@@ -98,6 +99,7 @@ def check(browser, url, directory):
     expect(item).to_have_count(1)
     item.check()
     p.reload()
+    enter_handbook(p)
     expect(item).to_be_checked()
     expect(p.locator('#gift-percent')).to_have_text('0%')
     for width in [320,375,390,430]:

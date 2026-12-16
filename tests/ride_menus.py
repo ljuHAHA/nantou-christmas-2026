@@ -94,7 +94,7 @@ def check(browser, url, size):
         expect(card).to_contain_text('好友婚禮')
         expect(card).to_contain_text('返程時間依個別安排')
     assert not menu_requests
-    expect(page.locator('#timeline .stop-time').nth(2)).to_have_text('13:00')
+    expect(page.locator('#timeline .stop-time').nth(3)).to_have_text('13:00')
     check_reader(page, 'lunch', 1, width)
     check_reader(page, 'dinner', 8, width)
     page.locator('#tab-1').click()

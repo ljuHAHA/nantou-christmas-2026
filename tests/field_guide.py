@@ -37,7 +37,7 @@ def verify(browser, url, output=None):
         fits()
     assert not p.locator('.poster-wish').count()
     shot('cover',p.locator('.poster'))
-    expect(p.locator('#timeline>li')).to_have_count(7)
+    expect(p.locator('#timeline>li')).to_have_count(8)
     guide=p.locator('.rental-guide')
     assert not guide.evaluate('e=>e.open')
     guide.locator(':scope>summary').click()

@@ -4,7 +4,7 @@ from io import BytesIO
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-from entry_flow import unlock
+from entry_flow import enter_handbook, unlock
 
 
 def check(browser, url, screens):
@@ -95,6 +95,7 @@ def check(browser, url, screens):
     capture('checklist',None)
     group.first.check()
     page.reload()
+    enter_handbook(page)
     expect(group.first).to_be_checked()
     page.locator('#member-search').fill('雅芳')
     page.locator('#member-search').press('Enter')

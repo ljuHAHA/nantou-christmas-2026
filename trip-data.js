@@ -1,4 +1,4 @@
-// 地圖集中於此。首頁集合卡會沿用第一天第一筆行程的地圖。
+// 地圖集中於此。集合卡沿用 meeting 行程的地圖。
 const trip = {
   maps: {
     bike: 'https://maps.app.goo.gl/mb5nEWLnYFTgHMV58?g_st=il',
@@ -124,7 +124,8 @@ const trip = {
       date: '2026-12-25', label: '12/25（五）', theme: '日月潭聖誕漫遊',
       transportNote: '自行車實際路線與里程依當日安排。',
       events: [
-        {time: '08:30', title: '高雄福氣教會出發', detail: '高雄市仁武區高鐵路1088號', icon: 'bus', map: 'church'},
+        {kind: 'meeting', time: '08:00', title: '高雄福氣教會集合', detail: '高雄市仁武區高鐵路1088號', icon: 'pin', map: 'church'},
+        {kind: 'departure', time: '08:15', title: '高雄福氣教會準時出發', icon: 'bus', map: 'church'},
         {time: '11:00', title: '午餐｜素萍小吃', mapLabel: '餐廳導航', detail: '南投縣水里鄉民族路298號', icon: 'meal', map: 'lunch'},
         {time: '13:00', title: '日月潭自行車環湖', feature: 'bike', icon: 'bike', map: 'bike'},
         {time: '17:30', title: '四蒔旅宿 Check-in', detail: '南投縣魚池鄉有水巷40號', icon: 'bed', map: 'hotel'},

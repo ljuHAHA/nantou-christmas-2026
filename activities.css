@@ -312,3 +312,97 @@ html:has(.menu-reader[open]) {overflow:hidden}
 .registration-caption {grid-column:1/-1;margin:var(--s1) 0 0;border-top:var(--border);padding-top:var(--s2);font-size:var(--text-sm);line-height:var(--leading-relaxed);color:var(--brown)}
 .packing-registration-note {margin-bottom:var(--s1);color:var(--muted);font-size:var(--text-sm)}
 .rental-block,#rental-guide {scroll-margin-top:5.5rem}
+
+/* 出發前的集合邀請。關閉鈕留在捲動區外，橫向小螢幕也能隨時關閉。 */
+html:has(#gathering-dialog[open]) {overflow:hidden}
+#gathering-dialog {
+  --gather-inset:max(12px,env(safe-area-inset-top),env(safe-area-inset-bottom));
+  width:min(400px,calc(100% - 24px));max-width:none;max-height:none;margin:auto;padding:0;
+  border:1px solid var(--champagne);border-radius:22px;overflow:hidden;
+  background:var(--card);color:var(--ink);text-align:center;box-shadow:0 14px 56px #10292138;
+}
+#gathering-dialog::backdrop {background:rgba(24,47,39,.64)}
+.gather-heart,.station-reminder .gather-hands {display:none}
+.station-reminder .gather-heart {display:inline}
+.gather-scroll {
+  --gather-pad:clamp(14px,5vw,24px);
+  max-height:calc(100vh - 2 * var(--gather-inset) - 4px);
+  max-height:calc(100dvh - 2 * var(--gather-inset) - 4px);
+  overflow:auto;overscroll-behavior:contain;padding:14px var(--gather-pad) 20px;
+}
+#gather-close {
+  position:absolute;z-index:1;top:4px;right:4px;display:grid;place-items:center;
+  width:var(--tap);height:var(--tap);padding:0;border:0;border-radius:50%;
+  background:#fff9efe8;color:var(--pine);font-size:1.25rem;
+}
+#gather-close:focus-visible {outline-offset:-4px}
+.gather-scene {display:block;width:calc(100% + 2 * var(--gather-pad));margin-inline:calc(-1 * var(--gather-pad))}
+#gather-title {margin:8px 0 4px;color:var(--berry);font:400 clamp(1.72rem,8.7vw,2.2rem)/1.35 var(--font-display)}
+#gather-place {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;color:var(--pine);font:600 1rem/1.5 var(--font-numeric)}
+#gather-place strong {font-weight:600}
+#gather-place span {color:var(--brown)}
+#gather-details {margin:16px 0}
+.gather-times {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gather-times>div,#gather-pickup {
+  padding:12px 2px;border-radius:14px;color:var(--pine);background:var(--pine-tint);
+  font-size:clamp(.94rem,4.2vw,1.08rem);font-weight:600;line-height:1.5;
+}
+.gather-times>div:first-child {color:var(--berry);background:#f9e6df}
+.gather-times time {
+  display:block;font:800 clamp(2.1rem,11.3vw,2.98rem)/1.15 var(--font-numeric);
+  font-variant-numeric:tabular-nums;letter-spacing:-.025em;
+}
+#gather-pickup strong {display:block;font-size:var(--text-xl);margin-bottom:var(--s1)}
+#gather-nudge {color:var(--brown);font:400 clamp(1rem,4.65vw,1.2rem)/1.5 var(--font-handwriting-zh);text-wrap:balance}
+.gather-script {font:600 1.62rem/1.18 var(--font-handwriting-en);color:var(--berry)}
+#gather-ok {
+  margin-top:16px;min-height:48px;width:100%;border:0;border-radius:var(--radius-control);
+  background:var(--pine);color:var(--card);font-size:var(--text-lg);font-weight:700;
+}
+#gather-ok:active {background:var(--deep)}
+@media(max-height:640px) {
+  .gather-scroll {padding-block:6px 12px}
+  #gather-details {margin:10px 0}
+  #gather-ok {margin-top:10px}
+}
+@media(max-height:465px) and (min-width:540px) {
+  #gathering-dialog {width:min(690px,calc(100% - 2 * max(12px,env(safe-area-inset-left),env(safe-area-inset-right))))}
+  .gather-scroll {display:grid;grid-template-columns:35% minmax(0,1fr);align-items:center;column-gap:10px;padding:10px 16px}
+  .gather-scene {margin-inline:auto;width:100%;grid-row:1 / 7;align-self:center}
+  #gather-title {font-size:1.45rem;margin:0 28px 0 0}
+  #gather-details {margin:6px 0}
+  .gather-times>div {padding-block:5px}
+  .gather-times time {font-size:2rem}
+  #gather-nudge {font-size:1rem}
+  .gather-script {font-size:1.3rem}
+  #gather-ok {margin-top:6px;min-height:var(--tap)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .gather-head {transform-origin:61px 87px;animation:check-watch 6s var(--ease-soft) infinite}
+  .gather-watch {transform-origin:40px 82px;animation:raise-watch 6s var(--ease-soft) infinite}
+  .gather-alarm {animation:rest-clock 6s var(--ease-soft) infinite}
+  .gather-hand {transform-origin:42px 82px;animation:rest-hand 6s var(--ease-soft) infinite}
+  .gather-santa {animation:waiting-jog 6s infinite}
+  .gather-boot {transform-origin:45px 104px;animation:waiting-step 6s infinite}
+  .gather-boot.other {animation-delay:-.16s}
+  .gather-ring {animation:alarm-ring 3s infinite}
+  .gather-deer {transform-origin:60px 101px;animation:waiting-deer 4.2s var(--ease-soft) infinite}
+  .celebrating .gather-santa {animation:punctual-jump .45s var(--ease-soft)}
+  .scenes-hidden .gather-scene *,.scenes-paused .gather-scene * {animation-play-state:paused!important}
+}
+@keyframes check-watch {0%,12%,38%,100% {transform:none} 20%,30% {transform:translate(3px,4px) rotate(10deg)}}
+@keyframes raise-watch {0%,10%,40%,100% {transform:rotate(-40deg)} 18%,32% {transform:rotate(89deg)}}
+@keyframes rest-clock {0%,36%,55%,100% {transform:none} 41%,50% {transform:translate(-17px,6px)}}
+@keyframes rest-hand {0%,37%,54%,100% {transform:none} 42%,49% {transform:rotate(-47deg)}}
+@keyframes waiting-jog {
+  0%,56%,80%,100% {transform:none}
+  59%,65%,71%,77% {transform:translateY(-5px)}
+  62%,68%,74% {transform:translateY(0)}
+}
+@keyframes waiting-step {
+  0%,56%,62%,68%,74%,80%,100% {transform:none}
+  59%,65%,71%,77% {transform:translateY(-3px) rotate(28deg)}
+}
+@keyframes alarm-ring {0%,70%,83%,95%,100% {opacity:0} 76%,89% {opacity:1}}
+@keyframes waiting-deer {0%,34%,64%,100% {transform:none} 44%,54% {transform:rotate(6deg)}}
+@keyframes punctual-jump {0%,100% {transform:none} 20% {transform:translateY(3px)} 55% {transform:translateY(-15px)}}

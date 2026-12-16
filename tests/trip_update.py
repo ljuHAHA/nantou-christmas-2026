@@ -1,5 +1,6 @@
 """Browser regression for the Dec 6 itinerary, personal mission and route gaps."""
 import argparse
+from entry_flow import enter_handbook, unlock
 from datetime import datetime
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -10,11 +11,6 @@ parser.add_argument('--engine', default='chromium')
 parser.add_argument('--executable')
 parser.add_argument('--screens', type=Path)
 args = parser.parse_args()
-
-
-def unlock(page):
-    page.locator('#entry-pin').fill('1425')
-    page.locator('#handbook').wait_for()
 
 
 def assert_layout(page):
@@ -43,12 +39,12 @@ def check_pages(browser):
         p.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
         p.goto(args.url)
         unlock(p)
-        assert p.locator('#timeline > li').count()==7
+        assert p.locator('#timeline > li').count()==8
         assert '車埕' not in p.locator('#timeline').inner_text()
-        assert '13:00' in p.locator('#timeline .stop-time').nth(2).text_content()
-        assert p.locator('#timeline .stop-time').nth(2).text_content() == '13:00'
-        assert '19:00' in p.locator('#timeline .stop-time').nth(4).text_content()
-        hotel_link = p.locator('#timeline > li').nth(3).locator('.map-link').get_attribute('href')
+        assert p.locator('#timeline .stop-time').all_text_contents()[:2] == ['08:00', '08:15']
+        assert p.locator('#timeline .stop-time').nth(3).text_content() == '13:00'
+        assert '19:00' in p.locator('#timeline .stop-time').nth(5).text_content()
+        hotel_link = p.locator('#timeline > li').nth(4).locator('.map-link').get_attribute('href')
         for row, period in zip(p.locator('#timeline > li').all()[-2:], ['晚餐後', '晚間']):
             link = row.locator('.map-link')
             assert row.locator('.stop-time').inner_text() == period
@@ -114,6 +110,7 @@ def check_mission(browser):
     assert p.locator('#gift-dialog').count()==0
     unlock(p)
     dialog=p.locator('#gift-dialog')
+    dialog.wait_for()
     if args.screens: shot(p,'reminder-390','#gift-dialog')
     dialog.locator('[value=mission]').click()
     p.locator('#gift-mission[open]').wait_for()
@@ -122,20 +119,20 @@ def check_mission(browser):
     assert p.locator('[data-item=item-legacy]').is_checked()
     p.locator('#gift-wrap').check()
     assert p.locator('#gift-percent').text_content()=='67%' and p.locator('[data-item=gift-wrap]').is_checked()
-    p.reload();p.locator('#handbook').wait_for()
+    p.reload();enter_handbook(p)
     assert not dialog.is_visible()
     p.locator('#packing summary').click()
     p.locator('[data-item=gift-bag]').check()
     assert p.locator('#gift-percent').text_content()=='100%' and '任務完成' in p.locator('#mission-message').text_content()
-    p.clock.fast_forward(86400000);p.reload();p.locator('#handbook').wait_for()
+    p.clock.fast_forward(86400000);p.reload();enter_handbook(p)
     assert not dialog.is_visible()
     p.locator('#member-search').fill('長樂');p.locator('#member-search').press('Enter')
     assert p.locator('#gift-percent').text_content()=='0%'
     dialog.locator('button[autofocus]').click()
-    p.reload();p.locator('#handbook').wait_for()
+    p.reload();enter_handbook(p)
     assert not dialog.is_visible()
-    p.clock.fast_forward(86400000);p.reload();p.locator('#handbook').wait_for()
-    assert dialog.is_visible()
+    p.clock.fast_forward(86400000);p.reload();enter_handbook(p)
+    dialog.wait_for()
     p.keyboard.press('Escape');assert not dialog.is_visible()
     assert p.locator('.scene-blink').first.evaluate('e=>getComputedStyle(e).animationName')=='none'
     assert p.locator('#gift-percent').text_content()=='0%'
@@ -213,7 +210,7 @@ def check_map(browser):
     p.reload();p.locator('#road-note').wait_for()
     assert '距離待確認' in p.locator('.map-day > .road-legs').inner_text()
     p.locator('#list-mode').click()
-    assert p.locator('#timeline .stop-card > .map-link').count()==7
+    assert p.locator('#timeline .stop-card > .map-link').count()==8
     ctx.close();print(args.engine,'day 1 / day 2 / full map, navigation, real OSRM and forced road failure OK',flush=True)
 
 

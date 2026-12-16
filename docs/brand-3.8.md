@@ -12,7 +12,7 @@
 | [02 PIN 錯誤](preview/brand-3.8/02-pin-error.webp) | 同一個錯誤情境，酒紅手寫「侯～～～」與困惑表情。 |
 | [03 首頁封面](preview/brand-3.8/03-cover.webp) | 手寫主標、湖景、自行車、紅纜車、日期與旅宿。 |
 | [04 獨立倒數](preview/brand-3.8/04-countdown.webp) | 比較圓潤數字、中文單位與下方雪地活動空間。 |
-| [05 集合資訊](preview/brand-3.8/05-departure.webp) | 08:30、教會與導航可在同一張票卡讀到。 |
+| [05 集合資訊](preview/trip-3.17/meeting.png) | 集合時間、教會與導航可在同一張票卡讀到。 |
 | [06 交換禮物](preview/brand-3.8/06-gift.webp) | 保密泡泡、禮物要求及個人任務共用同一張卡。 |
 | [07 每日行程](preview/brand-3.8/07-itinerary.webp) | 兩天切換、進度條、時間、地點與導航。 |
 | [08 台中神秘行程](preview/brand-3.8/08-secret.webp) | 手寫邀請標題、噓手勢、禮物與小麋鹿。 |

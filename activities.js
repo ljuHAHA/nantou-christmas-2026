@@ -122,10 +122,64 @@ function updateGiftMission(pack) {
   for (const check of byId('gift-tasks').querySelectorAll('input')) check.checked = pack.checked.includes(check.value);
 }
 
+// The handbook opens once per document, after either a new or a remembered PIN.
+function showArrivalReminder() {
+  const dialog = byId('gathering-dialog');
+  if (Date.now() >= departureTime || typeof dialog.showModal !== 'function') {
+    maybeRemindGift();
+    return;
+  }
+
+  const info = selectedPerson && travelCardFor(selectedPerson);
+  byId('gather-date').textContent = firstDay.label;
+  if (info?.stationPickup) {
+    byId('gather-title').textContent = '你的接送提醒';
+    byId('gather-site').textContent = info.place;
+    dialog.querySelector('.gather-times').remove();
+    dialog.classList.add('station-reminder');
+    const note = byId('gather-pickup');
+    note.hidden = false;
+    note.append(element('strong', '', info.name + '，由' + info.driver + '接送'), info.meeting);
+    byId('gather-nudge').textContent = '請在車站等候唷！';
+    byId('gather-ok').textContent = '我知道啦！';
+  } else {
+    byId('gather-site').textContent = trip.places[meeting.map].name;
+    setMeetingTimes('gather-meet', 'gather-depart');
+    const [hours, minutes] = meeting.time.split(':').map(Number);
+    dialog.querySelector('.alarm-short')?.setAttribute('transform', 'rotate(' + (hours * 30 + minutes / 2) + ' -5 79)');
+    dialog.querySelector('.alarm-long')?.setAttribute('transform', 'rotate(' + (minutes * 6) + ' -5 79)');
+  }
+
+  let celebration;
+  const close = () => dialog.close();
+  const expire = () => {
+    if (dialog.open && Date.now() >= departureTime) dialog.close('departed');
+  };
+  byId('gather-close').addEventListener('click', close);
+  byId('gather-ok').addEventListener('click', () => {
+    if (celebration) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('scenes-paused')) {
+      close();
+      return;
+    }
+    dialog.classList.add('celebrating');
+    celebration = setTimeout(close, 480);
+  });
+  dialog.addEventListener('close', () => {
+    clearTimeout(celebration);
+    document.removeEventListener('tripclock', expire);
+    window.removeEventListener('pageshow', expire);
+    if (dialog.returnValue !== 'departed') maybeRemindGift();
+  }, {once:true});
+  document.addEventListener('tripclock', expire);
+  window.addEventListener('pageshow', expire);
+  dialog.showModal();
+}
+
 function maybeRemindGift() {
   const timing = giftTiming();
   const dialog = byId('gift-dialog');
-  if (!timing?.remind || dialog.open || document.body.classList.contains('at-entry') || document.hidden) return;
+  if (!timing?.remind || byId('gathering-dialog').open || dialog.open || document.body.classList.contains('at-entry') || document.hidden) return;
   if (guide.gift.tasks.every(([id]) => readPack().checked.includes(id))) return;
   const key = 'reminder.' + packKey();
   if (localRecords.get(key) === timing.today || typeof dialog.showModal !== 'function') return;
@@ -153,7 +207,7 @@ function setupGiftMission() {
     mission.scrollIntoView({block: 'center'});
     mission.querySelector('summary').focus({preventScroll:true});
   });
-  document.addEventListener('handbook-open', maybeRemindGift, {once:true});
+  document.addEventListener('handbook-open', showArrivalReminder, {once:true});
   document.addEventListener('tripclock', () => updateGiftMission(readPack()));
   const pauseHiddenScenes = () => document.body.classList.toggle('scenes-hidden', document.hidden);
   document.addEventListener('visibilitychange', pauseHiddenScenes);

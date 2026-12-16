@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = 'c0d6eb6405cd';
+const RELEASE = '78e9fa5b7c85';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -10,21 +10,21 @@ const SHELL = [
   "assets/app-192.png",
   "assets/app-512.png",
   "assets/apple-touch.png",
-  "design-system.css?v=51c1f01533",
-  "style.css?v=3c73649b70",
-  "activities.css?v=d5bcde7561",
+  "design-system.css?v=32843f64f9",
+  "style.css?v=dd4a941c23",
+  "activities.css?v=755c67400e",
   "entry.css?v=bfc4562dee",
   "poster.css?v=21085d7b97",
   "entry.js?v=e62c21922f",
-  "trip-data.js?v=88615e9487",
+  "trip-data.js?v=0b32e058d3",
   "member-data.js?v=2f0e333bf4",
-  "guide-data.js?v=ce66ffaac3",
-  "travel-core.js?v=80003a0168",
+  "guide-data.js?v=b71649f22e",
+  "travel-core.js?v=543a5ee0d4",
   "field-guide.js?v=5d9d4b1a53",
   "menu-reader.js?v=ca1d6fb3dc",
-  "activities.js?v=3ea01d3fc5",
-  "app.js?v=faa633865b",
-  "personal.js?v=01df47c1ca",
+  "activities.js?v=2d5eda85ac",
+  "app.js?v=04140e369e",
+  "personal.js?v=fc38403439",
   "guide-ui.js?v=641c0424df",
   "weather.js?v=04d5060c59"
 ];
@@ -37,9 +37,9 @@ const ART = [
   "assets/christmas/night.svg?v=6c15f8971b",
   "assets/christmas/park.js?v=1c3871e366",
   "assets/lakeside.webp",
-  "assets/fonts/TripLettering.woff2?v=e6038c846f",
+  "assets/fonts/TripLettering.woff2?v=ac95a5b20c",
   "assets/fonts/TripScript.woff2?v=d5c8776659",
-  "assets/fonts/TripText.woff2?v=797fd342c0",
+  "assets/fonts/TripText.woff2?v=6866489e35",
   "assets/fonts/TripNumbers.woff2?v=57a134485a",
   "assets/guide/christmas-tree-wood-carving.webp",
   "assets/guide/traveler-bike-cycling-map.webp"

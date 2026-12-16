@@ -37,19 +37,25 @@ function minimumLabel(event) { return '每人低消 NT$' + event.minimum; }
 function eventTime(day, event) {
   return event.time ? Date.parse(day.date + 'T' + event.time + ':00+08:00') : null;
 }
+const firstDay = trip.days[0];
+const meeting = firstDay.events.find(event => event.kind === 'meeting');
+const departure = firstDay.events.find(event => event.kind === 'departure');
+const departureTime = eventTime(firstDay, departure);
+
 function scheduledProgress(date = new Date()) {
   const local = localTime(date);
   const day = trip.days.find(d => d.date === local.date);
-  const first = trip.days[0];
   const last = trip.days[trip.days.length - 1];
-  const start = eventTime(first, first.events[0]);
+  const start = departureTime;
   const end = trip.endAt ? Date.parse(trip.endAt) : Date.parse(last.date + 'T00:00:00+08:00') + 86400000;
   const phase = date < start ? 'before' : date >= end ? 'after' : 'during';
-  const events = phase === 'during' ? day?.events || [] : [];
+  // 集合期間已開始顯示目前行程，但倒數仍指向準時出發的那一刻。
+  const gathering = date >= eventTime(firstDay, meeting) && date < start;
+  const events = gathering || phase === 'during' ? day?.events || [] : [];
   const anchor = events.reduce((lastIndex, event, i) => event.time && event.time <= local.time ? i : lastIndex, -1);
   const current = events[anchor];
   const next = events[anchor + 1];
-  return {phase, start, day, current, next, nextDay: day, local, anchor};
+  return {phase, gathering, start, day, current, next, nextDay: day, local, anchor};
 
 }
 

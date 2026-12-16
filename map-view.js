@@ -247,7 +247,11 @@ window.tripMapView = (() => {
       const button = element('button', 'waypoint-button');
       button.type = 'button';
       button.append(element('b', 'stop-no', String(stop.number)),
-        element('span', 'point-time', stop.events.map(scheduleLabel).join(' / ')),
+        element('span', 'point-time', stop.events.map(event => {
+          if (event === meeting) return scheduleLabel(event) + ' 集合';
+          if (event === departure) return scheduleLabel(event) + ' 出發';
+          return scheduleLabel(event);
+        }).join(' / ')),
         element('span', 'point-name', place.name), element('small', 'waypoint-state'));
       button.addEventListener('click', () => {
         map.setView(place.coords, 15, {animate: false});

@@ -11,14 +11,25 @@ WEEK = 7 * 24 * 60 * 60 * 1000
 SIZES = [(320, 568), (375, 667), (390, 844), (430, 932), (768, 1024), (1200, 900)]
 
 
-def unlock(page, mode='auto'):
+def enter_handbook(page):
+    page.locator('#handbook').wait_for()
+    reminder = page.locator('#gathering-dialog')
+    if reminder.is_visible():
+        reminder.locator('#gather-close').click()
+        reminder.wait_for(state='hidden')
+
+
+def unlock(page, mode='auto', dismiss=True):
     field = page.locator('#entry-pin')
     field.fill(PIN)
     if mode == 'keyboard':
         field.press('Enter')
     elif mode == 'button':
         page.locator('.entry-submit').click()
-    page.locator('#handbook').wait_for()
+    if dismiss:
+        enter_handbook(page)
+    else:
+        page.locator('#handbook').wait_for()
 
 
 def dimensions(page):
@@ -81,7 +92,7 @@ def visual_flow(browser, args, size):
     page.locator('.entry-success').wait_for()
     assert page.locator('.entry-success').inner_text().splitlines()==['通關成功！','原來是你呀！','歡迎加入「湘涵小組・聖誕去旅行」！','耶穌愛我，1425']
     page.wait_for_timeout(180); photo('welcome')
-    page.locator('#handbook').wait_for()
+    enter_handbook(page)
     assert page.url.endswith('#members')
     page.wait_for_function("Math.abs(document.getElementById('members').getBoundingClientRect().top)<innerHeight")
     assert page.locator('#handbook .masthead').count()==1
@@ -103,10 +114,10 @@ def sessions(browser,args):
     p.locator('#packing[open]').wait_for()
     p.locator('#member-search').fill('長樂');p.locator('#member-search').press('Enter')
     p.locator('[data-item=gift]').check()
-    p.reload();p.locator('#handbook').wait_for()
+    p.reload();enter_handbook(p)
     assert p.locator('#gift-ready').is_checked() and '長樂' in p.locator('#personal-card').inner_text()
     other=ctx.new_page();other.clock.install(time=datetime.fromisoformat('2026-12-03T14:01:00+08:00'))
-    other.goto(args.url+'#lookup-rooms');other.locator('#handbook').wait_for()
+    other.goto(args.url+'#lookup-rooms');enter_handbook(other)
     assert other.locator('#lookup-rooms').get_attribute('aria-expanded')=='true'
     panel(p,'繼續留在這裡');assert p.locator('#handbook').is_visible()
     panel(p,'確認登出');p.locator('#entry-pin').wait_for();other.locator('#entry-pin').wait_for()

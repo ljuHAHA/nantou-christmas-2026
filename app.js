@@ -29,17 +29,29 @@ function setMapLink(link, event) {
   link.setAttribute('aria-label', labels.filter(Boolean).join('，') + '（另開分頁）');
 }
 
-const firstDay = trip.days[0];
-const departure = firstDay.events[0];
 const lastDate = trip.days[trip.days.length - 1].date;
 byId('cover-dates').textContent = firstDay.date.replaceAll('-', '.') + ' — ' +
   (lastDate.slice(0,4) === firstDay.date.slice(0,4) ? lastDate.slice(5) : lastDate).replaceAll('-', '.');
 byId('cover-stay').textContent = trip.places.hotel.name;
-byId('meet-time').textContent = departure.time;
-byId('meet-time').dateTime = firstDay.date + 'T' + departure.time + ':00+08:00';
 byId('meet-date').textContent = firstDay.label;
-byId('meet-place').textContent = departure.title;
-setMapLink(byId('meet-map'), departure);
+function setMeetingTimes(meetId, departId) {
+  for (const [id, event] of [[meetId, meeting], [departId, departure]]) {
+    const time = byId(id);
+    time.textContent = event.time;
+    time.dateTime = firstDay.date + 'T' + event.time + ':00+08:00';
+  }
+}
+setMeetingTimes('meet-time', 'depart-time');
+
+function renderMeeting(info) {
+  const pickup = info?.stationPickup;
+  byId('group-times').hidden = !!pickup;
+  byId('station-meeting').hidden = !pickup;
+  byId('station-meeting').textContent = pickup ? info.vehicle + ' · ' + info.meeting : '';
+  byId('meet-place').textContent = pickup ? info.place : trip.places[meeting.map].name;
+  setMapLink(byId('meet-map'), pickup ? {map: pickup.place, title: info.place} : meeting);
+}
+renderMeeting();
 
 const memberPanel = byId('member-panel');
 const memberSearch = byId('member-search');
@@ -132,7 +144,12 @@ function renderMembers() {
       card.append(element('p','member-names','司機　' + group.driver),
         element('p','member-names','乘客　' + group.passengers.join('、')),
         element('p','allocation-detail','含司機共 ' + names.length + ' 人'));
-      if (!returning) card.append(element('p','allocation-detail',departure.time + ' 團體出發 · ' + trip.places[departure.map].name));
+      if (!returning) {
+        const atStation = group.pickup?.passengers.includes(selectedPerson);
+        card.append(element('p', 'allocation-detail', atStation ?
+          '你在' + trip.places[group.pickup.place].name + '上車，接送時間待確認。' :
+          trip.places[meeting.map].name + ' · ' + meeting.time + ' 集合，' + departure.time + ' 準時出發'));
+      }
       if (group.pickup || group.dropoff) card.append(stationCard(group));
       if (group.earlyReturn) {
         const note = element('div', 'station-card early-return');
@@ -185,12 +202,16 @@ let lastNext, lastCurrent, lastHomePhase;
 function updateHome(state) {
   const {current, next, nextDay, phase} = state;
   const box = byId('upcoming-summary');
-  box.hidden = phase !== 'during';
+  box.hidden = phase !== 'during' && !state.gathering;
   if (lastNext !== next || lastCurrent !== current || lastHomePhase !== phase) {
     lastNext = next; lastCurrent = current; lastHomePhase = phase;
     box.replaceChildren();
-    if (phase === 'during') {
-      if (current) box.append(element('p', '', (next && !next.time ? '最近排定 · ' : '預定進行中 · ') + scheduleLabel(current) + ' ' + current.title));
+    if (!box.hidden) {
+      if (current) {
+        const group = current === meeting || current === departure ? '團體行程 · ' : '';
+        const status = next && !next.time ? '最近排定 · ' : '預定進行中 · ';
+        box.append(element('p', '', group + status + scheduleLabel(current) + ' ' + current.title));
+      }
       if (current && venueLabel(current)) box.append(element('p', '', venueLabel(current)));
       if (next) {
         const heading = element('strong');
@@ -208,7 +229,7 @@ function updateHome(state) {
             box.append(img);
             if (place.source) box.append(guideLink('照片 · ' + place.credit, place.source));
           }
-          const nav = externalLabel('map-link', 'Google Maps 導航');
+          const nav = externalLabel('map-link', next === departure ? '教會集合地點導航' : 'Google Maps 導航');
           setMapLink(nav, {...next, map: next.map || next.place});
           box.append(nav);
         } else box.append(element('p', '', '活動地點待確認'));
@@ -365,7 +386,7 @@ function prepareMap() {
     mapAssets = Promise.all([
       loadMapAsset('link', './assets/leaflet/leaflet.css?v=1.9.4'),
       loadMapAsset('script', './assets/leaflet/leaflet.js?v=1.9.4'),
-      loadMapAsset('script', './map-view.js?v=d91f1b97f0')
+      loadMapAsset('script', './map-view.js?v=d6f9f75282')
     ]).catch(error => {
       mapAssets = null;
       throw error;
