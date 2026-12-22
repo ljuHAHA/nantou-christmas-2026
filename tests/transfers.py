@@ -1,10 +1,10 @@
-"""Verify the Dec 7 transfers, room lookup and personal handoffs at mobile widths."""
+"""Verify the three ride stages, room lookup and personal handoffs at mobile widths."""
 import argparse
 from io import BytesIO
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-from entry_flow import enter_handbook, unlock
+from entry_flow import before_gift_reminder, enter_handbook, unlock
 
 
 def check(browser, url, directory):
@@ -12,6 +12,7 @@ def check(browser, url, directory):
                               is_mobile=True, has_touch=True, reduced_motion='reduce',
                               service_workers='block', ignore_https_errors=True)
     p = ctx.new_page()
+    before_gift_reminder(p)
     errors = []
     p.on('pageerror', lambda error: errors.append(str(error)))
     p.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)
@@ -56,14 +57,25 @@ def check(browser, url, directory):
     shot('room',room)
 
     p.locator('#lookup-rides').click()
-    expect(p.locator('#pickup-total')).to_have_text('斗六火車站 東出口－民生路 · 預計 10:00 左右 接人 3 人，已計入去程總數。')
-    for name,people in [('柏致','哲宇、德琳'),('孟穎','昱均')]:
+    for text in ['斗六火車站 東出口－民生路', '預計 10:00 左右 · 接人 4 人']:
+        expect(p.locator('#pickup-total')).to_contain_text(text)
+    expect(p.locator('.pickup-tag')).to_have_text(['斗六接人']*2)
+    expect(p.locator('.boarding-tag')).to_have_count(4)
+    assert p.locator('.boarding-tag').evaluate_all('tags=>tags.map(tag=>tag.parentElement.firstChild.data)') == ['哲宇','德琳','昱均','以勒']
+    expect(p.locator('#member-list .direct-route')).to_contain_text('宗育車載雅芳直接前往素萍小吃店，不經斗六火車站')
+    for name,people in [('柏致','哲宇、德琳'),('孟穎','昱均、以勒')]:
         car = p.locator('.member-card').filter(has=p.locator('h3',has_text=name))
         expect(car.locator('.station-card')).to_contain_text('車站上車：'+people)
         for text in ['預計 10:00 左右', '斗六火車站 東出口－民生路', '請於東出口等候，實際抵達時間依當日路況及群組通知為準。']:
             expect(car.locator('.station-card')).to_contain_text(text)
         expect(car.locator('.station-card a')).to_have_attribute('href','https://www.google.com/maps/search/?api=1&query=斗六火車站+東出口+民生路')
+    p.locator('[data-direction=afterLunchRides]').click()
+    expect(p.locator('#pickup-total')).to_be_hidden()
+    expect(p.locator('#member-list .station-card')).to_have_count(0)
+    expect(p.locator('#member-list .allocation-detail')).to_have_text(['含司機共 4 人']*5)
+    expect(p.locator('#lunch-moves li')).to_have_text(['鎬宇柏致車→宗育車','以勒孟穎車→宗育車'])
     p.locator('[data-direction=returnRides]').click()
+    expect(p.locator('#lunch-changes')).to_be_hidden()
     expect(p.locator('#pickup-total')).to_be_hidden()
     for name,people in [('嘉駿','昱均'),('長樂','哲宇、德琳')]:
         car = p.locator('.member-card').filter(has=p.locator('h3',has_text=name))
@@ -104,10 +116,16 @@ def check(browser, url, directory):
     enter_handbook(p)
     expect(item).to_be_checked()
     expect(p.locator('#gift-percent')).to_have_text('0%')
-    for width in [320,375,390,430]:
+    for width in [320,375,390,430,768,1200]:
         p.set_viewport_size({'width':width,'height':780})
         p.locator('#lookup-rides').click()
         p.locator('#vehicle-loan summary').click()
+        for stage in ['rides','afterLunchRides','returnRides']:
+            p.locator(f'button[data-direction="{stage}"]').click()
+            assert p.locator('#ride-directions button').evaluate_all('''items=>items.every(b=>
+                b.scrollWidth<=b.clientWidth+1 && b.getBoundingClientRect().height>=44)'''), width
+            assert p.locator('#member-panel').evaluate('el=>el.scrollWidth<=el.clientWidth+1'), width
+            assert p.evaluate('document.documentElement.scrollWidth===innerWidth'), width
         for locator in [p.locator('#ride-totals'),p.locator('#member-panel'),card,note]:
             assert locator.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
         assert p.evaluate('document.documentElement.scrollWidth===innerWidth')
@@ -115,7 +133,7 @@ def check(browser, url, directory):
         p.locator('#lookup-rides').click()
     assert not errors, errors
     ctx.close()
-    print('Room, four roommates, name search, both transfers, handoffs, personal roles, daypack and four mobile widths OK')
+    print('Room, four roommates, name search, both transfers, handoffs, personal roles, daypack and six mobile/tablet/desktop widths OK')
 
 
 if __name__ == '__main__':

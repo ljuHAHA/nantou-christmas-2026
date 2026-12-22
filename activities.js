@@ -146,7 +146,7 @@ function showArrivalReminder() {
     byId('gather-nudge').textContent = '侯～～～不要跑錯出口喔！';
     byId('gather-ok').textContent = '我知道啦！';
   } else {
-    byId('gather-site').textContent = trip.places[meeting.map].name;
+    byId('gather-site').textContent = '集合地點：' + trip.places[meeting.map].name;
     setMeetingTimes('gather-meet', 'gather-depart');
   }
   const [hours, minutes] = (station || meeting).time.split(':').map(Number);

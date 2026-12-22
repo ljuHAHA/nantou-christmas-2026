@@ -40,7 +40,8 @@ def main_flow(browser, url, screens):
     page, errors = start(browser, url, '16T10:00:00', False)
     dialog = visible(page)
     expect(dialog.locator('time')).to_have_text(['08:00', '08:15'])
-    expect(dialog).to_contain_text('高雄福氣教會')
+    for text in ['你會準時到嗎？','集合地點：高雄福氣教會','集合！！','準時出發','拜託不要讓聖誕老人等你太久啦！','收到！我會準時到']:
+        expect(dialog).to_contain_text(text)
     assert page.locator('.gather-head').evaluate('e=>getComputedStyle(e).animationName') == 'check-watch'
     for width, height in [(320,568),(375,667),(430,932),(568,320),(844,390),(1280,800),(390,844)]:
         page.set_viewport_size({'width': width, 'height': height})
@@ -55,6 +56,8 @@ def main_flow(browser, url, screens):
                     el.scrollWidth<=el.clientWidth+1;
               });
         }'''), (width, height)
+        assert dialog.evaluate('''d=>parseFloat(getComputedStyle(d.querySelector('#gather-meet')).fontSize)>
+            parseFloat(getComputedStyle(d.querySelector('#gather-depart')).fontSize)''')
         if screens and width in (320,390):
             screens.mkdir(exist_ok=True,parents=True)
             page.screenshot(path=screens/f'reminder-{width}.png',animations='disabled')
@@ -95,8 +98,8 @@ def pickups(browser, url, screens):
     station = '斗六火車站 東出口－民生路'
     location_url = 'https://www.google.com/maps/search/?api=1&query=斗六火車站+東出口+民生路'
     note = '請於東出口等候，實際抵達時間依當日路況及群組通知為準。'
-    drivers = {'柏致':'哲宇、德琳', '孟穎':'昱均'}
-    for name, driver in [('哲宇','柏致'),('德琳','柏致'),('昱均','孟穎'),('柏致',None),('孟穎',None),('雅芳',None)]:
+    drivers = {'柏致':'哲宇、德琳', '孟穎':'昱均、以勒'}
+    for name, driver in [('哲宇','柏致'),('德琳','柏致'),('昱均','孟穎'),('以勒','孟穎'),('柏致',None),('孟穎',None),('雅芳',None)]:
         search = page.locator('#member-search')
         search.fill(name)
         search.press('Enter')
@@ -110,7 +113,7 @@ def pickups(browser, url, screens):
                 assert all(t not in text for t in ['高雄福氣教會','08:00','08:15']), name
         check(dialog.inner_text())
         if driver:
-            for text in ['你會準時到嗎？！', '10:00 左右來接你囉！', '侯～～～不要跑錯出口喔！', '我知道啦！']:
+            for text in ['你會準時到嗎？', '10:00 左右來接你囉！', '侯～～～不要跑錯出口喔！', '我知道啦！']:
                 expect(dialog).to_contain_text(text)
             expect(dialog.locator('.gather-station-sign text')).to_have_text('東出口')
             expect(dialog.locator('.gather-station-sign')).to_be_visible()
@@ -149,12 +152,12 @@ def pickups(browser, url, screens):
             assert location_url in card.locator('a').evaluate_all("links=>links.map(a=>a.getAttribute('href'))")
             if driver:
                 expect(page.locator('#meet-map')).to_have_attribute('href',location_url)
-                assert not any(other in page.evaluate('window.shared') for other in ['哲宇','德琳','昱均'] if other != name)
+                assert not any(other in page.evaluate('window.shared') for other in ['哲宇','德琳','昱均','以勒'] if other != name)
         if name == '柏致':
             expect(card).to_contain_text('交接時間')
     assert not errors, errors
     page.context.close()
-    print('Three station pickups, two pickup drivers, regular passenger, copy, share, reduced motion OK',flush=True)
+    print('Four station pickups, two pickup drivers, regular passenger, copy, share, reduced motion OK',flush=True)
 
 
 def station_cutoff(browser, url):
@@ -168,7 +171,7 @@ def station_cutoff(browser, url):
     assert '高雄福氣教會' not in page.locator('.ticket').inner_text()
     expect(page.locator('#upcoming-summary')).to_be_hidden()
     branch = page.locator('#timeline .pickup-summary')
-    for text in ['柏致車、孟穎車接人','預計 10:00 左右','斗六火車站 東出口－民生路']:
+    for text in ['柏致車接哲宇、德琳','孟穎車接昱均、以勒','預計 10:00 左右','斗六火車站 東出口－民生路']:
         expect(branch).to_contain_text(text)
     page.clock.fast_forward(11*60000)
     visible(page)
@@ -203,8 +206,12 @@ def cutoff(browser, url):
     gift.locator('.dialog-x').click()
     page.reload()
     visible(page)
+    expect(page.locator('#phase-label')).to_contain_text('集合')
+    expect(page.locator('#count-units')).to_be_visible()
+    seconds = page.locator('#count-units b').all_inner_texts()
+    assert 0 < sum(int(n)*s for n,s in zip(seconds, [86400,3600,60,1])) <= 60
     page.clock.fast_forward(61000)
-    expect(page.locator('#count-units b').nth(2)).to_have_text('14')
+    expect(page.locator('#count-units')).to_be_hidden()
     expect(page.locator('#upcoming-summary')).to_contain_text('團體行程')
     expect(page.locator('#upcoming-summary')).to_contain_text('08:00 高雄福氣教會集合')
     nav = page.locator('#upcoming-summary a',has_text='教會集合地點導航')
@@ -222,7 +229,7 @@ def cutoff(browser, url):
     expect(dialog).to_be_hidden()
     assert not errors, errors
     page.context.close()
-    print('Gift queue, gathering before countdown ends, expiry of open dialog and post-departure reload OK',flush=True)
+    print('Gift queue, 08:00 countdown target, 08:15 expiry of open dialog and post-departure reload OK',flush=True)
 
 
 if __name__ == '__main__':

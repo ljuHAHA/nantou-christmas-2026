@@ -11,11 +11,16 @@ const memberAssignments = {
   rides: [
     { driver: '霈洵', passengers: ['佳淯', '若茵', '小嫻'] },
     { driver: '嘉駿', passengers: ['力葳', '湘涵', '輝雄'] },
-    { driver: '柏致', vehicle: 'loan', passengers: ['長樂', '哲宇', '德琳'],
+    { driver: '柏致', vehicle: 'loan', passengers: ['鎬宇', '長樂', '哲宇', '德琳'],
       pickup: { place: 'douliu', passengers: ['哲宇', '德琳'] } },
-    { driver: '宗育', passengers: ['雅芳', '鎬宇', '以勒'] },
-    { driver: '孟穎', passengers: ['千瑜', '怡約', '昱均'],
-      pickup: { place: 'douliu', passengers: ['昱均'] } }
+    { driver: '宗育', passengers: ['雅芳'], directTo: 'lunch' },
+    { driver: '孟穎', passengers: ['千瑜', '怡約', '昱均', '以勒'],
+      pickup: { place: 'douliu', passengers: ['昱均', '以勒'] } }
+  ],
+  // 午餐後僅記錄異動，原車乘客維持順序。接人及直達備註僅適用午餐前。
+  lunchTransfers: [
+    {name: '鎬宇', to: '宗育'},
+    {name: '以勒', to: '宗育'}
   ],
   returnRides: [
     { driver: '霈洵', passengers: ['佳淯', '若茵', '小嫻'] },
@@ -28,6 +33,38 @@ const memberAssignments = {
   ],
   vehicleLoan: { id: 'loan', owner: '宗育', collector: '鎬宇', returner: '鎬宇', exchangePlace: 'church' }
 };
+
+const rideStages = [
+  {key: 'rides', label: '去程・午餐前', day: 0},
+  {key: 'afterLunchRides', label: '去程・午餐後', day: 0},
+  {key: 'returnRides', label: '回程', day: 1}
+];
+
+memberAssignments.afterLunchRides = memberAssignments.rides.map(({driver, passengers, vehicle}) => {
+  const moves = memberAssignments.lunchTransfers;
+  const staying = passengers.filter(name => !moves.some(move => move.name === name));
+  const joining = moves.filter(move => move.to === driver).map(move => move.name);
+  return {driver, vehicle, passengers: [...staying, ...joining]};
+});
+
+function lunchChanges() {
+  return memberAssignments.lunchTransfers.map(({name, to}) => ({
+    name, from: rideFor(name, 'rides').driver, to
+  }));
+}
+
+function lunchChangeNote() {
+  return '午餐後換車：' + lunchChanges().map(({name, to}) => name + '換至' + to + '車').join('、') + '。';
+}
+
+function pickupLabel(ride) {
+  return ride.driver + '車接' + ride.pickup.passengers.join('、');
+}
+
+function directLunchNote(ride) {
+  return ride.driver + '車載' + ride.passengers.join('、') + '直接前往' +
+    trip.places[ride.directTo].name + '店，不經' + trip.places.douliu.name + '。';
+}
 
 function occupants(ride) { return [ride.driver, ...ride.passengers]; }
 function rideFor(name, direction) {
@@ -66,6 +103,7 @@ function loanSteps() {
     text: returning.driver + '駕駛借用車輛，先送' + returning.dropoff.passengers.join('、') + '至' + trip.places[returning.dropoff.place].name + '。'}] : [];
   return [
     [
+      {roles: [owner, outbound.driver], text: owner + '將車輛借給' + outbound.driver + '。'},
       {roles: [collector, owner], text: collector + '至' + owner + '家取車。'},
       {roles: [collector, outbound.driver, owner], text: collector + '開至' + church + '，交給' + outbound.driver + '駕駛去程。'}
     ],

@@ -2,7 +2,7 @@
 import argparse
 
 from playwright.sync_api import expect, sync_playwright
-from entry_flow import unlock
+from entry_flow import before_gift_reminder, unlock
 
 
 def check_grid(page):
@@ -68,6 +68,7 @@ def check(browser, url, size):
     ctx = browser.new_context(viewport={'width':width, 'height':height}, is_mobile=True, has_touch=True,
                               reduced_motion='reduce', service_workers='block', ignore_https_errors=True)
     page = ctx.new_page()
+    before_gift_reminder(page)
     errors = []
     menu_requests = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -76,7 +77,7 @@ def check(browser, url, size):
     page.goto(url)
     unlock(page)
     page.locator('#lookup-rides').click()
-    for direction in ('rides', 'returnRides', 'rides'):
+    for direction in ('rides', 'afterLunchRides', 'returnRides', 'rides'):
         page.locator('[data-direction=' + direction + ']').click()
         check_grid(page)
         if direction == 'returnRides':
@@ -114,7 +115,7 @@ def check(browser, url, size):
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
     assert not errors, errors
     ctx.close()
-    print(f'{width}×{height} · both directions, personal roles, 1+8+11 menu pages, zoom, return focus and dinner links OK',flush=True)
+    print(f'{width}×{height} · three ride stages, personal roles, 1+8+11 menu pages, zoom, return focus and dinner links OK',flush=True)
 
 
 if __name__ == '__main__':

@@ -46,12 +46,12 @@ function scheduledProgress(date = new Date()) {
   const local = localTime(date);
   const day = trip.days.find(d => d.date === local.date);
   const last = trip.days[trip.days.length - 1];
-  const start = departureTime;
+  const start = eventTime(firstDay, meeting);
   const end = trip.endAt ? Date.parse(trip.endAt) : Date.parse(last.date + 'T00:00:00+08:00') + 86400000;
   const phase = date < start ? 'before' : date >= end ? 'after' : 'during';
-  // 集合期間已開始顯示目前行程，但倒數仍指向準時出發的那一刻。
-  const gathering = date >= eventTime(firstDay, meeting) && date < start;
-  const events = gathering || phase === 'during' ? day?.events || [] : [];
+  // 到集合時間就結束倒數，集合提醒獨立保留至出發。
+  const gathering = date >= start && date < departureTime;
+  const events = phase === 'during' ? day?.events || [] : [];
   const anchor = events.reduce((lastIndex, event, i) => event.time && event.time <= local.time ? i : lastIndex, -1);
   const current = events[anchor];
   const next = events[anchor + 1];

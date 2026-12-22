@@ -4,7 +4,7 @@ from io import BytesIO
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-from entry_flow import enter_handbook, unlock
+from entry_flow import before_gift_reminder, enter_handbook, unlock
 
 
 def check(browser, url, screens):
@@ -12,6 +12,7 @@ def check(browser, url, screens):
                               is_mobile=True, has_touch=True, reduced_motion='reduce',
                               ignore_https_errors=True, service_workers='block')
     page = ctx.new_page()
+    before_gift_reminder(page)
     errors, requests = [], []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)

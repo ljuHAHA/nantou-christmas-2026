@@ -13,8 +13,8 @@ test('分鐘與無資料邊界，OSRM 秒只除一次', () => {
   assert.equal(run('legText({distance:172750.9,duration:8192.6})'),'172.8 公里｜約 2 小時 17 分');
   assert.equal(run('legText({distance:null,duration:null})'),'距離待確認｜車程待確認');
 });
-test('依台灣出發秒數與最後一天日期切換', () => {
-  for (const [time,phase] of [['2026-12-25T00:14:59Z','before'],['2026-12-25T00:15:00Z','during'],
+test('依台灣集合秒數與最後一天日期切換', () => {
+  for (const [time,phase] of [['2026-12-24T23:59:59Z','before'],['2026-12-25T00:00:00Z','during'],['2026-12-25T00:15:00Z','during'],
     ['2026-12-25T16:00:00Z','during'],['2026-12-26T09:00:00Z','during'],['2026-12-26T16:00:00Z','after']]) {
     assert.equal(run('scheduledProgress(new Date("' + time + '")).phase'),phase);
   }
@@ -25,7 +25,7 @@ test('依台灣出發秒數與最後一天日期切換', () => {
     ['2026-12-25T00:15:00Z','08:15','11:00',false]
   ]) {
     const state = run('scheduledProgress(new Date("' + instant + '"))');
-    assert.equal(state.start, Date.parse('2026-12-25T08:15:00+08:00'));
+    assert.equal(state.start, Date.parse('2026-12-25T08:00:00+08:00'));
     assert.deepEqual([state.current?.time, state.next?.time, state.gathering], [current,next,gathering]);
   }
   assert.equal(run('dayStops(0)[0].events.map(scheduleLabel).join("/")'),'08:00/08:15');
@@ -38,7 +38,7 @@ test('斗六東出口接人的台灣時間自成支線，主行程不繞站', ()
   assert.equal(run('trip.maps.douliu.split("query=")[1]'),'斗六火車站+東出口+民生路');
   assert.equal(run("dayStops(0).some(stop=>stop.key==='douliu')"),false);
   assert.equal(run("memberAssignments.rides.filter(r=>r.pickup).map(r=>r.driver+':'+r.pickup.passengers.join('/')).join(',')"),
-    '柏致:哲宇/德琳,孟穎:昱均');
+    '柏致:哲宇/德琳,孟穎:昱均/以勒');
 });
 test('房車名單一致、沒有重複分配；地圖路段符合交通方式', () => {
   const groups = JSON.parse(run('JSON.stringify(memberAssignments)'));
@@ -69,22 +69,28 @@ test('去回程依方向核對名單、換車、下車及統計', () => {
   assert.deepEqual(Object.values(flows).flat().sort(),roster.slice().sort());
   assert.deepEqual(check("rideFor('昱均','returnRides').dropoff.passengers"),['昱均']);
   assert.deepEqual(check("rideFor('長樂','returnRides').passengers"),['哲宇','德琳','千瑜','怡約']);
-  assert.deepEqual(check("memberAssignments.returnRides.flatMap(occupants).filter(n=>rideFor(n,'rides').driver!==rideFor(n,'returnRides').driver)").sort(),
+  assert.deepEqual(check("memberAssignments.returnRides.flatMap(occupants).filter(n=>rideFor(n,'afterLunchRides').driver!==rideFor(n,'returnRides').driver)").sort(),
     ['柏致','千瑜','哲宇','德琳','長樂','怡約','昱均'].sort());
 });
-test('12/07 房車名單、車站與借用車交接', () => {
+test('三階段房車名單、車站與借用車交接', () => {
   const roster = code => JSON.parse(run('JSON.stringify(' + code + ')'));
   const expected = {
-    rides: ['霈洵 佳淯 若茵 小嫻','嘉駿 力葳 湘涵 輝雄','柏致 長樂 哲宇 德琳','宗育 雅芳 鎬宇 以勒','孟穎 千瑜 怡約 昱均'],
+    rides: ['霈洵 佳淯 若茵 小嫻','嘉駿 力葳 湘涵 輝雄','柏致 鎬宇 長樂 哲宇 德琳','宗育 雅芳','孟穎 千瑜 怡約 昱均 以勒'],
+    afterLunchRides: ['霈洵 佳淯 若茵 小嫻','嘉駿 力葳 湘涵 輝雄','柏致 長樂 哲宇 德琳','宗育 雅芳 鎬宇 以勒','孟穎 千瑜 怡約 昱均'],
     returnRides: ['霈洵 佳淯 若茵 小嫻','嘉駿 力葳 湘涵 輝雄 昱均','長樂 哲宇 德琳 千瑜 怡約','宗育 雅芳 鎬宇 以勒','孟穎 柏致']
   };
   for (const [key,cars] of Object.entries(expected)) {
+    assert.deepEqual(roster('rideStats("' + key + '")'), {cars:5,drivers:5,passengers:15,total:20});
+    assert.deepEqual(roster('memberAssignments.' + key + '.flatMap(occupants)').sort(),
+      roster('memberAssignments.rooms.flatMap(r=>r.guests)').sort());
     assert.deepEqual(roster('memberAssignments.' + key + '.map(occupants)'), cars.map(car => car.split(' ')));
   }
+  assert.deepEqual(roster('lunchChanges()'), [{name:'鎬宇',from:'柏致',to:'宗育'}, {name:'以勒',from:'孟穎',to:'宗育'}]);
+  assert.deepEqual(roster("memberAssignments.rides.flatMap(occupants).filter(n=>rideFor(n,'rides').driver!==rideFor(n,'afterLunchRides').driver)"), ['鎬宇','以勒']);
   assert.deepEqual(roster("memberAssignments.rooms.find(r=>r.guests.includes('雅芳'))"),
     {number:'3-3',type:'四人房',guests:['佳淯','霈洵','若茵','雅芳']});
   assert.deepEqual(roster("[...stationGroups(0).get('douliu')].map(r=>[r.driver,...r.pickup.passengers])"),
-    [['柏致','哲宇','德琳'],['孟穎','昱均']]);
+    [['柏致','哲宇','德琳'],['孟穎','昱均','以勒']]);
   assert.deepEqual(roster("[...stationGroups(1).get('hsr')].map(r=>[r.driver,...r.dropoff.passengers])"),
     [['嘉駿','昱均'],['長樂','哲宇','德琳']]);
   assert.deepEqual(roster("memberAssignments.rides.flatMap(occupants).filter(name=>personalLoanNotes(name).length)").sort(),

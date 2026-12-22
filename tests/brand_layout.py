@@ -1,7 +1,7 @@
 """Check the type system and accessible viewport layout on the running handbook."""
 import argparse
 from playwright.sync_api import sync_playwright
-from entry_flow import unlock
+from entry_flow import before_gift_reminder, unlock
 
 PORTRAIT = [(320, 568), (375, 667), (390, 844), (393, 852), (430, 932)]
 OTHER = [(768, 1024), (1280, 900), (844, 390), (667, 375)]
@@ -20,6 +20,7 @@ def check(browser, url):
     context = browser.new_context(is_mobile=True, has_touch=True, service_workers="block",
                                   reduced_motion="reduce")
     page = context.new_page()
+    before_gift_reminder(page)
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('console', lambda message: errors.append(message.text) if message.type == 'error' else None)
@@ -75,6 +76,7 @@ def check_fallback(browser, url):
     context = browser.new_context(viewport={'width': 320, 'height': 568}, service_workers="block")
     context.route('**/*.woff2*', lambda route: route.abort())
     page = context.new_page()
+    before_gift_reminder(page)
     page.goto(url)
     unlock(page)
     page.evaluate('document.fonts.ready')

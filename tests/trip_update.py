@@ -1,6 +1,6 @@
 """Browser regression for the Dec 6 itinerary, personal mission and route gaps."""
 import argparse
-from entry_flow import enter_handbook, unlock
+from entry_flow import before_gift_reminder, enter_handbook, unlock
 from datetime import datetime
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -34,6 +34,7 @@ def check_pages(browser):
         ctx = browser.new_context(viewport={'width':width,'height':height}, is_mobile=width<800,
             has_touch=width<800, service_workers='block', ignore_https_errors=True, timezone_id='America/Los_Angeles')
         p=ctx.new_page()
+        before_gift_reminder(p)
         errors=[]
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
@@ -151,17 +152,20 @@ def check_map(browser):
     assert p.locator('.leaflet-marker-icon').count()==6
     assert p.locator('.leaflet-marker-icon[title*="四蒔旅宿"]').count()==1
     day_guide = p.locator('#map-guide')
-    assert all(text in day_guide.inner_text() for text in ['柏致車接哲宇、德琳','孟穎車接昱均'])
+    assert all(text in day_guide.inner_text() for text in ['柏致車接哲宇、德琳','孟穎車接昱均、以勒'])
+    assert '宗育車載雅芳直接前往素萍小吃店，不經斗六火車站' in day_guide.inner_text()
+    assert '午餐後換車：鎬宇換至宗育車、以勒換至宗育車' in day_guide.inner_text()
     station_pin = p.locator('.leaflet-marker-icon[title*=斗六火車站]')
     assert station_pin.count() == 1
     station_pin.dispatch_event('click')
     for panel in [day_guide.locator('.station-card'), p.locator('.place-popup')]:
         assert all(s in panel.inner_text() for s in [
-            '斗六火車站 東出口－民生路', '預計 10:00 左右', '柏致車接哲宇、德琳', '孟穎車接昱均',
+            '斗六火車站 東出口－民生路', '預計 10:00 左右', '柏致車接哲宇、德琳', '孟穎車接昱均、以勒',
             '請於東出口等候，實際抵達時間依當日路況及群組通知為準。'])
         assert '待確認' not in panel.locator('.pickup-details').inner_text()
         assert panel.locator('a').first.get_attribute('href').endswith('query=斗六火車站+東出口+民生路')
     p.locator('.leaflet-popup-close-button').click()
+    p.locator('.place-popup').wait_for(state='detached')
     assert '未指定定位的行程' not in day_guide.inner_text()
     assert '自行車實際路線與里程依當日安排。' in day_guide.inner_text()
     assert '交通安排待確認' not in day_guide.inner_text()
@@ -173,6 +177,7 @@ def check_map(browser):
     assert '晚餐後 聖誕交換禮物' in ' '.join(home.inner_text().split()) and '活動地點：四蒔旅宿' in home.inner_text()
     assert home.get_by_text('Google Maps 導航',exact=True).get_attribute('href') == popup.locator('.place-nav').get_attribute('href')
     p.locator('.leaflet-popup-close-button').click()
+    p.locator('.place-popup').wait_for(state='detached')
     p.locator('#map-scopes button').nth(1).click()
     assert p.locator('#map-guide .waypoint-button').count()==4
     assert all(text in day_guide.inner_text() for text in ['嘉駿車送昱均','長樂車送哲宇、德琳','長樂車送站後開至高雄福氣教會'])

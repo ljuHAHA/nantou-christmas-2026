@@ -38,6 +38,7 @@ window.tripMapView = (() => {
       stop.events.forEach(event => box.append(element('div', '', scheduleLabel(event) + '　' + event.title)));
       const first = stop.events[0];
       if (place.address || first.detail) box.append(element('small', '', place.address || first.detail));
+      if (key === 'lunch') box.append(element('p', 'lunch-route', lunchChangeNote()));
       if (first.minimum) box.append(element('strong', 'meal-minimum', minimumLabel(first)));
       if (place.description) box.append(element('p', '', place.description));
       if (validAmount(first.stayMinutes)) box.append(element('p', '', '預估停留 ' + formatDuration(first.stayMinutes)));
@@ -195,10 +196,8 @@ window.tripMapView = (() => {
     for (const [key, rides] of stationGroups(day)) {
       const station = trip.places[key].name;
       const title = station + (outbound ? '接人' : '送站');
-      const notes = rides.map(ride => {
-        const stop = ride.pickup || ride.dropoff;
-        return ride.driver + '車' + (outbound ? '接' : '送') + stop.passengers.join('、');
-      });
+      const notes = rides.map(ride => outbound ? pickupLabel(ride) :
+        ride.driver + '車送' + ride.dropoff.passengers.join('、'));
       referenceMarker(key, 'train', title, notes.join('；') + (outbound ? '。' : '。接送時間待確認。'));
       const card = element('section', 'station-card');
       card.append(element('h4', '', title), ...notes.map(note => element('p', '', note)));
@@ -225,7 +224,12 @@ window.tripMapView = (() => {
       card.append(guideLink(station + '導航', trip.maps[key]));
       section.append(card);
     }
-    if (!outbound) {
+    if (outbound) {
+      for (const car of memberAssignments.rides.filter(ride => ride.directTo)) {
+        section.append(element('p', 'direct-route', directLunchNote(car)));
+      }
+      section.append(element('p', 'lunch-route', lunchChangeNote()));
+    } else {
       for (const car of memberAssignments.returnRides.filter(ride => ride.earlyReturn)) {
         section.append(element('p', 'return-note', earlyReturnNote(car)));
       }

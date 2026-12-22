@@ -11,6 +11,11 @@ WEEK = 7 * 24 * 60 * 60 * 1000
 SIZES = [(320, 568), (375, 667), (390, 844), (430, 932), (768, 1024), (1200, 900)]
 
 
+def before_gift_reminder(page):
+    # Keep layout and roster checks independent of the daily gift prompt.
+    page.clock.install(time=datetime.fromisoformat('2026-12-18T12:00:00+08:00'))
+
+
 def enter_handbook(page):
     page.locator('#handbook').wait_for()
     reminder = page.locator('#gathering-dialog')
@@ -52,6 +57,7 @@ def visual_flow(browser, args, size):
     ctx = browser.new_context(viewport={'width':w,'height':h}, device_scale_factor=2 if args.screenshots else 1,
                               has_touch=w<800, is_mobile=w<800, service_workers='block', ignore_https_errors=True)
     page = ctx.new_page()
+    before_gift_reminder(page)
     page_errors, network, console_errors = [], [], []
     page.on('pageerror', lambda exc: page_errors.append(str(exc)))
     page.on('console', lambda msg: console_errors.append(msg.text) if msg.type=='error' else None)
@@ -135,7 +141,7 @@ def sessions(browser,args):
     ctx.close()
     ctx=browser.new_context(service_workers='block',ignore_https_errors=True)
     ctx.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new Error('storage unavailable')}})")
-    p=ctx.new_page();p.route('**/assets/christmas/**',lambda r:r.abort())
+    p=ctx.new_page();before_gift_reminder(p);p.route('**/assets/christmas/**',lambda r:r.abort())
     p.goto(args.url+'index.html#lookup-rides');unlock(p)
     assert p.locator('#lookup-rides').get_attribute('aria-expanded')=='true'
     assert p.locator('.member-card').count()==5

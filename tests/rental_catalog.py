@@ -4,7 +4,7 @@ from io import BytesIO
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-from entry_flow import unlock
+from entry_flow import before_gift_reminder, unlock
 
 # Read from the 2026-12-07 poster, in printed order from top left.
 POSTER = [
@@ -26,6 +26,7 @@ def check(browser, url, screens):
     ctx=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=2,
         is_mobile=True,has_touch=True,service_workers='block',reduced_motion='reduce',ignore_https_errors=True)
     page=ctx.new_page()
+    before_gift_reminder(page)
     errors=[]
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('console', lambda msg: errors.append(msg.text) if msg.type=='error' else None)

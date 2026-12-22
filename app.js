@@ -71,7 +71,43 @@ loanSteps().forEach((steps, day) => {
 });
 loanPanel.append(element('small', '', '取車與交接時間待確認。'));
 
-let rideDirection = 'rides';
+let rideDirection = rideStages[0].key;
+for (const {key, label} of rideStages) {
+  const button = element('button', '', label);
+  const [journey, stage] = label.split('・');
+  if (stage) button.replaceChildren(journey, element('span', 'stage-dot', '・'), element('span', 'stage-name', stage));
+  button.setAttribute('aria-label', label);
+  button.type = 'button';
+  button.dataset.direction = key;
+  button.setAttribute('aria-controls', 'member-list');
+  byId('ride-directions').append(button);
+}
+
+function renderLunchChanges() {
+  const changes = lunchChanges();
+  byId('lunch-changes').hidden = !changes.length || rideDirection === 'returnRides';
+  byId('lunch-location').textContent = trip.places.lunch.name + '用餐後，其餘組員維持原車。';
+  byId('lunch-moves').replaceChildren(...changes.map(({name, from, to}) => {
+    const item = element('li');
+    item.append(element('strong', '', name), element('span', '', from + '車'),
+      element('span', 'transfer-arrow', '→'), element('b', '', to + '車'));
+    return item;
+  }));
+}
+
+function passengerList(ride) {
+  const passengers = element('div', 'ride-passengers');
+  passengers.append(element('span', 'roster-label', '乘客'));
+  const names = element('ul');
+  for (const name of ride.passengers) {
+    const item = element('li', '', name);
+    if (ride.pickup?.passengers.includes(name)) item.append(element('span', 'boarding-tag', '斗六上車'));
+    names.append(item);
+  }
+  passengers.append(names);
+  return passengers;
+}
+
 function renderRideSummary(direction) {
   const stats = rideStats(direction);
   const cells = [
@@ -86,15 +122,22 @@ function renderRideSummary(direction) {
   const section = byId('return-flows');
   section.hidden = direction !== 'returnRides';
   const pickup = byId('pickup-total');
-  pickup.hidden = !section.hidden;
-  if (section.hidden) {
-    const notes = Array.from(stationGroups(0), ([key, cars]) => {
+  renderLunchChanges();
+  pickup.hidden = direction !== 'rides';
+  if (direction === 'afterLunchRides') return;
+  if (direction === 'rides') {
+    pickup.replaceChildren();
+    const atStation = rideFor(selectedPerson, 'rides')?.pickup?.passengers.includes(selectedPerson);
+    if (!atStation) {
+      pickup.append(icon('bus'), element('strong', '', trip.places[meeting.map].name),
+        element('span', '', meeting.time + ' 集合 · ' + departure.time + ' 準時出發'));
+    }
+    for (const [key, cars] of stationGroups(0)) {
       const count = cars.reduce((sum, car) => sum + car.pickup.passengers.length, 0);
       const station = trip.places[key];
-      return station.location + ' · 預計 ' + station.estimate + ' 接人 ' + count + ' 人，已計入去程總數。';
-    });
-    pickup.replaceChildren(icon('train'), notes.join(' '));
-    pickup.hidden = notes.length === 0;
+      pickup.append(icon('train'), element('strong', '', station.location),
+        element('span', '', '預計 ' + station.estimate + ' · 接人 ' + count + ' 人'));
+    }
     return;
   }
   const {station, early, afterDinner} = returnFlows();
@@ -119,7 +162,6 @@ function renderMembers() {
   const rooms = memberView === 'rooms';
   const query = memberSearch.value.trim();
   const groups = rooms ? memberAssignments.rooms : memberAssignments[rideDirection];
-  const returning = rideDirection === 'returnRides';
   const cards = [];
   loanPanel.hidden = rooms;
   byId('ride-directions').hidden = rooms;
@@ -129,6 +171,7 @@ function renderMembers() {
     renderRideSummary(rideDirection);
   } else {
     byId('return-flows').hidden = true;
+    byId('lunch-changes').hidden = true;
     byId('pickup-total').hidden = true;
   }
   for (const group of groups) {
@@ -140,19 +183,16 @@ function renderMembers() {
     card.classList.toggle('is-mine', isMine);
     heading.append(rooms ? element('span','room-number',group.number) : icon('car'),
       element('span','', rooms ? group.type : group.driver + '車'));
+    if (!rooms && group.pickup) heading.append(element('span', 'pickup-tag', '斗六接人'));
     card.append(heading);
     if (isMine) card.append(element('span','mine-label',rooms ? '我的房間' : '我的車輛'));
     if (rooms) {
       card.append(element('p','member-names',names.join('、')),element('p','allocation-detail','入住 ' + names.length + ' 人'));
     } else {
       card.append(element('p','member-names','司機　' + group.driver),
-        element('p','member-names','乘客　' + group.passengers.join('、')),
+        passengerList(group),
         element('p','allocation-detail','含司機共 ' + names.length + ' 人'));
-      if (!returning) {
-        const atStation = group.pickup?.passengers.includes(selectedPerson);
-        if (!atStation) card.append(element('p', 'allocation-detail',
-          trip.places[meeting.map].name + ' · ' + meeting.time + ' 集合，' + departure.time + ' 準時出發'));
-      }
+      if (group.directTo) card.append(element('p', 'direct-route', directLunchNote(group)));
       if (group.pickup || group.dropoff) card.append(stationCard(group));
       if (group.earlyReturn) {
         const note = element('div', 'station-card early-return');
@@ -205,7 +245,7 @@ let lastNext, lastCurrent, lastHomePhase;
 function updateHome(state) {
   const {current, next, nextDay, phase} = state;
   const box = byId('upcoming-summary');
-  box.hidden = phase !== 'during' && !state.gathering;
+  box.hidden = phase !== 'during';
   box.classList.toggle('group-gathering', state.gathering);
   if (lastNext !== next || lastCurrent !== current || lastHomePhase !== phase) {
     lastNext = next; lastCurrent = current; lastHomePhase = phase;
@@ -332,11 +372,14 @@ function selectDay(index, fromClick = false) {
       for (const [key, rides] of stationGroups(index)) {
         const station = trip.places[key];
         const branch = element('div', 'pickup-summary');
-        const cars = rides.map(ride => ride.driver + '車').join('、');
-        branch.append(icon('train'), element('strong', '', cars + '接人'),
-          element('span', '', '預計 ' + station.estimate), element('span', '', station.location));
+        branch.append(icon('train'), element('strong', '', '預計 ' + station.estimate + ' 接人'),
+          element('span', '', station.location),
+          ...rides.map(ride => element('span', '', pickupLabel(ride))));
         card.append(branch);
       }
+    }
+    if (event.map === 'lunch') {
+      card.append(element('p', 'lunch-route', lunchChangeNote()));
     }
     activityDetails(event, day, card);
     row.append(time, card);
@@ -400,7 +443,7 @@ function prepareMap() {
     mapAssets = Promise.all([
       loadMapAsset('link', './assets/leaflet/leaflet.css?v=1.9.4'),
       loadMapAsset('script', './assets/leaflet/leaflet.js?v=1.9.4'),
-      loadMapAsset('script', './map-view.js?v=a2c8e4c321')
+      loadMapAsset('script', './map-view.js?v=6356ab388b')
     ]).catch(error => {
       mapAssets = null;
       throw error;
@@ -526,7 +569,7 @@ function tick() {
     lastMinute = minute;
     lastClockState = scheduledProgress();
     const {phase, day} = lastClockState;
-    byId('phase-label').textContent = phase === 'before' ? '距離聖誕旅行出發' :
+    byId('phase-label').textContent = phase === 'before' ? '距離教會集合' :
       phase === 'during' ? 'Day ' + (trip.days.indexOf(day) + 1) + ' 旅行進行中' : '感謝一起創造美好的聖誕回憶';
     byId('count-units').hidden = phase !== 'before';
     showUpcoming();

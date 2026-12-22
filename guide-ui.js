@@ -89,7 +89,8 @@ setupGuide();
 setupMenuReader();
 const fuel = byId('fuel-form');
 const carPicker = byId('fuel-car');
-for (const [direction,label] of [['rides','12/25 去程'],['returnRides','12/26 回程']]) {
+for (const {key: direction, label: stage, day} of rideStages) {
+  const label = trip.days[day].label.split('（')[0] + ' ' + stage;
   const group = element('optgroup');
   group.label = label;
   memberAssignments[direction].forEach((ride,i) => {

@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 from io import BytesIO
 from playwright.sync_api import sync_playwright, expect
-from entry_flow import unlock
+from entry_flow import before_gift_reminder, unlock
 
 def verify(browser, url, output=None):
     ctx = browser.new_context(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True,
@@ -13,6 +13,7 @@ def verify(browser, url, output=None):
         Object.defineProperty(navigator, 'share', {value:async data=>{window.sharedInfo=data.text}});
     """)
     p = ctx.new_page()
+    before_gift_reminder(p)
     errors = []
     p.on('pageerror',lambda error: errors.append(str(error)))
     p.on('console',lambda msg: errors.append(msg.text) if msg.type=='error' else None)
@@ -99,10 +100,25 @@ def verify(browser, url, output=None):
         field=p.locator('#member-search');field.fill(name);field.press('Enter')
         card=p.locator('#personal-card')
         outbound=next(r for r in groups['rides'] if name in [r['driver'],*r['passengers']])
+        afternoon=next(r for r in groups['afterLunchRides'] if name in [r['driver'],*r['passengers']])
         returning=next((r for r in groups['returnRides'] if name in [r['driver'],*r['passengers']]),None)
-        expect(card).to_contain_text(outbound['driver']+'車')
-        expect(card).to_contain_text(returning['driver']+'車' if returning else '回程安排待確認')
-        assert card.locator('.pickup-note').count()==int(bool(returning and returning['driver']!=outbound['driver']))
+        for label,ride in [('去程',outbound),('午餐後',afternoon),('回程',returning)]:
+            expect(card.get_by_text(label,exact=True).locator('+dd')).to_contain_text(ride['driver']+'車')
+        assert card.locator('.lunch-route').count()==int(name in ['鎬宇','以勒'])
+        assert card.locator('.pickup-note').count()==int(returning['driver']!=afternoon['driver'])
+        if name in ['宗育','雅芳']:
+            expect(card).to_contain_text('直接前往素萍小吃店，不經斗六火車站')
+        if name in ['鎬宇','以勒']:
+            expect(card).to_contain_text('換至宗育車')
+            card.get_by_text('複製我的旅行資訊',exact=True).click()
+            card.get_by_text('分享',exact=True).click()
+            text = p.evaluate('window.copiedInfo')
+            assert text == p.evaluate('window.sharedInfo')
+            assert '午餐後：換至宗育車' in text and '回程：宗育車' in text
+            if name=='以勒':
+                assert '10:00 左右' in text and '東出口－民生路' in text and '高鐵' not in text
+            else:
+                assert '交接時間待確認' in text and '斗六' not in text
         if name in ['哲宇','德琳','昱均']:expect(card).to_contain_text('於高鐵台中站下車')
         if name=='昱均':
             card.get_by_text('複製我的旅行資訊',exact=True).click()
@@ -114,7 +130,10 @@ def verify(browser, url, output=None):
         if name=='長樂':expect(card).to_contain_text('你是回程司機')
     p.locator('#fuel>summary').click()
     picker=p.locator('#fuel-car')
-    picker.select_option(label='12/25 去程 · 嘉駿車（4 人）')
+    expect(picker.locator('optgroup option')).to_have_count(15)
+    picker.select_option(label='12/25 去程・午餐前 · 宗育車（2 人）')
+    expect(p.locator('[name=people]')).to_have_value('2')
+    picker.select_option(label='12/25 去程・午餐後 · 宗育車（4 人）')
     expect(p.locator('[name=people]')).to_have_value('4')
     picker.select_option(label='12/26 回程 · 嘉駿車（5 人）')
     expect(p.locator('[name=people]')).to_have_value('5')
