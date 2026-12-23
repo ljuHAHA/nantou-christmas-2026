@@ -16,23 +16,26 @@ a[href="#whispers"][data-unread]::after {
 @media(min-width:761px) and (max-width:1000px){
   .mast-inner nav{gap:9px}.mast-inner nav a{gap:3px;font-size:13px}
 }
-body:has(#whispers[open]) {overflow:hidden}
+html.chat-open,html.chat-open body {overflow:hidden;overscroll-behavior:none;scroll-behavior:auto}
+html.chat-open body {position:fixed;top:var(--chat-page-y);width:100%}
 #whispers {
   --line:#e6d9c3;--sage:#e8f1e7;--safe:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
   position:fixed; inset:0; margin:auto; padding:0; color:var(--ink); background:var(--card);
-  border:none; width:min(568px,100%); height:min(90dvh,920px);max-height:none;max-width:none;
+  border:none; width:min(568px,100%); height:min(90vh,920px);height:min(90dvh,920px);max-height:none;max-width:none;
   border-radius:28px; overflow:hidden; overscroll-behavior:contain;box-shadow:0 16px 60px #291e1933;
   font-size:15px; line-height:1.45; text-align:left;
 }
-#whispers::backdrop {background:#172d26a8;backdrop-filter:blur(3px)}
+#whispers::backdrop {background:#f5ead8}
 #whispers[open], #wc-room {display:flex;flex-direction:column;min-height:0}
-#whispers :is(button,input) {font:inherit;line-height:1.35;letter-spacing:normal;box-shadow:none;outline-offset:-2px;min-width:0}
+#whispers :is(button,textarea) {font:inherit;line-height:1.35;letter-spacing:normal;box-shadow:none;outline-offset:-2px;min-width:0}
 #whispers button {display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:37px;
   padding:6px 12px;border:1px solid var(--line);border-radius:18px;color:var(--pine);background:#fffdf7;
   cursor:pointer;touch-action:manipulation;font-weight:600;transition:background .15s}
 #whispers button:active,#whispers button[aria-expanded="true"]:not(#wc-fold) {background:#f7e6c8}
-#whispers input {font-size:16px;padding:10px 12px;background:white;border:1px solid var(--line);border-radius:18px;color:var(--ink);width:100%;flex:1}
-#whispers input:focus {outline:2px solid var(--forest)}
+#whispers textarea {display:block;box-sizing:border-box;resize:none;overflow-y:auto;overscroll-behavior:contain;
+  field-sizing:content;max-height:112px;max-height:clamp(44px,calc(var(--chat-h,100vh)*.22),112px);
+  font-size:16px;padding:10px 12px;background:white;border:1px solid var(--line);border-radius:18px;color:var(--ink);width:100%;flex:1}
+#whispers textarea:focus {outline:2px solid var(--forest)}
 #whispers button.wc-go {background:var(--pine);color:white;border-color:transparent}
 #whispers button.wc-picked {background:var(--sage);border-color:var(--forest)}
 #whispers .wc-art {width:27px;height:29px;flex:none;display:block;overflow:visible}
@@ -76,7 +79,8 @@ body:has(#whispers[open]) {overflow:hidden}
 .wc-tag {display:flex;align-items:center;gap:6px;font-size:13px;color:var(--brown)}
 .wc-tag time {font-size:11px;color:#806e5e}
 .wc-vehicle {border-radius:7px;padding:2px 6px;font-size:11px;font-weight:700}
-.wc-vehicle.pine {background:#d9ebdd;color:#21563c}.wc-vehicle.bell {background:#ffe2a4;color:#764306}
+.wc-vehicle.pine,#whispers #wc-me[data-vehicle="pine"] {background:var(--ride-paper);color:var(--ride-ink);padding-inline:6px;border-radius:7px}
+.wc-vehicle.bell {background:#ffe2a4;color:#764306}
 .wc-vehicle.loan {background:#eaddf4;color:#684885}.wc-vehicle.star {background:#ffdcd3;color:#973833}
 .wc-vehicle.snow {background:#d3e9f3;color:#245578}
 .wc-bubble,.wc-ballot {padding:9px 14px;background:#fffefa;color:#392e25;border:1px solid #eadfcd;
@@ -95,7 +99,9 @@ body:has(#whispers[open]) {overflow:hidden}
 .wc-ballot strong,.wc-ballot small {display:block}
 .wc-ballot small {font-size:12px;color:var(--muted)}
 #whispers .wc-ballot button {display:flex;width:100%;justify-content:space-between;font-size:14px;margin:6px 0;border-radius:10px;
- background:linear-gradient(90deg,#d7ebd8 var(--pct),#fffbf4 var(--pct))}
+ background:linear-gradient(90deg,var(--ride-paper,#d7ebd8) var(--pct),#fffbf4 var(--pct))}
+#whispers .wc-ballot button[data-vehicle="pine"] {color:var(--ride-ink)}
+#whispers .wc-ballot button[data-vehicle="pine"].wc-picked {border-color:var(--ride-ink)}
 #whispers #wc-bottom,#wc-toast {position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:var(--pine);box-shadow:var(--shadow-paper);color:#fff;font-size:13px}
 #wc-toast {top:6px;bottom:auto;padding:8px 12px;width:max-content;max-width:92%;text-align:center;pointer-events:none;border-radius:14px;z-index:2}
 #wc-failure {display:flex;gap:6px;align-items:center}
@@ -150,8 +156,9 @@ body:has(#whispers[open]) {overflow:hidden}
 @keyframes wc-ride {0%{left:-110px}100%{left:103%}}
 @keyframes wc-ring {0%,100%{opacity:0;transform:rotate(-12deg)}24%,64%{opacity:1;transform:rotate(12deg)}44%,84%{transform:rotate(-10deg)}}
 @keyframes wc-fall {0%{opacity:0;top:-22px}12%,72%{opacity:.95}100%{opacity:0;top:100%}}
-@media(max-width:640px),(max-height:640px){
- #whispers {margin:0 auto;top:var(--chat-y,0);bottom:auto;width:100%;border-radius:0;height:min(100dvh,var(--chat-h,100dvh))}
+@media(max-width:640px),(max-height:640px),(pointer:coarse) {
+ #whispers {margin:0 auto;top:var(--chat-y,0);bottom:auto;width:100%;border-radius:0;
+   height:100vh;height:100dvh;height:var(--chat-h,100dvh);box-shadow:none}
 }
 @media(max-width:360px){
  #whispers #wc-logo svg {width:34px;height:38px}
@@ -160,12 +167,15 @@ body:has(#whispers[open]) {overflow:hidden}
  #wc-tools {gap:2px}
  #whispers #wc-tools button {font-size:12px}
 }
-#whispers.wc-small-screen :is(#wc-logo,.wc-brand em),#whispers.wc-small-screen:focus-within #wc-dock:has(input:focus) :is(#wc-chips,#wc-tools) {display:none}
+#whispers.wc-small-screen :is(#wc-logo,.wc-brand em),#whispers.wc-keyboard :is(#wc-chips,#wc-tools) {display:none}
+#whispers.wc-keyboard #wc-dock {padding-block:3px 4px}
+#whispers.wc-keyboard .wc-top {padding-block:4px}
+#whispers.wc-keyboard #wc-count span {display:none}
 #whispers.wc-small-screen:has(#wc-panel:not([hidden])) #wc-chips {display:none}
 #whispers.wc-small-screen #wc-bar {padding-block:2px}
 #whispers.wc-small-screen .wc-top button {min-height:31px;width:31px}
 #whispers.wc-small-screen .wc-top {padding-block:3px}
-#whispers.wc-small-screen #wc-dock {padding-block:2px}
+#whispers.wc-small-screen:not(.wc-keyboard) #wc-dock {padding-top:2px}
 #whispers.wc-small-screen #wc-panel {max-height:calc(var(--chat-h)*.4)}
 @media(prefers-reduced-motion:reduce){#whispers *{animation:none!important;transition:none!important}}
 /* Keep the header and composer outside the scrollable transcript. */

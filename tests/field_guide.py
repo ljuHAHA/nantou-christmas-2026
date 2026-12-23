@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 from io import BytesIO
 from playwright.sync_api import sync_playwright, expect
-from entry_flow import before_gift_reminder, unlock
+from entry_flow import fixture_member, before_gift_reminder, unlock
 
 def verify(browser, url, output=None):
     ctx = browser.new_context(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True,
@@ -98,6 +98,8 @@ def verify(browser, url, output=None):
     people=[n for room in groups['rooms'] for n in room['guests']]
     for name in people:
         field=p.locator('#member-search');field.fill(name);field.press('Enter')
+        expect(p.locator('#person-message')).to_contain_text(name)
+        fixture_member(p,name)
         card=p.locator('#personal-card')
         outbound=next(r for r in groups['rides'] if name in [r['driver'],*r['passengers']])
         afternoon=next(r for r in groups['afterLunchRides'] if name in [r['driver'],*r['passengers']])

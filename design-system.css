@@ -1,3 +1,9 @@
+/* The vehicle ID, independent of the site-wide evergreen palette. */
+[data-vehicle="pine"] {
+  --ride-paint:#EFA5BD;
+  --ride-ink:#A64C70;
+  --ride-paper:#F9E8ED;
+}
 /* Local, SIL OFL subsets. Only the numeric characters switch in mixed UI text. */
 @font-face {
   font-family:"Trip Lettering"; src:url("./assets/fonts/TripLettering.woff2?v=bc076281a4") format("woff2");

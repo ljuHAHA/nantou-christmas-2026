@@ -160,7 +160,7 @@ function renderRideSummary(direction) {
 
 function renderMembers() {
   const rooms = memberView === 'rooms';
-  const query = memberSearch.value.trim();
+  const query = canonicalName(memberSearch.value);
   const groups = rooms ? memberAssignments.rooms : memberAssignments[rideDirection];
   const cards = [];
   loanPanel.hidden = rooms;
@@ -178,6 +178,7 @@ function renderMembers() {
     const names = rooms ? group.guests : occupants(group);
     if (!names.some(name => name.includes(query))) continue;
     const card = element('li', 'member-card');
+    if (!rooms) card.dataset.vehicle = group.vehicle;
     const heading = element('h3', 'member-card-title');
     const isMine = names.includes(selectedPerson);
     card.classList.toggle('is-mine', isMine);

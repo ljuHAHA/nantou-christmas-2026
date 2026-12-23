@@ -254,8 +254,12 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
   entry.classList.toggle('is-background', document.hidden);
   displayDigits();
   Boarding.init(() => {
-    const issuedAt = Date.now();
-    savePass({version:pass.version, issuedAt, expiresAt:issuedAt + pass.lifetime});
+    // Restoring a valid server session must not renew the shared timestamp
+    // or invalidate another tab that is still displaying the handbook.
+    if (!currentPass()) {
+      const issuedAt = Date.now();
+      savePass({version:pass.version, issuedAt, expiresAt:issuedAt + pass.lifetime});
+    }
     openBook();
   },()=>{savePass(null);lockBook();}).finally(()=>{
     checking=false;

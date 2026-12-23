@@ -4,7 +4,7 @@ from datetime import datetime
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-from entry_flow import unlock
+from entry_flow import fixture_member, unlock
 
 
 def start(browser, url, instant, reduced=True):
@@ -100,10 +100,7 @@ def pickups(browser, url, screens):
     note = '請於東出口等候，實際抵達時間依當日路況及群組通知為準。'
     drivers = {'柏致':'哲宇、德琳', '孟穎':'昱均、以勒'}
     for name, driver in [('哲宇','柏致'),('德琳','柏致'),('昱均','孟穎'),('以勒','孟穎'),('柏致',None),('孟穎',None),('雅芳',None)]:
-        search = page.locator('#member-search')
-        search.fill(name)
-        search.press('Enter')
-        page.reload()
+        fixture_member(page,name,dismiss=False)
         dialog = visible(page)
         expected = [station,driver,'10:00 左右'] if driver else ['高雄福氣教會','08:00','08:15']
         def check(text):
@@ -163,8 +160,7 @@ def pickups(browser, url, screens):
 def station_cutoff(browser, url):
     page, errors = start(browser, url, '25T08:05:00')
     visible(page)
-    page.evaluate("localRecords.set('selected','哲宇')")
-    page.reload()
+    fixture_member(page,'哲宇',dismiss=False)
     dialog = visible(page)
     expect(dialog).to_contain_text('10:00 左右來接你囉！')
     expect(page.locator('#group-times')).to_be_hidden()

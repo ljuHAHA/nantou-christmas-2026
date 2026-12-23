@@ -44,7 +44,9 @@ def mock_gate(page, name='小嫻', chat=None):
             reply=dict(phase='name') if req['data']['pin']==PIN else dict(error='pin')
         elif op in ('login','status'):
             if op=='login':
-                state['active']=req['data']['member']==state['member']
+                if not state.get('bound') and not req['data'].get('confirm'):
+                    return route.fulfill(json=dict(phase='confirm',member=state['member']),headers=headers)
+                state['bound']=state['active']=req['data']['member']==state['member']
             if state['active']:
                 reply=dict(phase='in',member=state['member'],stage=0,host=False)
         elif op=='logout':
@@ -58,7 +60,8 @@ def mock_gate(page, name='小嫻', chat=None):
 
 
 def unlock(page, mode='auto', dismiss=True, name='小嫻', chat=None):
-    mock_gate(page,name,chat)
+    fixture=mock_gate(page,name,chat)
+    first=not fixture.get('bound')
     field = page.locator('#entry-pin')
     field.fill(PIN)
     if mode == 'keyboard':
@@ -67,10 +70,24 @@ def unlock(page, mode='auto', dismiss=True, name='小嫻', chat=None):
         page.locator('#pin-form .entry-submit').click()
     page.locator('#check-name').fill(name)
     page.locator('#check-go').click()
+    if first:
+        page.get_by_role('button',name='沒錯，就是我！').click()
     if dismiss:
         enter_handbook(page)
     else:
         page.locator('#handbook').wait_for()
+
+
+def fixture_member(page, name, dismiss=True):
+    """Load another authenticated test session. Search alone cannot change identity."""
+    state=page.context._boarding_fixture
+    state['member']=sum(ord(c)*(31**i) for i,c in enumerate(reversed(name)))
+    page.reload(wait_until='domcontentloaded')
+    if dismiss:
+        enter_handbook(page)
+    else:
+        page.locator('#handbook').wait_for()
+    assert page.evaluate('Boarding.name')==name
 
 
 def dimensions(page):
@@ -144,6 +161,13 @@ def visual_flow(browser, args, size):
     assert '找不到你耶' in page.locator('#check-status').inner_text()
     page.locator('#check-name').fill('  宜嫻  ')
     page.locator('#check-go').click()
+    page.get_by_text('確定你是小嫻嗎？').wait_for()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    photo('confirm')
+    page.get_by_role('button',name='重新輸入',exact=True).click()
+    page.locator('#check-name').fill('小嫻')
+    page.locator('#check-go').click()
+    page.get_by_role('button',name='沒錯，就是我！').click()
     enter_handbook(page)
     assert '小嫻的旅行卡' in page.locator('#personal-card').inner_text()
     assert page.url.endswith('#members')

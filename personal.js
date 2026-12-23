@@ -191,6 +191,7 @@ function renderPerson() {
   if (!info) return;
   box.append(element('h3', '', info.name + '的旅行卡'));
   const fleet = element('div','personal-fleet');
+  fleet.dataset.vehicle = info.vehicleIds[Boarding.stage];
   fleet.append(icon('car'));
   for (const [mode, text] of [['view','查看車隊位置'],['share','分享我的位置']]) {
     const link = element('a','',text);
@@ -216,9 +217,9 @@ function renderPerson() {
   if (info.directNote) meetingRows.push(['行車安排', info.directNote]);
   const outbound = info.vehicle + ' · ' + (info.driver === info.name ? '你是去程司機' : '司機 ' + info.driver);
   const afternoon = (info.changesAtLunch ? '換至' : '') + info.afterLunch;
-  const rows = [...meetingRows, ['去程', outbound], ['同車夥伴', info.companions], ['午餐後', afternoon]];
+  const rows = [...meetingRows, ['去程', outbound, info.vehicleIds[0]], ['同車夥伴', info.companions], ['午餐後', afternoon, info.vehicleIds[1]]];
   if (info.lunchCompanions !== info.companions) rows.push(['同車夥伴', info.lunchCompanions]);
-  rows.push(['回程', info.returnRide]);
+  rows.push(['回程', info.returnRide, info.vehicleIds[2]]);
   if (info.returnCompanions) rows.push(['回程同車', info.returnCompanions]);
   rows.push(['住宿', info.room], ['室友', info.roommates]);
   if (info.returnNote) rows.push(['回程接送', info.returnNote]);
@@ -229,8 +230,9 @@ function renderPerson() {
     box.append(element('p', 'lunch-route', '午餐後換車：' + info.vehicle + ' → ' + info.afterLunch));
   }
   if (info.changed) box.append(element('p', 'pickup-note', changeMessage));
-  for (const [key,value] of rows) {
+  for (const [key,value,vehicle] of rows) {
     const detail = element('dd', '', value);
+    if (vehicle) detail.dataset.vehicle = vehicle;
     if (info.pickupStop && value === info.pickupStop.location) {
       detail.replaceChildren(info.pickupStop.name + ' ', element('span', 'station-exit', info.pickupStop.exit));
     }

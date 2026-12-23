@@ -113,7 +113,9 @@ body.at-entry {padding:0;background:var(--paper)}
 .boarding-card{width:min(100%,435px);background:var(--cream);border:1px solid var(--gold);border-radius:var(--radius-card);padding:clamp(20px,5vw,34px);box-shadow:0 16px 40px #49341b10}
 .boarding-card>svg{display:block;margin:0 auto 8px;width:min(138px,21dvh)}
 .boarding-card h1{font-size:clamp(18px,5vw,24px);letter-spacing:.03em;line-height:1.45;margin:0}
-#check-help{margin:8px 0 18px;font-size:15px}
+#check-help{margin:8px 0 18px;font-size:15px;line-height:1.65;text-wrap:balance}
+#check-form [hidden]{display:none}
+.boarding-card :is(h1,p){line-break:strict;overflow-wrap:anywhere}
 #check-form input{display:block;padding:13px;width:100%;background:#fffdfa;border:1px solid #bfad8b;border-radius:14px;color:var(--fir);font:inherit;font-size:16px;text-align:center}
 #check-form input:focus{outline:3px solid #a5cdb8;outline-offset:2px}
 #check-status{margin:12px 0;color:var(--wine);font-weight:bold;line-height:1.55}

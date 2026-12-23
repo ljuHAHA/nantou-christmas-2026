@@ -2,7 +2,7 @@
 import argparse
 
 from playwright.sync_api import expect, sync_playwright
-from entry_flow import before_gift_reminder, unlock
+from entry_flow import fixture_member, before_gift_reminder, unlock
 
 
 def check_grid(page):
@@ -87,9 +87,7 @@ def check(browser, url, size):
         else:
             expect(page.locator('#return-flows')).to_be_hidden()
     for name, role in [('孟穎','你是回程司機'), ('柏致','司機 孟穎')]:
-        field = page.locator('#member-search')
-        field.fill(name)
-        field.press('Enter')
+        fixture_member(page,name)
         card = page.locator('#personal-card')
         expect(card).to_contain_text(role)
         expect(card).to_contain_text('好友婚禮')

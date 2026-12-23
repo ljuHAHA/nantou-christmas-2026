@@ -81,7 +81,8 @@ body:has(#fleet-dialog[open]) {overflow:hidden}
 .fl-badges .fl-live {background:var(--pine-tint);color:var(--pine)}
 .fl-badges strong {color:var(--berry)}
 .fl-car {width:46px;display:block}
-.fl-pine {color:#4a9074}.fl-star {color:#f8bb44}.fl-loan {color:#d95b55}.fl-bell {color:#78adcb}.fl-snow {color:#a381c9}
+.fl-pine {color:var(--ride-paint)}
+.fl-star {color:#f8bb44}.fl-loan {color:#d95b55}.fl-bell {color:#78adcb}.fl-snow {color:#a381c9}
 .fl-pin {text-align:center;filter:drop-shadow(0 1px 1px #3e332277)}
 .fl-pin .fl-car {margin:auto;width:43px;filter:drop-shadow(0 0 2px white)}
 .fl-pin span {background:var(--deep);color:white;padding:2px 6px;border-radius:6px;font:600 12px/20px var(--font-body)}
@@ -111,6 +112,7 @@ body:has(#fleet-dialog[open]) {overflow:hidden}
   display:flex;align-items:center;gap:var(--s2);
 }
 .personal-fleet,#fl-test {color:var(--pine);font-weight:650}
+.personal-fleet[data-vehicle="pine"] .icon {color:var(--ride-ink)}
 .personal-fleet {font-size:.95rem;min-height:var(--tap);margin-bottom:6px}
 #fl-test {justify-content:center;color:var(--brown);background:#fbeac1;
   font:650 .91rem/1.5 var(--font-numeric);border-radius:var(--radius-control);padding:6px 10px}
@@ -143,7 +145,17 @@ body:has(#fleet-dialog[open]) {overflow:hidden}
 #fl-operator p:empty {display:none}
 #fl-empty {padding:10px 0;text-align:center;font:600 1.15rem/1.5 var(--font-display)}
 #fl-focus {margin:8px 0}
-.fl-own {border-color:var(--pine)}
+.fl-own {border-color:var(--ride-ink,var(--pine))}
+.fl-card[data-vehicle="pine"],.member-card[data-vehicle="pine"] {border-color:var(--ride-paint)}
+#fl-ride[data-vehicle="pine"],.member-card[data-vehicle="pine"].is-mine {background:var(--ride-paper)}
+[data-vehicle="pine"] :is(.member-card-title,.mine-label,.fl-carhead strong),
+.fl-pop[data-vehicle="pine"]>strong {color:var(--ride-ink)}
+.fl-pin[data-vehicle="pine"] span,.fl-card[data-vehicle="pine"] .fl-live,
+#personal-card dd[data-vehicle="pine"] {
+  color:var(--ride-ink);background:var(--ride-paper)
+}
+#personal-card dd[data-vehicle="pine"] {border-radius:7px;padding-inline:6px;justify-self:start}
+.fl-card[data-vehicle="pine"].fl-own {border-color:var(--ride-ink)}
 #fl-car-art {display:block}
 @media(min-width:530px) {
   #fl-modes {grid-template-columns:1fr 1.35fr}

@@ -34,6 +34,7 @@ function fleetCar(id) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 54 40');
   svg.setAttribute('class','fl-car fl-' + id);
+  svg.dataset.vehicle=id;
   svg.setAttribute('aria-hidden','true');
   svg.innerHTML = '<g stroke="#51382a" stroke-width="1.9" stroke-linejoin="round">'+
     '<path fill="#f4bf58" d="M14 5h17v8H14z"/><path d="M22 4q-9-6-6 0m7 0q8-6 6 0M22 6v6" fill="none" stroke="#a83235"/>'+
@@ -124,6 +125,7 @@ class FleetMap {
       let card=this.cards.get(id);
       if (!card) {
         card=element('article','fl-card');
+        card.dataset.vehicle=id;
         const head=element('div','fl-carhead');
         const focus=element('button','','定位');
         focus.prepend(icon('pin'));
@@ -157,10 +159,12 @@ class FleetMap {
         this.markers.set(id,marker);
       }
       const label=element('div','fl-pin'+(fresh?'':' paused'));
+      label.dataset.vehicle=id;
       label.append(fleetCar(id),element('span','',title+(fresh?'':' 暫停')));
       marker.setLatLng(pos).setIcon(L.divIcon({html:label,className:'fl-mark',iconSize:[88,55],iconAnchor:[44,55],popupAnchor:[0,-54]}));
       marker.getElement().setAttribute('aria-label',title);
       const pop=element('div','fl-pop');
+      pop.dataset.vehicle=id;
       pop.append(element('strong','',stage.label+' · 司機 '+ride.driver),element('p','','乘客 '+ride.passengers.join('、')),
         badges.cloneNode(true),updated.cloneNode(true),dist.cloneNode(true));
       if (destination) {

@@ -58,7 +58,8 @@ def verify(browser, url):
     assert not writes
     field.dispatch_event('compositionend')
     page.wait_for_timeout(150)
-    field.press('Enter')
+    page.locator('#wc-send').click()
+    expect(field).to_be_focused()
     expect(field).to_have_value('')
     assert len(writes)==1 and writes[0]['body']=='拼音測試'
     page.locator('[data-opt="stickers"]').click()
@@ -75,7 +76,7 @@ def verify(browser, url):
     expect(page.locator('#wc-retry')).to_be_visible()
     page.clock.fast_forward(25000)
     expect(page.locator('#wc-retry')).not_to_be_visible()
-    expect(field).to_have_value('')
+    expect(field).to_have_value('上一輪的草稿')
     assert page.evaluate('window.calls')==0
     closed = True
     ctx.set_offline(False)

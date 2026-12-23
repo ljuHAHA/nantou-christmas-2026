@@ -1,6 +1,6 @@
 """Browser regression for the Dec 6 itinerary, personal mission and route gaps."""
 import argparse
-from entry_flow import before_gift_reminder, enter_handbook, unlock
+from entry_flow import fixture_member, before_gift_reminder, enter_handbook, unlock
 from datetime import datetime
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -107,7 +107,7 @@ def check_mission(browser):
     p=ctx.new_page()
     p.clock.install(time=datetime.fromisoformat('2026-12-22T00:01:00+08:00'))
     p.goto(args.url)
-    p.evaluate("""localStorage.setItem('nantou.travel.v1.packing.guest',JSON.stringify({checked:['gift','brush','item-legacy'],custom:[{id:'item-legacy',label:'我的眼鏡'}]}))""")
+    p.evaluate("""localStorage.setItem('nantou.travel.v1.packing.小嫻',JSON.stringify({checked:['gift','brush','item-legacy'],custom:[{id:'item-legacy',label:'我的眼鏡'}]}))""")
     assert p.locator('#gift-dialog').count()==0
     unlock(p)
     dialog=p.locator('#gift-dialog')
@@ -128,6 +128,8 @@ def check_mission(browser):
     p.clock.fast_forward(86400000);p.reload();enter_handbook(p)
     assert not dialog.is_visible()
     p.locator('#member-search').fill('長樂');p.locator('#member-search').press('Enter')
+    assert p.locator('#gift-percent').text_content()=='100%'
+    fixture_member(p,'長樂')
     assert p.locator('#gift-percent').text_content()=='0%'
     dialog.locator('button[autofocus]').click()
     p.reload();enter_handbook(p)

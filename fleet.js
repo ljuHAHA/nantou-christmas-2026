@@ -38,6 +38,7 @@ document.addEventListener('handbook-open', () => {
     if (el('car-art').dataset.id!==r.vehicle) {
       el('car-art').replaceChildren(fleetCar(r.vehicle));
       el('car-art').dataset.id=r.vehicle;
+      el('ride').dataset.vehicle=r.vehicle;
     }
     el('car-label').textContent=r.driver+'車';
     el('driver').textContent='駕駛　'+r.driver+(person===r.driver?'（你）':'');

@@ -53,6 +53,13 @@ document.addEventListener('handbook-open',()=>{
  let nextRead=Infinity,stable=false,queued=false,failPacket=null,seen=new Set(),posts=[],picked=null;
  let sound=localRecords.get('whispers.sound')===true,ctx,mutedUntil=0,toastTimer,debounce,animTimer,compose=false;
  let onlineTimer=0,lastRead=0,previousRead=null;
+ let follow=true,revision=0,sentRevision=0;
+ const setText=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
+ function vehicleTag(person,id,label){
+   const tag=element('span','wc-vehicle '+id,(person?person+' · ':'')+label);
+   tag.dataset.vehicle=id;
+   return tag;
+ }
  // Read receipts never leave this page. Preserve only IDs within the current ten-minute window.
  function rememberRead(){
    if(me&&slot!==null&&seen.size)previousRead={me,scope,slot,seen:new Set(seen)};
@@ -65,7 +72,7 @@ document.addEventListener('handbook-open',()=>{
  });
  function status(){
    let msg=!navigator.onLine?'網路中斷，連線恢復後會自動更新':offline?'連線不穩，正在重新連線…':account&&!connected?'正在連接即時頻道，暫時定時更新':'';
-   el('hint').textContent=msg;show('hint',!!msg);
+   setText(el('hint'),msg);show('hint',!!msg);
    if(!navigator.onLine||offline)el('online').textContent='正在確認連線…';
  }
  function note(s){
@@ -74,7 +81,7 @@ document.addEventListener('handbook-open',()=>{
    el('toast').textContent=s;show('toast',true);
    toastTimer=setTimeout(()=>show('toast',false),2850);
  }
- const problems={limit:'先休息一下，過幾秒再試。',denied:'這支手機尚未核准或授權已撤銷。',mismatch:'手機與選取的組員不符。',bad_key:'測試憑證不正確。',invalid:'請檢查內容，文字限 1～200 字。',exists:'這一輪已經有投票囉！',moved:'搭車階段已改變，請確認後重送。',expired:'這一輪已經結束，沒有送出。'};
+ const problems={limit:'先休息一下，過幾秒再試。',denied:'這支手機尚未綁定或授權已撤銷。',mismatch:'手機與選取的組員不符。',bad_key:'測試憑證不正確。',invalid:'請檢查內容，文字限 1～200 字。',exists:'這一輪已經有投票囉！',moved:'搭車階段已改變，請確認後重送。',expired:'這一輪已經結束，沒有送出。'};
  function setSound(){
    el('sound').replaceChildren(art(sound?'on':'off','icon'));
    el('sound').setAttribute('aria-pressed',String(sound));
@@ -119,25 +126,26 @@ document.addEventListener('handbook-open',()=>{
  function hidePanel(){picked=null;show('panel',false);el('options').replaceChildren();el('options').className='';el('caption').textContent='';
    dialog.querySelectorAll('[data-opt]').forEach(b=>b.setAttribute('aria-expanded','false'));}
  function failure(pkt){failPacket=pkt;show('failure',!!pkt);el('failure').firstChild.textContent=pkt?'未送出 · '+(pkt.kind==='say'?pkt.body:'互動訊息'):'';}
- function erase(){
+ function erase(keepDraft=false){
    posts=[];seen.clear();mark(0);stable=false;feed.replaceChildren();show('bottom',false);
-   failure(null);hidePanel();input.value='';compose=false;show('length',false);show('toast',false);el('effect').replaceChildren();
+   failure(null);hidePanel();follow=true;show('toast',false);el('effect').replaceChildren();
+   if(!keepDraft){input.value='';compose=false;show('length',false);input.style.height='';}
  }
  function switchSlot(b){
    if(b===slot)return;
    const was=slot!==null&&account&&visible();
    if(previousRead?.slot!==b)previousRead=null;
-   slot=b;erase();
+   slot=b;erase(true);
    if(previousRead?.me===me&&previousRead.scope===scope)seen=new Set(previousRead.seen);
    if(was){if(navigator.onLine)emptyFeed();note('咻～～～剛剛的悄悄話都被聖誕老人帶走啦！');effect('clear');}
  }
  function disconnect(){
    clearTimeout(debounce);debounce=null;sync.disconnect();connected=false;stable=false;
  }
- function clearSession(){
+ function clearSession(keepDraft=false){
    rememberRead();generation++;disconnect();account=null;active=false;slot=null;nextRead=Infinity;closing=0;
    queued=reading=sending=false;device=me=scope=null;offline=false;
-   erase();el('me').textContent='';
+   erase(keepDraft);el('me').textContent='';
    el('online').textContent='';show('bar',false);show('room',false);show('join',true);status();
  }
  const rpc=(what,data={})=>Boarding.call('chat',{scope,member:me,...data,what});
@@ -164,7 +172,7 @@ document.addEventListener('handbook-open',()=>{
  }
  async function startSession(force=false){
    if(locked||document.hidden)return;
-   clearSession();
+   clearSession(true);
    const token=generation;
    if(Boarding.archive)return closed();
    me=fleetMemberId(selectedPerson);
@@ -193,12 +201,15 @@ document.addEventListener('handbook-open',()=>{
    }else{
      const {posts:records,...identity}=res;
      account=identity;
+     const openingRoom=el('room').hidden;
      show('join',false);show('room',true);show('bar',true);
-     el('online').textContent='在線旅伴 '+res.online+' 人 ›';
+     if(openingRoom)resizeDraft();
+     setText(el('online'),'在線旅伴 '+res.online+' 人 ›');
      el('online').setAttribute('aria-label','查看在線旅伴，共 '+res.online+' 人');
-     el('me').textContent=(trial?'測試 · ':'')+names.get(me)+'｜'+car(res.vehicle,res.stage);
+     el('me').dataset.vehicle=res.vehicle;
+     setText(el('me'),(trial?'測試 · ':'')+names.get(me)+'｜'+car(res.vehicle,res.stage));
      render(records||[]);
-     if(picked==='me')details();
+     if(picked==='me'&&el('options').dataset.roster!==rosterKey())details();
    }
    sync.connect(res.channel);
    nextRead=Date.now()+(visible()?11500:connected?44000:14000);
@@ -211,7 +222,8 @@ document.addEventListener('handbook-open',()=>{
    reading=true;const token=generation,showing=visible();
    lastRead=Date.now();nextRead=Infinity;
    try{
-     const r=await rpc(showing?'read':'watch');
+     const through=showing&&posts.length?posts[posts.length-1][0]:null;
+     const r=await rpc(showing?'read':'watch',through?{through}:{});
      if(token!==generation)return;
      if(showing!==visible()){queued=true;return;}
      if(r.now)skew=Date.parse(r.now)-(lastRead+Date.now())/2;
@@ -233,7 +245,7 @@ document.addEventListener('handbook-open',()=>{
        lockedScreen({phase:'confirm'});return;
      }
      const sec=Math.ceil((Math.min(closing,(current+1)*600000)-t)/1000);
-     el('time').textContent=[Math.floor(sec/60),sec%60].map(i=>String(i).padStart(2,'0')).join(':');
+     setText(el('time'),[Math.floor(sec/60),sec%60].map(i=>String(i).padStart(2,'0')).join(':'));
      el('count').classList.toggle('soon',sec<=30);
    }
    if(Date.now()>=nextRead&&navigator.onLine&&(active||dialog.open||!Boarding.archive))refresh();
@@ -244,21 +256,23 @@ function openPanel(mode,title){
    dialog.querySelector('[data-opt="'+mode+'"]')?.setAttribute('aria-expanded','true');
    box.scrollTop=0;return box;
  }
+ const rosterKey=()=>[account.stage,...(account.onlineIds||[])].join(',');
  function details(){
    if(!account)return;
    const y=el('options').scrollTop;
    const box=openPanel('me','正在聊天的旅伴 · '+account.online+' 人');
+   box.dataset.roster=rosterKey();
    for(const id of account.onlineIds||[]){
      const person=names.get(id);
      const ride=rideFor(person,rideStages[account.stage].key);
-     box.append(element('span','wc-vehicle '+ride.vehicle,person+' · '+ride.driver+'車'));
+     box.append(vehicleTag(person,ride.vehicle,ride.driver+'車'));
    }
    box.scrollTop=y;
  }
  function choose(mode){
    if(picked===mode)return hidePanel();
    if(mode==='me')return details();
-   input.blur();
+   if(document.activeElement===input && mode==='stickers')input.blur();
    if(mode==='quick'){
      const box=openPanel(mode,'想說什麼？');
      let id=0;
@@ -306,6 +320,7 @@ function openPanel(mode,title){
      const result=votes.find(a=>a[1]===j+1),qty=result?.[2]||0;
      const pct=sum?Math.round(qty*100/sum):0;
      const b=button('',()=>write('vote',{id,value:j+1}),result?.[3]?'wc-picked':'');
+     if(i===0)b.dataset.vehicle=polls[i][1][j];
      b.style.setProperty('--pct',pct+'%');b.setAttribute('aria-pressed',String(!!result?.[3]));
      b.append(element('span','',(result?.[3]?'✓ ':'')+opt),element('small','',qty+' 票 · '+pct+'%'));
      box.append(b);
@@ -316,11 +331,9 @@ function openPanel(mode,title){
    const row=element('article','wc-row'+(sender===me?' own':''));
    row.id='wc-'+id;
    const tag=element('div','wc-tag');
-   tag.append(element('strong','',names.get(sender)),element('span','wc-vehicle '+vehicle,car(vehicle,stage)),
+   tag.append(element('strong','',names.get(sender)),vehicleTag('',vehicle,car(vehicle,stage)),
      element('time','',format.format(new Date(sent))));
-   const prior=list[i-1];
-   if(prior && prior[1]===sender && prior[2]===stage && prior[3]===vehicle &&
-      Math.floor(Date.parse(sent)/60000)===Math.floor(Date.parse(prior[4])/60000)){
+   if(grouped(list[i],list[i-1])){
      row.classList.add('continuation');tag.classList.add('sr-only');
    }
    row.append(tag);
@@ -352,24 +365,57 @@ function openPanel(mode,title){
    box.append(art(2),element('b','','這一輪，誰先開口？'),element('p','','選句快捷語，或送張貼圖打招呼！'));
    feed.append(box);
  }
- function endScroll(){feed.scrollTop=feed.scrollHeight;el('bottom').textContent='最新訊息 ↓';show('bottom',false);}
- const atBottom=()=>feed.scrollHeight-feed.scrollTop-feed.clientHeight<60;
- function render(list){
-   const oldIds=new Set(posts.map(p=>p[0])),added=list.filter(p=>!oldIds.has(p[0]));
-   const stick=!stable||atBottom()||added.some(p=>p[1]===me);
-   if(!stable||JSON.stringify(list)!==JSON.stringify(posts)){
-     const y=feed.scrollTop,items=document.createDocumentFragment();
+ function endScroll(){
+   follow=true;feed.scrollTop=feed.scrollHeight;setText(el('bottom'),'最新訊息 ↓');show('bottom',false);
+ }
+ const atBottom=()=>feed.scrollHeight-feed.scrollTop-feed.clientHeight<45;
+ const grouped=(p,prev)=>!!prev&&prev[1]===p[1]&&prev[2]===p[2]&&prev[3]===p[3]&&
+   Math.floor(Date.parse(prev[4])/60000)===Math.floor(Date.parse(p[4])/60000);
+ // The server sends [id,tally] for immutable posts the browser already has.
+ // A full snapshot still works after reconnection or a server rollback.
+ function render(records){
+   const old=new Map(posts.map(p=>[p[0],p]));
+   const list=records.map(row=>{
+     const cached=old.get(row[0]);
+     if(row.length!==2)return row;
+     if(!cached)return null;
+     return JSON.stringify(row[1])===JSON.stringify(cached[7])?cached:[...cached.slice(0,7),row[1]];
+   });
+   if(list.includes(null)){posts=[];stable=false;schedule();return;}
+   const added=list.filter(p=>!old.has(p[0]));
+   const dirty=list.some((p,i)=>p!==posts[i]&&JSON.stringify(p)!==JSON.stringify(posts[i]));
+   if(!stable||list.length!==posts.length||dirty){
+     const y=feed.scrollTop,stick=follow||atBottom();
      const anchor=!stick&&Array.from(feed.children).find(item=>item.id&&item.offsetTop+item.offsetHeight>y);
      const dy=anchor?anchor.offsetTop-y:0;
-     const intro=element('div','wc-guide');
-     intro.append(element('strong','','駕駛請專心開車，聊天交給可愛的乘客們！'),
-       element('span','','悄悄話每 10 分鐘自動清除，但仍請尊重彼此，因為其他旅伴可能截圖留存。'));
-     items.append(intro,...list.map(card));feed.replaceChildren(items);
+     let intro=feed.querySelector('.wc-guide');
+     if(!intro){
+       intro=element('div','wc-guide');
+       intro.append(element('strong','','駕駛請專心開車，聊天交給可愛的乘客們！'),
+         element('span','','悄悄話每 10 分鐘自動清除，但仍請尊重彼此，因為其他旅伴可能截圖留存。'));
+       feed.prepend(intro);
+     }
+     const ids=new Set(list.map(p=>p[0]));
+     for(const id of old.keys())if(!ids.has(id))byId('wc-'+id)?.remove();
+     feed.querySelector('.wc-empty')?.remove();
+     let before=intro.nextElementSibling;
+     list.forEach((p,i)=>{
+       const prior=old.get(p[0]);
+       let row=byId('wc-'+p[0]);
+       if(!row)row=card(p,i,list);
+       else if(row.classList.contains('continuation')!==grouped(p,list[i-1])||
+               (p!==prior&&JSON.stringify(p)!==JSON.stringify(prior))){
+         const fresh=card(p,i,list);
+         row.replaceChildren(...fresh.childNodes);row.className=fresh.className;
+       }
+       if(row!==before)feed.insertBefore(row,before);
+       before=row.nextElementSibling;
+     });
      if(!list.length)emptyFeed();
      if(stick)endScroll();else{
        const keep=anchor&&byId(anchor.id);
        feed.scrollTop=keep?keep.offsetTop-dy:y;
-       if(added.length)el('bottom').textContent='有新訊息 ↓';
+       if(added.length)setText(el('bottom'),'有新訊息 ↓');
        show('bottom',!atBottom());
      }
      el('tools').querySelector('[data-opt="poll"]').lastChild.textContent=list.some(p=>p[5]==='poll')?'看投票':'投票';
@@ -389,6 +435,7 @@ function openPanel(mode,title){
    if(failPacket){note('請先重送或取消上一則。');return;}
    const id=crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),
      (n,i)=>([4,6,8,10].includes(i)?'-':'')+n.toString(16).padStart(2,'0')).join('');
+   if(kind==='say')sentRevision=revision;
    write('post',{id,kind,body});
  }
  async function write(op,args){
@@ -410,7 +457,9 @@ function openPanel(mode,title){
      }
      if(op==='post'){
        failure(null);
-       if(args.kind==='say'&&input.value.trim()===args.body){input.value='';show('length',false);}
+       if(args.kind==='say'&&!compose&&revision===sentRevision&&input.value.trim()===args.body){
+         input.value='';resizeDraft();
+       }
      }
      schedule();
    }catch{
@@ -424,21 +473,46 @@ function openPanel(mode,title){
  el('hide').onclick=hidePanel;
  el('online').onclick=()=>choose('me');
  el('bottom').onclick=endScroll;
- feed.onscroll=()=>show('bottom',!atBottom());
- let imeEnd=-Infinity;
- input.addEventListener('compositionstart',()=>{compose=true;});
- input.addEventListener('compositionend',()=>{compose=false;imeEnd=performance.now();});
+ feed.onscroll=()=>{
+   if(!visible()||!feed.clientHeight)return;
+   follow=atBottom();show('bottom',!follow);
+ };
+ // Text lives in the same textarea for the lifetime of the room. Do not
+ // change its value while a candidate is selected or an earlier send awaits ACK.
+ let imeEnd=-Infinity,sizeFrame=0;
+ const nativeSizing=CSS.supports('field-sizing','content');
+ function resizeDraft(){
+   const n=[...input.value].length;
+   show('length',n>=160);
+   if(n>=160)setText(el('length'),n+'/200');
+   if(nativeSizing||sizeFrame)return;
+   sizeFrame=requestAnimationFrame(()=>{
+     sizeFrame=0;
+     if(!visible())return;
+     input.style.height='auto';
+     input.style.height=(input.scrollHeight+2)+'px';
+   });
+ }
+ input.addEventListener('compositionstart',()=>{compose=true;revision++;});
+ input.addEventListener('compositionend',()=>{compose=false;imeEnd=performance.now();resizeDraft();});
  input.onkeydown=e=>{
    if(e.key!=='Enter'||e.isComposing||compose||e.keyCode===229)return;
-   e.preventDefault();if(!e.repeat&&performance.now()-imeEnd>90)post('say',input.value);
+   if(performance.now()-imeEnd<100){e.preventDefault();return;}
+   // Touch keyboards use Return for a new line. Desktop also supports Shift+Enter.
+   if(e.shiftKey||matchMedia('(pointer:coarse)').matches)return;
+   e.preventDefault();
+   if(!e.repeat)post('say',input.value);
  };
- input.oninput=()=>{
-   const n=[...input.value].length;
-   el('length').textContent=n+'/200';show('length',n>=160);
- };
- input.onfocus=()=>{hidePanel();setTimeout(endScroll,180);};
+ input.oninput=()=>{revision++;resizeDraft();};
+ input.onfocus=()=>{hidePanel();layout();};
+ input.onblur=()=>layout();
  el('form').onsubmit=e=>e.preventDefault();
- el('send').type='button';el('send').onclick=()=>{if(!compose)post('say',input.value);};
+ const send=el('send');
+ send.type='button';
+ send.addEventListener('pointerdown',e=>{
+   if(document.activeElement===input)e.preventDefault();
+ });
+ send.onclick=()=>{if(!compose)post('say',input.value);};
  el('send').append(art('send','icon'));
  el('logo').append(art(2));el('hero').append(art(1));
  for(const [mode,id] of [['quick','face'],['topic','gift'],['poll','vote'],['stickers',3]]){
@@ -449,21 +523,44 @@ function openPanel(mode,title){
    const fold=!el('chips').hidden;show('chips',!fold);el('fold').textContent=fold?'展開':'收合';
    el('fold').setAttribute('aria-expanded',String(!fold));el('fold').setAttribute('aria-label',fold?'展開快捷語':'收合快捷語');
  };
- function layout(){
+ // Safari may pan the visual viewport without resizing the layout viewport.
+ // Update both coordinates in a single frame and keep page scroll independent.
+ const root=document.documentElement;
+ let pageY=0,layoutFrame=0,unobscured=0;
+ function fitViewport(){
+   layoutFrame=0;
    if(!dialog.open)return;
-   const vv=window.visualViewport, follow=atBottom()||document.activeElement===input;
-   dialog.style.setProperty('--chat-h',(vv?.height||innerHeight)+'px');
-   dialog.style.setProperty('--chat-y',(vv?.offsetTop||0)+'px');
-   dialog.classList.toggle('wc-small-screen',(vv?.height||innerHeight)<540);
-   if(follow)requestAnimationFrame(endScroll);
+   const vv=window.visualViewport;
+   const height=Math.round(vv?.height||innerHeight);
+   const top=Math.max(0,Math.round(vv?.offsetTop||0));
+   const typing=document.activeElement===input;
+   if(!typing && innerHeight-height<80)unobscured=innerHeight;
+   const keyboard=Math.max(innerHeight,unobscured)-height>95 && (typing||innerHeight-height>95);
+   dialog.style.setProperty('--chat-h',height+'px');
+   dialog.style.setProperty('--chat-y',top+'px');
+   dialog.classList.toggle('wc-small-screen',height<540);
+   dialog.classList.toggle('wc-keyboard',keyboard);
+   if(keyboard&&picked&&typing)hidePanel();
  }
+ function layout(){
+   if(!layoutFrame&&dialog.open)layoutFrame=requestAnimationFrame(fitViewport);
+ }
+ if(window.ResizeObserver)new ResizeObserver(()=>{
+   if(visible()&&follow&&feed.clientHeight)feed.scrollTop=feed.scrollHeight;
+ }).observe(feed);
  function launch(){
    if(dialog.open||locked)return;
-   audioReady();dialog.showModal();layout();mark(0);startSession(true);
+   pageY=window.scrollY;unobscured=innerHeight;
+   root.style.setProperty('--chat-page-y',-pageY+'px');
+   root.classList.add('chat-open');
+   audioReady();dialog.showModal();fitViewport();mark(0);startSession(true);
  }
  function dismiss(){
    if(!dialog.open)return;
-   leave();dialog.close();hidePanel();input.blur();
+   leave();dialog.close();hidePanel();
+   root.classList.remove('chat-open');
+   root.style.removeProperty('--chat-page-y');
+   window.scrollTo({top:pageY,behavior:'instant'});
    account=null;posts=[];stable=false;feed.replaceChildren();el('effect').replaceChildren();show('toast',false);
    show('room',false);show('bar',false);show('join',true);
    if(active)schedule();
@@ -477,7 +574,7 @@ function openPanel(mode,title){
  document.addEventListener('handbook-lock',()=>{
    locked=true;dismiss();clearSession();previousRead=null;clearInterval(onlineTimer);
  });
- byId('fleet-dialog').addEventListener('close',()=>{if(!dialog.open){clearSession();startSession();}});
+ byId('fleet-dialog').addEventListener('close',()=>{if(!dialog.open)startSession();});
  window.addEventListener('offline',()=>{disconnect();offline=true;status();});
  window.addEventListener('online',()=>{stable=false;clock();refresh();});
  function suspend(){
@@ -486,7 +583,7 @@ function openPanel(mode,title){
  }
  function resume(){
    if(document.hidden||locked)return;
-   clock();
+   layout();clock();
    if(active){if(dialog.open)loginScreen('正在同步最新悄悄話…');refresh();}
    else startSession();
  }
@@ -496,7 +593,7 @@ function openPanel(mode,title){
  window.visualViewport?.addEventListener('resize',layout);
  window.visualViewport?.addEventListener('scroll',layout);
  window.addEventListener('resize',layout);
- onlineTimer=setInterval(clock,250);
+ onlineTimer=setInterval(clock,500);
  startSession();
 },{once:true});
 })();

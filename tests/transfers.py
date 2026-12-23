@@ -4,7 +4,7 @@ from io import BytesIO
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-from entry_flow import before_gift_reminder, enter_handbook, unlock
+from entry_flow import fixture_member, before_gift_reminder, enter_handbook, unlock
 
 
 def check(browser, url, directory):
@@ -17,7 +17,7 @@ def check(browser, url, directory):
     p.on('pageerror', lambda error: errors.append(str(error)))
     p.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)
     p.goto(url)
-    unlock(p)
+    unlock(p,name="雅芳")
     p.evaluate('document.fonts.ready')
 
     def shot(name, loc):
@@ -42,8 +42,7 @@ def check(browser, url, directory):
     expect(card).to_contain_text('雅芳的旅行卡')
     roommates = ['佳淯','霈洵','若茵','雅芳']
     for name,filename in zip(roommates, ['jiayu','peixun','ruoyin','yafang']):
-        search.fill(name)
-        search.press('Enter')
+        fixture_member(p,name)
         expect(card).to_contain_text('3-3 四人房')
         expect(card.locator('dt', has_text='室友').locator('+dd')).to_have_text('、'.join(n for n in roommates if n != name))
         shot(filename,card)
@@ -88,8 +87,7 @@ def check(browser, url, directory):
     expect(loan.locator('a')).to_have_count(0)
     shot('handoff',loan)
     for name,filename in [('鎬宇','haoyu'),('長樂','changle'),('柏致','bozhi'),('宗育','zongyu'),('昱均','yujun'),('嘉駿','jiajun'),('孟穎','mengying'),('哲宇','zheyu'),('德琳','delin')]:
-        search.fill(name)
-        search.press('Enter')
+        fixture_member(p,name)
         if name in ('鎬宇','長樂','柏致','宗育'):
             expect(card).to_contain_text('交接時間')
         else:

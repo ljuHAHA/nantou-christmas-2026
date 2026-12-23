@@ -1,7 +1,7 @@
 'use strict';
 
 // The two random bearer values have different lifetimes. The device survives
-// logout. Only the server can turn a pending session into a member session.
+// logout. Only the server can activate a session after a claim or transfer.
 const Boarding = (() => {
   const key='nantou.travel.v1.boarding', legacy='nantou.travel.v1.whispers.trial';
   const $=id=>document.getElementById(id);
@@ -12,7 +12,7 @@ const Boarding = (() => {
   const name=$('check-name'), pin=$('check-host'), form=$('check-form'), submit=$('check-go');
   const note=$('check-status'), again=$('check-again'), santa=$('check-santa');
   const picture=santa.getAttribute('href').split('#')[0];
-  let session=get(), identity, member, ready, revoke, timer, working=false, replacing=false, waiting=false, enrolling=false;
+  let session=get(), identity, member, ready, revoke, timer, working=false, confirming=false, replacing=false, waiting=false, enrolling=false;
   function store(v) {
     localStorage.setItem(key,JSON.stringify(v));
     session=v;
@@ -48,7 +48,7 @@ const Boarding = (() => {
     note.textContent=text;
   }
   function resetName(){
-    member=null;replacing=waiting=false;
+    member=null;confirming=replacing=waiting=false;
     name.disabled=name.hidden=false;pin.disabled=pin.hidden=true;pin.value='';
     submit.hidden=false;submit.textContent='找到我的旅伴';
     $('check-title').textContent='你是哪位小組出遊旅伴呢？';
@@ -82,7 +82,7 @@ const Boarding = (() => {
     show();waiting=true;enrolling=false; member=v.member;
     name.hidden=pin.hidden=submit.hidden=true;
     $('check-title').textContent=names.get(member)+'，等佳淯確認囉！';
-    $('check-help').textContent=(v.replace?'換機':'報到')+'識別碼';
+    $('check-help').textContent='換機識別碼';
     message(v.tag.slice(0,8).toUpperCase(),11);
     again.textContent='取消申請';
     const hint=document.createElement('small');
@@ -125,22 +125,31 @@ const Boarding = (() => {
     }
     working=submit.disabled=true;
     try{
-      const attempt=call('login',{member,pin:pin.value,replace:replacing});
+      name.disabled=true;
+      const attempt=call('login',{member,pin:pin.value,confirm:confirming,replace:replacing});
       pin.value='';
       const v=await attempt;
       if(v.phase==='in'||v.phase==='pending')store(session);
       if(v.phase==='in' && names.has(v.member))return open(v);
       if(v.phase==='pending')return pending(v);
+      if(v.phase==='confirm' && v.member===member && pin.hidden){
+        confirming=true;name.hidden=true;
+        $('check-title').textContent='確定你是'+names.get(member)+'嗎？';
+        $('check-help').replaceChildren('確認後將綁定此裝置，',document.createElement('br'),'請不要使用其他旅伴的名字唷！');
+        submit.textContent='沒錯，就是我！';again.textContent='重新輸入';
+        message('',2);return;
+      }
       if(v.error==='taken'){
-        replacing=true;name.disabled=true;
-        submit.textContent='這是我，申請更換裝置';again.textContent='重新輸入姓名';
-        message('這位小組旅伴已經報到囉！請輸入自己的名字。',10);
-        if(!pin.hidden)$('check-help').textContent='換機請再輸入主辦人 PIN，並用原手機核准。';
+        confirming=false;replacing=true;name.hidden=true;
+        $('check-title').textContent='這位小組旅伴已經報到啦！';
+        $('check-help').textContent='如果你換手機了，請向佳淯申請重新綁定。';
+        submit.textContent='申請更換裝置';again.textContent='重新輸入姓名';
+        message(pin.hidden?'':'換機請再輸入主辦人 PIN，並用原手機核准。',10);
         return;
       }
       if(v.error==='pin'){message('主辦人 PIN 不正確，請再確認。');pin.focus();return;}
       resetName();
-      message(({device:'這部裝置已綁定其他旅伴。請用自己的裝置報到。',ticket:'報到時間已過，請回到通關畫面。',
+      message(({device:'這部裝置已綁定其他旅伴。若誤綁，請先聯絡佳淯解除綁定。',ticket:'報到時間已過，請回到通關畫面。',
         limit:'嘗試次數已達上限，請等 10 分鐘再試。'})[v.error]||'請回到通關畫面重新報到。');
     }catch{resetName();message('連線中斷，請重新整理確認報到結果。');}
     finally{working=submit.disabled=false;}
@@ -150,7 +159,7 @@ const Boarding = (() => {
     if(waiting){
       try{if((await call('cancel')).phase!=='out')return check();}
       catch{message('連線中斷，請重新整理確認申請狀態。');return;}
-    }else if(member){resetName();name.select();return;}
+    }else if(member){resetName();name.focus();name.select();return;}
     clear();location.reload();
   };
   window.addEventListener('storage',e=>{
@@ -191,7 +200,7 @@ document.addEventListener('handbook-open',()=>{
       line.append(...actions);out.append(line);
     };
     out.append(button('更新狀態','read'));
-    title('待核對 · '+v.pending.length);
+    title('換機申請 · '+v.pending.length);
     if(v.pending.length)out.append(element('p','','請當面或私訊本人核對識別碼，再核准裝置。'));
     for(const {id,tag,replace} of v.pending){
       const label=names.get(id)+' · '+tag.slice(0,8).toUpperCase();
@@ -211,10 +220,11 @@ document.addEventListener('handbook-open',()=>{
       b.disabled=!available;
       row(label+' · 至 '+until,b);
     }
-    title('已綁定 '+v.roster.filter(x=>x.bound).length+' / '+v.roster.length+' · 在線 '+v.roster.filter(x=>x.online).length);
+    const count=v.roster.filter(x=>x.bound).length;
+    title('已報到 '+count+' · 尚未報到 '+(v.roster.length-count)+' · 在線 '+v.roster.filter(x=>x.online).length);
     for(const {id,bound,online} of v.roster){
       const label=names.get(id);
-      const unbind=button('解除綁定','unbind',{target:id},'解除 '+label+' 的裝置並撤銷登入權限？','warn');
+      const unbind=button('解除綁定','unbind',{target:id},'解除 '+label+' 的裝置並撤銷登入權限？下次報到需再核准換機。','warn');
       row(label+' · '+(online?'在線':bound?'已綁定':'尚未報到'),...(bound&&label!==Boarding.name?[unbind]:[]));
     }
     title('悄悄話 · '+(!v.room?'未開放':v.posts.length+' 則'));
