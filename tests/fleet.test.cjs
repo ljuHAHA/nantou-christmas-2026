@@ -49,3 +49,11 @@ test('all 20 names match their three server-enforced vehicle assignments',()=>{
   const generated=require('node:child_process').execFileSync(process.execPath,['tools/fleet-roster.cjs'],{encoding:'utf8'});
   assert.ok(sql.includes(generated));
 });
+test('報到及查詢共用 20 個唯一身分，別名和空白不增加組員',()=>{
+  assert.equal(run("memberNames.length"),20);
+  assert.equal(run("new Set(memberNames.map(fleetMemberId)).size"),20);
+  assert.equal(run("memberNames.every(n=>canonicalName(' '+n+' ' )===n)"),true);
+  assert.equal(run("canonicalName(' 宜嫻 ')"),'小嫻');
+  assert.equal(run("fleetMemberId('宜嫻')===fleetMemberId('小嫻')"),true);
+  assert.equal(run("fleetMemberId('佳淯')"),658652);
+});

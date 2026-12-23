@@ -24,8 +24,8 @@ def test_map(browser, url):
     unlock(page)
     page.evaluate('''() => {
       FleetSync.prototype.connect=()=>{};
-      FleetSync.prototype.request=async(device,op,data)=>({
-        level:'view', stage:data.stage, scope:'test', vehicle:'pine',
+      FleetSync.prototype.request=async(op,data)=>({
+        level:'view', stage:window.nextStage??data.stage, scope:'test', vehicle:'pine',
         phase:'open',now:'2026-12-25T09:01:00+08:00',closes:'2026-12-27T00:00:00+08:00',
         cars:memberAssignments.rides.map(r=>({
           id:r.vehicle, fixed_at:new Date(Date.parse('2026-12-25T09:01:00+08:00')-window.age).toISOString(),
@@ -35,12 +35,11 @@ def test_map(browser, url):
       window.age=0;
     }''')
     page.locator('.fleet-link').click()
-    page.locator('#fl-name').fill('佳淯')
-    page.locator('#fl-name').press('Enter')
-    expect(page.locator('#fl-friends')).to_have_text('同車旅伴　若茵、小嫻')
+    expect(page.locator('#fl-friends')).to_have_text('同車旅伴　佳淯、若茵')
     expect(page.locator('.fl-mark')).to_have_count(5)
-    page.locator('#fl-stage').select_option('2')
-    page.locator('#fl-confirm').click()
+    assert page.locator('#fl-stage').is_disabled()
+    page.evaluate('window.nextStage=2')
+    page.locator('#fl-refresh').click()
     expect(page.locator('#fl-cars .fl-carhead').nth(2)).to_contain_text('長樂車')
     for width in (320,375,390,430,768,1200):
         page.set_viewport_size({'width':width,'height':844})

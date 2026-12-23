@@ -12,19 +12,8 @@ class FleetSync {
       (b,i)=>([4,6,8,10].includes(i)?'-':'')+b.toString(16).padStart(2,'0')).join('');
   }
 
-  async request(device, op, data) {
-    const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), 11000);
-    try {
-      const response = await fetch('https://' + FleetSync.host + '/rest/v1/rpc/trip_fleet', {
-        method:'POST', headers:{'Content-Type':'application/json', apikey:FleetSync.key},
-        body: JSON.stringify({device, op, data:{...data,tab:this.tab}}),
-        referrerPolicy:'no-referrer', cache:'no-store', credentials:'omit', redirect:'error',
-        signal:abort.signal, keepalive:op === 'stop' || op === 'logout'
-      });
-      if (!response.ok) throw Error('sync');
-      return await response.json();
-    } finally { clearTimeout(timer); }
+  request(op, data) {
+    return Boarding.call('fleet', {...data, what:op, tab:this.tab});
   }
 
   // Supabase Realtime protocol v1. A broadcast is only a hint to re-read over

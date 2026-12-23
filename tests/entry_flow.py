@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-PIN = '1425'
+PIN = '1234'  # Fixture only. Do not use live credentials in tests.
 KEY = 'nantou.travel.entry'
 WEEK = 7 * 24 * 60 * 60 * 1000
 SIZES = [(320, 568), (375, 667), (390, 844), (430, 932), (768, 1024), (1200, 900)]
@@ -24,13 +24,49 @@ def enter_handbook(page):
         reminder.wait_for(state='hidden')
 
 
-def unlock(page, mode='auto', dismiss=True):
+def mock_gate(page, name='小嫻', chat=None):
+    """Keep browser regression fixtures completely separate from live sessions."""
+    context=page.context
+    if getattr(context, '_boarding_fixture', None):
+        return context._boarding_fixture
+    state={'member':sum(ord(c)*(31**i) for i,c in enumerate(reversed(name))), 'active':False}
+    context._boarding_fixture=state
+    def respond(route):
+        headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'}
+        if route.request.method=='OPTIONS':
+            return route.fulfill(status=204,headers=headers)
+        req=route.request.post_data_json
+        op=req['op']
+        if op=='chat' and chat:
+            return chat(route)
+        reply=dict(error='revoked')
+        if op=='pin':
+            reply=dict(phase='name') if req['data']['pin']==PIN else dict(error='pin')
+        elif op in ('login','status'):
+            if op=='login':
+                state['active']=req['data']['member']==state['member']
+            if state['active']:
+                reply=dict(phase='in',member=state['member'],stage=0,host=False)
+        elif op=='logout':
+            state['active']=False
+            reply=dict(phase='out')
+        elif op=='chat':
+            reply=dict(phase='closed',now='2026-12-24T23:30:00+08:00')
+        route.fulfill(json=reply,headers=headers)
+    context.route('**/rest/v1/rpc/trip_gate',respond)
+    return state
+
+
+def unlock(page, mode='auto', dismiss=True, name='小嫻', chat=None):
+    mock_gate(page,name,chat)
     field = page.locator('#entry-pin')
     field.fill(PIN)
     if mode == 'keyboard':
         field.press('Enter')
     elif mode == 'button':
-        page.locator('.entry-submit').click()
+        page.locator('#pin-form .entry-submit').click()
+    page.locator('#check-name').fill(name)
+    page.locator('#check-go').click()
     if dismiss:
         enter_handbook(page)
     else:
@@ -39,7 +75,7 @@ def unlock(page, mode='auto', dismiss=True):
 
 def dimensions(page):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    for selector in ['#entry-title', '#entry-feedback', '.pin-grid', '.entry-submit']:
+    for selector in ['#entry-title', '#entry-feedback', '.pin-grid', '#pin-form .entry-submit']:
         box = page.locator(selector).bounding_box()
         assert box and box['x'] >= 0 and box['x'] + box['width'] <= page.viewport_size['width'] + 1, selector
     assert page.locator('#entry-pin').evaluate("e=>parseFloat(getComputedStyle(e).fontSize)>=16")
@@ -62,10 +98,11 @@ def visual_flow(browser, args, size):
     page.on('pageerror', lambda exc: page_errors.append(str(exc)))
     page.on('console', lambda msg: console_errors.append(msg.text) if msg.type=='error' else None)
     page.on('request', lambda req: network.append(req.url))
+    mock_gate(page)
     page.goto(args.url+'#members')
     page.locator('#pin-form').wait_for()
     assert page.locator('#members,#bottom-nav,#meet-time').count()==0
-    assert not any(x in url for url in network for x in ['member-data','app.js','park.js','leaflet','open-meteo','openstreetmap','project-osrm'])
+    assert not any(x in url for url in network for x in ['app.js','park.js','leaflet','open-meteo','openstreetmap','project-osrm'])
     assert PIN not in page.locator('body').inner_text() and '耶穌愛我' not in page.locator('body').inner_text()
     field = page.locator('#entry-pin')
     assert field.get_attribute('inputmode')=='numeric'
@@ -77,7 +114,7 @@ def visual_flow(browser, args, size):
     photo('invitation')
     field.fill('a!'); assert field.input_value()==''
     field.fill('123'); field.press('Backspace')
-    assert field.input_value()=='12' and page.locator('.entry-submit').is_disabled()
+    assert field.input_value()=='12' and page.locator('#pin-form .entry-submit').is_disabled()
     field.press('Enter'); assert page.locator('#entry').get_attribute('data-state')=='idle'
     page.locator('#pin-reveal').click()
     assert field.get_attribute('type')=='text' and page.locator('.pin-slots').inner_text().replace('\n','')=='12'
@@ -97,12 +134,18 @@ def visual_flow(browser, args, size):
     field.evaluate("""(e, pin) => { const event=new Event('paste',{bubbles:true,cancelable:true});
       Object.defineProperty(event,'clipboardData',{value:{getData:()=>pin}}); e.dispatchEvent(event); }""", PIN)
     if w==375: field.press('Enter')
-    elif w==320: page.locator('.entry-submit').click()
+    elif w==320: page.locator('#pin-form .entry-submit').click()
     if w in (320,375): page.clock.resume()
     page.locator('.entry-success').wait_for()
-    assert page.locator('.entry-success').inner_text().splitlines()==['通關成功！','原來是你呀！','歡迎加入「湘涵小組・聖誕去旅行」！','耶穌愛我，1425']
+    assert page.locator('.entry-success').inner_text().splitlines()==['通關成功！','原來是你呀！','歡迎加入「湘涵小組・聖誕去旅行」！']
     page.wait_for_timeout(180); photo('welcome')
+    page.locator('#check-name').fill('無此姓名')
+    page.locator('#check-go').click()
+    assert '找不到你耶' in page.locator('#check-status').inner_text()
+    page.locator('#check-name').fill('  宜嫻  ')
+    page.locator('#check-go').click()
     enter_handbook(page)
+    assert '小嫻的旅行卡' in page.locator('#personal-card').inner_text()
     assert page.url.endswith('#members')
     page.wait_for_function("Math.abs(document.getElementById('members').getBoundingClientRect().top)<innerHeight")
     assert page.locator('#handbook .masthead').count()==1
@@ -120,36 +163,40 @@ def sessions(browser,args):
     for path in ['', 'index.html#itinerary','#map','#lookup-rides','#lookup-rooms','#packing']:
         p.goto(args.url+path); assert p.locator('#entry').is_visible() and p.locator('#handbook').is_hidden()
     assert p.locator('.entry-santa').evaluate("e=>getComputedStyle(e).animationName")=='none'
+    fixture=mock_gate(p)
     unlock(p)
     p.locator('#packing[open]').wait_for()
     p.locator('#member-search').fill('長樂');p.locator('#member-search').press('Enter')
     p.locator('[data-item=gift]').check()
     p.reload();enter_handbook(p)
-    assert p.locator('#gift-ready').is_checked() and '長樂' in p.locator('#personal-card').inner_text()
+    assert p.locator('#gift-ready').is_checked() and '小嫻' in p.locator('#personal-card').inner_text()
     other=ctx.new_page();other.clock.install(time=datetime.fromisoformat('2026-12-03T14:01:00+08:00'))
     other.goto(args.url+'#lookup-rooms');enter_handbook(other)
     assert other.locator('#lookup-rooms').get_attribute('aria-expanded')=='true'
     panel(p,'繼續留在這裡');assert p.locator('#handbook').is_visible()
     panel(p,'確認登出');p.locator('#entry-pin').wait_for();other.locator('#entry-pin').wait_for()
     assert p.evaluate('(key)=>localStorage.getItem(key)', KEY) is None
-    unlock(p,'keyboard');assert p.locator('#gift-ready').is_checked() and '長樂' in p.locator('#personal-card').inner_text()
+    unlock(p,'keyboard');assert p.locator('#gift-ready').is_checked() and '小嫻' in p.locator('#personal-card').inner_text()
     rec=p.evaluate('(key)=>JSON.parse(localStorage.getItem(key))',KEY)
-    p.clock.fast_forward(WEEK+1000)
+    fixture['active']=False
+    p.clock.fast_forward(25000)
     p.locator('#entry-pin').wait_for()
     assert not p.locator('#handbook').is_visible()
     for bad in ['oops','null',json.dumps({'version':99,'issuedAt':rec['issuedAt'],'expiresAt':rec['expiresAt']}),
                 json.dumps({'version':1,'issuedAt':'x','expiresAt':rec['expiresAt']}),
                 json.dumps({'version':1,'issuedAt':1,'expiresAt':9999999999999})]:
         p.evaluate('([k,v])=>localStorage.setItem(k,v)',[KEY,bad]);p.reload()
-        assert p.locator('#entry-pin').is_visible() and p.evaluate('(key)=>localStorage.getItem(key)',KEY) is None
+        p.wait_for_timeout(200)
+        assert p.locator('#entry-pin').is_visible() and not p.locator('#handbook').is_visible()
     ctx.close()
     ctx=browser.new_context(service_workers='block',ignore_https_errors=True)
     ctx.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new Error('storage unavailable')}})")
     p=ctx.new_page();before_gift_reminder(p);p.route('**/assets/christmas/**',lambda r:r.abort())
-    p.goto(args.url+'index.html#lookup-rides');unlock(p)
-    assert p.locator('#lookup-rides').get_attribute('aria-expanded')=='true'
-    assert p.locator('.member-card').count()==5
-    p.reload();assert p.locator('#entry-pin').is_visible()
+    mock_gate(p)
+    p.goto(args.url+'index.html#lookup-rides')
+    p.locator('#entry-pin').fill(PIN)
+    p.locator('#entry-feedback').get_by_text('請允許瀏覽器儲存裝置資料。').wait_for()
+    assert not p.locator('#handbook').is_visible()
     ctx.close()
     print(args.engine,'logout, second tab, expiry, invalid records, blocked storage and art, saved checklist OK',flush=True)
 

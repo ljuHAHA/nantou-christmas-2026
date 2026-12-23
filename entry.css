@@ -110,3 +110,23 @@ body.at-entry {padding:0;background:var(--paper)}
 @media(prefers-reduced-motion:reduce){
   .entry *, .entry *::after {animation:none!important;transition:none!important}
 }
+.boarding-card{width:min(100%,435px);background:var(--cream);border:1px solid var(--gold);border-radius:var(--radius-card);padding:clamp(20px,5vw,34px);box-shadow:0 16px 40px #49341b10}
+.boarding-card>svg{display:block;margin:0 auto 8px;width:min(138px,21dvh)}
+.boarding-card h1{font-size:clamp(18px,5vw,24px);letter-spacing:.03em;line-height:1.45;margin:0}
+#check-help{margin:8px 0 18px;font-size:15px}
+#check-form input{display:block;padding:13px;width:100%;background:#fffdfa;border:1px solid #bfad8b;border-radius:14px;color:var(--fir);font:inherit;font-size:16px;text-align:center}
+#check-form input:focus{outline:3px solid #a5cdb8;outline-offset:2px}
+#check-status{margin:12px 0;color:var(--wine);font-weight:bold;line-height:1.55}
+#check-status:has(small){font:700 26px/1.5 monospace;letter-spacing:.12em}
+#check-status small{display:block;margin:12px auto;font:500 15px/1.6 sans-serif;color:var(--fir);letter-spacing:normal}
+#check-again{margin-top:14px;font-size:14px}
+#boarding-admin{border:1px solid #d9c69d;border-radius:18px;padding:14px;margin:14px 0;background:#fffaf0;color:var(--pine)}
+#boarding-admin summary{cursor:pointer;font-weight:bold;padding:5px}
+#admin-note{font-size:14px;color:var(--berry)}
+#admin-body h3{margin:18px 0 5px}
+#admin-body .admin-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 0;border-top:1px solid #e7decc;font-size:14px}
+.admin-row span{flex:1;min-width:110px;overflow-wrap:anywhere;white-space:pre-line}
+.admin-row button,#admin-body>button{min-height:40px;font-size:14px;background:white;color:var(--pine);padding:7px 11px;border:1px solid #bfd3bc;border-radius:13px}
+.admin-row button:disabled{opacity:.62}
+.admin-row button.active{color:white;background:var(--pine);opacity:1}
+.admin-row button.warn{color:var(--berry);border-color:#dabfb2}

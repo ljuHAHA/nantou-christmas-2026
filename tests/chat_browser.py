@@ -20,7 +20,7 @@ def verify(browser, url):
             return route.fulfill(status=204, headers={'Access-Control-Allow-Origin':'*',
                 'Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'})
         req = route.request.post_data_json
-        op = req['op']
+        op = req['data']['what']
         d = req['data']
         assert not any(k in d for k in ('lat','lng','latitude','longitude','coords','accuracy'))
         if closed:
@@ -35,20 +35,16 @@ def verify(browser, url):
                     response.update(ack=True)
         route.fulfill(json=response, headers={'Access-Control-Allow-Origin':'*'})
 
-    page.route('https://**',lambda route:route.fulfill(json={}, headers={'Access-Control-Allow-Origin':'*'}))
-    page.route('**/rest/v1/rpc/trip_chat',respond)
     page.goto(url)
-    unlock(page)
+    page.route_web_socket('**/realtime/v1/websocket*', lambda ws:None)
+    unlock(page,chat=respond)
     page.evaluate("""()=>{
         FleetSync.prototype.connect=function(){this.change(true)};
         window.calls=0;
         Object.defineProperty(navigator,'geolocation',{value:{
           getCurrentPosition(){window.calls++},watchPosition(){window.calls++}
         }});
-        const n=memberAssignments.rides[0].passengers[0];
-        localRecords.set('convoy.device',{member:fleetMemberId(n),device:'fixture',
-          expires:Date.parse('2026-12-27T00:00:00+08:00')});
-        choosePerson(n);
+
     }""")
     page.locator('#bottom-nav [href="#whispers"]').click()
     field = page.locator('#wc-input')

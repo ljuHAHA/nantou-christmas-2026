@@ -21,15 +21,17 @@
   <link rel="stylesheet" href="./design-system.css?v=8286739aee">
   <link rel="stylesheet" href="./style.css?v=d834d2f4a8">
   <link rel="stylesheet" href="./activities.css?v=c12e8bb605">
-  <link rel="stylesheet" href="./entry.css?v=bfc4562dee">
+  <link rel="stylesheet" href="./entry.css?v=e0a3422d66">
   <link rel="stylesheet" href="./poster.css?v=21085d7b97">
   <link rel="stylesheet" href="./fleet.css?v=d5668cbb78">
-  <script defer src="./fleet-sync.js?v=7476437195"></script>
+  <script defer src="./fleet-sync.js?v=b44510f579"></script>
   <script defer src="./fleet-map.js?v=4eeb563cc4"></script>
-  <script defer src="./fleet.js?v=3f8fe4c7a9"></script>
-  <link rel="stylesheet" href="./whispers.css?v=631fc2fbd6">
-  <script defer src="./whispers.js?v=b5b394cf3d" data-sprite="./assets/christmas/whispers.svg?v=41fbe84a76"></script>
-  <script defer src="./entry.js?v=1a13996f13"></script>
+  <script defer src="./fleet.js?v=3533a3188e"></script>
+  <link rel="stylesheet" href="./whispers.css?v=4b91735a81">
+  <script defer src="./whispers.js?v=1a0e37c255" data-sprite="./assets/christmas/whispers.svg?v=41fbe84a76"></script>
+  <script defer src="./member-data.js?v=99b185d890"></script>
+  <script defer src="./boarding.js?v=106ba33a31"></script>
+  <script defer src="./entry.js?v=05bda82f74"></script>
 </head>
 <body id="top" class="at-entry">
   <main id="entry" class="entry" aria-labelledby="entry-title" data-state="idle">
@@ -82,6 +84,22 @@
         <noscript>請開啟 JavaScript 後重新整理，以輸入通關密語。</noscript>
       </div>
       <blockquote class="entry-verse" lang="en"><span>“We love because</span> <span>he first loved us.”</span><cite>— 1 John 4:19</cite></blockquote>
+    </article>
+  </main>
+  <main id="checkin" class="entry" hidden aria-labelledby="check-title">
+    <img class="entry-bough bough-one" src="./assets/christmas/bough.svg?v=01cff8738a" alt="">
+    <img class="entry-bough bough-two" src="./assets/christmas/bough.svg?v=01cff8738a" alt="">
+    <article class="boarding-card">
+      <svg aria-hidden="true" viewBox="0 0 120 128"><use id="check-santa" href="./assets/christmas/whispers.svg?v=41fbe84a76#s2"/></svg>
+      <h1 id="check-title">你是哪位小組出遊旅伴呢？</h1>
+      <p id="check-help">請輸入你的名字，不用姓氏唷！</p>
+      <form id="check-form">
+        <input id="check-name" aria-label="旅伴名字" maxlength="24" autocomplete="off" placeholder="例如：佳淯、湘涵、柏致" required>
+        <input id="check-host" aria-label="主辦人八位數 PIN" type="password" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{8}" placeholder="主辦人八位數 PIN" disabled hidden required>
+        <p id="check-status" role="status"></p>
+        <button class="entry-submit" id="check-go">找到我的旅伴</button>
+      </form>
+      <button id="check-again" class="plain-action">回到通關畫面</button>
     </article>
   </main>
   <p id="opening-note" role="status" hidden>正在開啟旅行手冊…</p>
@@ -252,6 +270,9 @@
         </section>
         <section class="members" id="members" aria-labelledby="members-title">
           <h2 id="members-title"><svg class="icon"><use href="#i-users"/></svg>我的旅行資訊</h2>
+          <details id="boarding-admin" hidden><summary>主辦人管理中心</summary>
+            <p id="admin-note" role="status"></p><div id="admin-body"></div>
+          </details>
           <form id="person-form" class="inline-form"><label class="sr-only" for="member-search">搜尋組員名字</label><input type="search" id="member-search" placeholder="輸入姓名，查集合、搭車與房間" autocomplete="off" maxlength="60"><button>查詢</button></form>
           <p id="person-message" aria-live="polite"></p><div id="suggestions" aria-label="符合的組員"></div>
           <div id="personal-card" hidden></div>
@@ -364,7 +385,7 @@
     <button id="wc-close" aria-label="關閉悄悄話" autofocus>×</button>
   </header>
   <div id="wc-bar" hidden>
-    <div class="wc-who"><span id="wc-online" role="status"></span><button id="wc-me"></button></div>
+    <div class="wc-who"><button id="wc-online" aria-label="查看在線旅伴"></button><span id="wc-me"></span></div>
     <div id="wc-count"><span>悄悄話消失倒數</span><b id="wc-time">--:--</b></div>
   </div>
   <div id="wc-hint" role="status" hidden></div>
@@ -372,14 +393,6 @@
     <div id="wc-hero"></div>
     <strong id="wc-lead">駕駛請專心開車，聊天交給可愛的乘客們！</strong>
     <p id="wc-state" role="status"></p>
-    <form id="wc-find" hidden>
-      <input id="wc-name" placeholder="輸入自己的名字" aria-label="組員姓名" autocomplete="off" maxlength="15">
-      <button class="wc-go">找我</button>
-    </form><div id="wc-names"></div>
-    <div id="wc-access"></div>
-    <details id="wc-host" hidden><summary>我是測試主辦人</summary>
-      <form id="wc-activate"><input id="wc-code" type="password" placeholder="聊天測試專用憑證" autocomplete="off" maxlength="90" aria-label="聊天測試專用憑證"><button class="wc-go">啟用</button></form>
-    </details>
     <p class="wc-small">悄悄話每 10 分鐘自動清除，但仍請尊重彼此，因為其他旅伴可能截圖留存。</p>
   </div>
   <div id="wc-room" hidden>
@@ -417,24 +430,12 @@
   </header>
   <div class="fl-body">
     <p id="fl-test" hidden role="status">定位測試中 · 12/23 23:59 止</p>
-    <div id="fl-intro">
-      <div class="fl-landscape"><p>嗨！一起<br>準備出發吧</p></div>
-      <form id="fl-search"><label for="fl-name">你的名字</label>
-        <div class="fl-find"><input type="search" id="fl-name" autocomplete="off" maxlength="16" placeholder="輸入姓名，找到你的車"><button class="fl-main">查詢</button></div>
-        <div id="fl-options" aria-live="polite"></div>
-      </form>
-      <p>可自由選擇是否分享位置，查看地圖不需要 GPS。首次使用須由主辦人核准這支手機。</p>
-      <p class="fl-time">正式活動 · 12/25 07:00 至 12/26 23:59</p>
-    </div>
     <section id="fl-person" hidden>
-      <div class="fl-greeting"><h3 id="fl-welcome"></h3><button id="fl-switch">切換組員</button></div>
+      <div class="fl-greeting"><h3 id="fl-welcome"></h3></div>
       <div id="fl-ride">
         <div class="fl-carhead"><span id="fl-car-art"></span><strong id="fl-car-label"></strong></div>
         <p id="fl-driver"></p><p id="fl-friends"></p><p id="fl-special"></p>
-        <div class="fl-route"><label for="fl-stage">行程階段</label><select id="fl-stage"></select></div>
-        <div id="fl-move" hidden><p id="fl-move-text"></p>
-          <div class="fl-actions"><button id="fl-stay">維持原車</button><button class="fl-main" id="fl-confirm">確認已換車</button></div>
-        </div>
+        <div class="fl-route"><label for="fl-stage">行程階段</label><select id="fl-stage" disabled></select></div>
       </div>
       <p id="fl-question">你願意分享車輛位置，<wbr>讓大家知道我們到哪裡了嗎？</p>
       <div id="fl-modes" role="group" aria-label="使用模式">
@@ -444,19 +445,6 @@
     </section>
     <div class="fl-state"><span id="fl-network" role="status"></span><button id="fl-refresh" hidden>重新整理</button></div>
     <p class="fl-feedback" id="fl-notice" role="status" hidden></p>
-    <div id="fl-access" hidden>
-      <strong id="fl-role"></strong><p id="fl-help"></p>
-      <button id="fl-apply" class="fl-main">請主辦人核准這支手機</button>
-      <details id="fl-activate"><summary>我是主辦人</summary>
-        <form id="fl-host"><label for="fl-code">主辦人首次啟用</label>
-        <input type="password" id="fl-code" autocomplete="off" placeholder="貼上私人管理憑證" required>
-        <button class="fl-main">啟用這支手機</button></form>
-      </details>
-    </div>
-    <details id="fl-manage" hidden><summary id="fl-manage-title">核准組員手機</summary>
-      <p>請當面或私訊核對姓名和手機識別字，確認本人後再核准。每份申請有效 10 分鐘。</p>
-      <button id="fl-check">更新申請</button><div id="fl-list"></div>
-    </details>
     <section id="fl-operator" hidden>
       <p id="fl-owner"></p>
       <button id="fl-start" class="fl-main">開始分享位置</button>
@@ -494,7 +482,6 @@
       <div id="fl-cars"></div>
       <p>車程請以導航為準。圖上距離為直線距離，抵達狀態由乘客回報。</p>
     </div>
-    <button id="fl-forget" hidden>登出車隊定位</button>
   </div>
 </dialog>
 <dialog class="menu-reader" id="menu-reader" aria-labelledby="menu-title">
@@ -703,19 +690,18 @@
   </form></dialog>
   <dialog id="logout-dialog" aria-labelledby="logout-question"><form method="dialog">
     <h2 id="logout-question">要先離開我們的聖誕旅行手冊嗎？</h2>
-    <div><button value="stay" autofocus>繼續留在這裡</button><button value="leave">確認登出</button></div>
+    <p>登出會結束這次使用，保留本機的姓名綁定。</p><div><button value="stay" autofocus>繼續留在這裡</button><button value="leave">確認登出</button></div>
   </form></dialog>
   </template>
   <template id="handbook-scripts">
   <script defer src="./trip-data.js?v=b2db22e872"></script>
-  <script defer src="./member-data.js?v=21fcee8614"></script>
-  <script defer src="./guide-data.js?v=44eb0d1ae2"></script>
+  <script defer src="./guide-data.js?v=69cba403b3"></script>
   <script defer src="./travel-core.js?v=82ad542c67"></script>
   <script defer src="./field-guide.js?v=1b0d748202"></script>
   <script defer src="./menu-reader.js?v=ca1d6fb3dc"></script>
   <script defer src="./activities.js?v=32b16af03f"></script>
   <script defer src="./app.js?v=999915fc27"></script>
-  <script defer src="./personal.js?v=0560e08545"></script>
+  <script defer src="./personal.js?v=f0d1f2966c"></script>
   <script defer src="./guide-ui.js?v=2a11ddbd44"></script>
   <script data-optional src="./weather.js?v=04d5060c59"></script>
   <script data-optional src="./assets/christmas/park.js?v=1c3871e366" data-sprite="./assets/christmas/cast.svg?v=1c8ccd158f"></script>

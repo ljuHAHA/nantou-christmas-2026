@@ -6,23 +6,16 @@ document.addEventListener('handbook-open', () => {
   const board = new FleetMap();
   const show = (id, on) => { el(id).hidden = !on; };
   const say = message => { el('notice').textContent=message; show('notice',!!message); };
-  const deviceKey = 'convoy.device';
-  const deviceTag = tag => tag.slice(0,8).toUpperCase();
-  const names = new Map(memberNames.map(n=>[fleetMemberId(n),n]));
-  let credential, person, snapshot, returning, mode, requestedStage, suggested, proposal;
+  let person, snapshot, mode;
   let session=0, busy=false, failed=false, connected=false, stopping=false, retryStop;
-  let timer, debounce, reading=false, lastRead=0, lastSuccess=0, offset=0, requestList;
+  let timer, debounce, reading=false, lastRead=0, lastSuccess=0, offset=0;
   let sharing=false, watch=null, generation=0, queued=null, sending=false, lastSend=0, lastSample=0;
   const now=()=>Date.now()+offset;
   const open=()=>snapshot?.phase==='open';
   const allowed=()=>open() && ['host','share'].includes(snapshot.level);
-  const stage=()=>snapshot?.stage ?? requestedStage;
+  const stage=()=>snapshot?.stage ?? Boarding.stage;
   const ride=index=>rideFor(person,rideStages[index].key);
   const sync=new FleetSync(scheduleRead, value=>{ connected=value; network(); });
-  const randomDevice=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),
-    n=>n.toString(16).padStart(2,'0')).join('');
-
-  el('intro').querySelector('.fl-landscape').append(document.querySelector('.fleet-scene').cloneNode(true));
   el('close').firstChild.setAttribute('viewBox','0 0 22 22');
   el('all').prepend(icon('car'));
   el('focus').prepend(icon('car'));
@@ -41,7 +34,7 @@ document.addEventListener('handbook-open', () => {
 
   function info(index) {
     const r=ride(index);
-    el('welcome').textContent='嗨，'+person+'！'+(returning?'歡迎回來。':'\n找到你的聖誕旅伴啦！');
+    el('welcome').textContent='嗨，'+person+'！歡迎回來。';
     if (el('car-art').dataset.id!==r.vehicle) {
       el('car-art').replaceChildren(fleetCar(r.vehicle));
       el('car-art').dataset.id=r.vehicle;
@@ -53,79 +46,29 @@ document.addEventListener('handbook-open', () => {
       trip.places[r.pickup.place].estimate+'接'+r.pickup.passengers.join('、'):
       r.directTo?directLunchNote(r):r.earlyReturn?earlyReturnNote(r):
       r.dropoff?'送'+r.dropoff.passengers.join('、')+'至'+trip.places[r.dropoff.place].name+'，下車記得停止分享。':'';
-    el('stage').value=String(proposal ?? index);
-    show('move',proposal!=null);
-    if (proposal!=null) {
-      const next=ride(proposal);
-      const different=next.vehicle!==r.vehicle;
-      el('move-text').textContent=(different?'換車囉！接下來請搭乘'+next.driver+'車。':'下一階段搭乘'+next.driver+'車。')+
-        (sharing?'確認後會停止目前定位，請重新同意分享。':'請依實際行程確認。');
-      el('confirm').textContent=different?'確認已換車':'確認切換階段';
-    }
-  }
-
-  function approvals() {
-    const host=snapshot?.level==='host';
-    show('manage',host);
-    if (!host) { el('list').replaceChildren(); requestList=null; return; }
-    const requests=snapshot.requests;
-    const serialized=JSON.stringify(requests);
-    if (requestList===serialized) return;
-    requestList=serialized;
-    const pending=requests.filter(d=>d.level==='pending');
-    el('manage-title').textContent='核准組員手機 · '+pending.length+' 筆待確認';
-    el('list').replaceChildren(...requests.map(d=>{
-      const row=element('div','fl-approval');
-      const label=names.get(d.member)+' · '+deviceTag(d.tag);
-      row.append(element('strong','',label));
-      const grant=(level,text)=>actionButton(text,()=>{
-        if (confirm('已核對本人和手機識別字？\n'+label+'　'+text)) act('approve',{tag:d.tag,level});
-      });
-      if (d.level==='pending') row.append(grant('share','可分享'),grant('view','僅查看'));
-      else row.append(element('span','',d.level==='share'?'可分享':'僅查看'));
-      row.append(actionButton(d.level==='pending'?'拒絕':'撤銷',()=>{
-        if (confirm('移除 '+label+' 的申請或權限？')) act('revoke',{tag:d.tag});
-      }));
-      return row;
-    }));
+    el('stage').value=String(index);
   }
 
   function render() {
     if (!dialog.open) return;
     network();
     show('test',snapshot?.scope==='test');
-    show('intro',!person);
     show('person',!!person);
     show('dashboard',open());
-    show('access',['locked','pending'].includes(snapshot?.phase));
-    show('forget',open() || snapshot?.phase==='pending');
     show('operator',allowed() && mode==='share');
-    approvals();
     if (!person) return;
-    const plan=fleetSchedule(now());
-    if (suggested!==plan.stage && open()) {
-      suggested=plan.stage;
-      if (stage()!==suggested) proposal=suggested;
-    }
     info(stage());
-    const pending=snapshot?.phase==='pending';
-    if (!el('access').hidden) {
-      el('role').textContent=pending?'手機識別字 · '+deviceTag(snapshot.tag):'第一次使用，請核准手機';
-      el('help').textContent=pending?'請私訊主辦人或當面核對上方識別字。核准後自動開啟，申請有效 10 分鐘。':
-        '姓名只用來查車。主辦人核對一次後，這支手機就能使用車隊地圖。';
-      show('apply',!pending);
-    }
     const locked=snapshot?.phase==='closed';
     show('question',!locked && snapshot?.level!=='view' && !sharing && !stopping);
     show('modes',!locked && snapshot?.level!=='view' && !sharing && !stopping);
     el('control').setAttribute('aria-pressed',mode==='share');
     el('view').setAttribute('aria-pressed',mode==='view');
     show('report',allowed());
-    for (const id of ['switch','apply','start','agree','stage','confirm','forget','control','view']) {
+    for (const id of ['start','agree','control','view']) {
       el(id).disabled=busy || stopping;
     }
     el('stop').disabled=stopping && busy;
-    for (const b of dialog.querySelectorAll('[data-report],#fl-list button,#fl-host button')) b.disabled=busy || stopping;
+    for (const b of dialog.querySelectorAll('[data-report]')) b.disabled=busy || stopping;
     if (!open()) return;
     if (allowed()) {
       const car=snapshot.cars.find(c=>c.id===snapshot.vehicle);
@@ -156,33 +99,19 @@ document.addEventListener('handbook-open', () => {
     halt(); session++;
     busy=failed=connected=stopping=false;
     sync.disconnect(); clearTimeout(debounce); debounce=null;
-    board.clear(); snapshot=null; person=null; credential=null; proposal=null;
+    board.clear(); snapshot=null; person=null;
     lastRead=lastSuccess=lastSend=lastSample=0;
-    el('code').value=''; el('activate').open=el('manage').open=el('report').open=false;
-    el('options').replaceChildren(); el('name').value='';
+    el('report').open=false;
     say(''); render();
   }
 
   function payload(extra={}) {
-    return {member:fleetMemberId(person),from:stage(),stage:stage(),car:ride(stage()).vehicle,...extra};
-  }
-  function dropDevice() {
-    const saved=localRecords.get(deviceKey);
-    if (saved?.device) sync.request(saved.device,'logout',{member:saved.member}).catch(()=>{});
-    localRecords.set(deviceKey,null);
+    return {scope:snapshot?.scope,member:fleetMemberId(person),from:stage(),stage:stage(),car:ride(stage()).vehicle,...extra};
   }
   function identify(name) {
     reset();
-    if (!name) { el('name').focus(); return; }
-    const saved=localRecords.get(deviceKey);
-    if (saved?.device && saved.member!==fleetMemberId(name) && saved.expires>now()) {
-      if (!confirm('此瀏覽器已有其他組員的車隊授權。切換將登出原授權，確定切換？')) return;
-      dropDevice();
-    }
-    returning=saved?.member===fleetMemberId(name) && saved.expires>now();
-    credential=returning?saved.device:randomDevice();
+    if (!name) { say('旅程已結束，定位已關閉。'); return; }
     person=name;
-    requestedStage=suggested=fleetSchedule(now()).stage;
     mode=localRecords.get('convoy.mode.'+name)==='share'?'share':'view';
     render();
     refresh();
@@ -200,9 +129,6 @@ document.addEventListener('handbook-open', () => {
         halt(); say('這支手機已在其他頁面操作，已停止本頁定位。'); scheduleRead();
       } else if (res.error==='slow') say('剛更新過，請稍候再試。');
       else if (res.error==='invalid') say('定位誤差過大或資料無效，請到收訊良好的地方重試。');
-      else if (res.error==='bad_key') say('啟用資料不符，請核對目前測試或正式活動的憑證。');
-      else if (res.error==='limit') say('申請已滿，請先聯絡主辦人核對。');
-      else if (res.error==='missing') { say('這筆申請已處理或過期。'); scheduleRead(); }
       render(); return;
     }
     if (snapshot?.now && Date.parse(res.now)<Date.parse(snapshot.now)) return;
@@ -212,17 +138,15 @@ document.addEventListener('handbook-open', () => {
     if (res.phase!=='open') {
       halt(); board.clear(); sync.disconnect();
       if (prior?.phase==='open') say('本機授權已撤銷，已停止分享。');
-      else if (prior?.phase==='pending' && res.phase==='locked') say('申請未核准或已逾時。');
     } else {
       if (sharing && (!res.mine || res.suspect)) {
         halt();
         say(res.suspect?'定位與同車旅伴相距太遠，請確認車輛再重新分享。':'本頁已停止分享。');
       }
       if (res.level==='view') mode='view';
-      if (prior?.phase==='pending' && mode==='share' && allowed()) show('consent',true);
-      if (prior?.phase!=='open') {
-        if (stage()!==fleetSchedule(now()).stage && res.scope==='trip') proposal=fleetSchedule(now()).stage;
-        say(res.level==='view'?'已核准查看，不需要開啟 GPS。':'');
+      if(prior?.phase!=='open')say('');
+      if(prior?.phase==='open' && prior.stage!==res.stage){
+        show('consent',false);say('車隊階段已更新，分享位置請重新確認。');
       }
       if (!document.hidden) {
         sync.connect(res.topic);
@@ -242,7 +166,7 @@ document.addEventListener('handbook-open', () => {
     const current=session;
     reading=true; lastRead=Date.now();
     try {
-      const res=await sync.request(credential,'read',payload());
+      const res=await sync.request('read',payload());
       if (current===session && !busy) accept(res);
     } catch {
       if (current===session) { failed=true; network(); }
@@ -251,16 +175,13 @@ document.addEventListener('handbook-open', () => {
 
   async function act(op,extra={}) {
     if (!person || busy || !dialog.open) return;
-    const current=session, device=credential, data=payload(extra);
+    const current=session, data=payload(extra);
     busy=true; render();
     try {
-      const res=await sync.request(device,op,data);
+      const res=await sync.request(op,data);
       if (session!==current) {
-        if (op==='start' && res.mine) sync.request(device,'stop',data).catch(()=>{});
+        if (op==='start' && res.mine) sync.request('stop',data).catch(()=>{});
         return;
-      }
-      if (['apply','host'].includes(op) && res.closes) {
-        localRecords.set(deviceKey,{member:data.member,device,expires:Date.parse(res.closes)});
       }
       accept(res);
       return res;
@@ -281,7 +202,7 @@ document.addEventListener('handbook-open', () => {
     const {latitude,longitude,accuracy}=pos.coords;
     sending=true; lastSend=Date.now();
     try {
-      const res=await sync.request(credential,'fix',payload({latitude,longitude,accuracy}));
+      const res=await sync.request('fix',payload({latitude,longitude,accuracy}));
       if (run!==generation || !sharing) return;
       const first=!snapshot.sent;
       accept(res);
@@ -323,7 +244,7 @@ document.addEventListener('handbook-open', () => {
     busy=stopping=true;
     render();
     try {
-      const res=await sync.request(credential,'stop',payload());
+      const res=await sync.request('stop',payload());
       if (current!==session) return;
       stopping=false; accept(res);
       if (!res.error) say(message);
@@ -335,11 +256,10 @@ document.addEventListener('handbook-open', () => {
   function tick() {
     if (!dialog.open || !person || document.hidden) return;
     if (snapshot?.closes && now()>=Date.parse(snapshot.closes)) {
-      accept({error:'closed'}); localRecords.set(deviceKey,null); return;
+      accept({error:'closed'}); return;
     }
     if (open()) {
-      if (suggested!==fleetSchedule(now()).stage ||
-          board.data && (board.plan.time!==fleetSchedule(now()).time ||
+      if (board.data && (board.plan.time!==fleetSchedule(now()).time ||
           snapshot.cars.some(c=>fleetFreshness(c,board.now)!==fleetFreshness(c,now())))) render();
       if (Date.now()-lastSuccess>60000 && !failed) { failed=true; network(); }
       if (sharing && navigator.onLine) {
@@ -350,8 +270,7 @@ document.addEventListener('handbook-open', () => {
     // An idle primary cannot send a broadcast. Re-elect as soon as its fix ages out.
     const stale=open() && snapshot.cars.some(c=>c.fixed_at && now()-Date.parse(c.fixed_at)>60000
       && now()-Date.parse(c.fixed_at)<65000);
-    const delay=stale?2500:snapshot?.phase==='pending'?4500:
-      snapshot?.level==='host' && el('manage').open?5500:open() && connected?42000:15000;
+    const delay=stale?2500:open() && connected?42000:15000;
     if (!reading && !busy && Date.now()-lastRead>=delay && snapshot?.phase!=='closed') refresh();
   }
 
@@ -367,26 +286,14 @@ document.addEventListener('handbook-open', () => {
     if (!dialog.open) return;
     if (!unloading && (sharing || stopping) && !confirm('關閉地圖會停止本機分享。確定關閉？')) return;
     if ((sharing || stopping) && person) {
-      const data=payload(), device=credential;
-      retryStop=()=>sync.request(device,'stop',data).then(()=>{retryStop=null;}).catch(()=>{});
+      const data=payload();
+      retryStop=()=>sync.request('stop',data).then(()=>{retryStop=null;}).catch(()=>{});
       retryStop();
     }
     clearInterval(timer); reset(); dialog.close();
     if (!unloading) { markNav('top'); syncNavigation(); maybeRemindGift(); }
   }
 
-  function search(submit=false) {
-    const q=el('name').value.trim(), found=matches(q);
-    if (submit && (found.length===1 || found.includes(q))) {
-      choosePerson(found.includes(q)?q:found[0]);
-      return;
-    }
-    el('options').replaceChildren(...found.map(name=>actionButton(name,()=>choosePerson(name))));
-    if (!found.length && (q || submit)) el('options').textContent='請輸入名單中的名字。';
-  }
-  el('name').oninput=()=>search();
-  el('search').onsubmit=e=>{e.preventDefault();search(true);};
-  document.addEventListener('person-chosen',()=>{ if (dialog.open) identify(selectedPerson); });
   document.addEventListener('click',e=>{
     const link=e.target.closest('a[href="#fleet"]');
     if (!link) return;
@@ -407,23 +314,7 @@ document.addEventListener('handbook-open', () => {
   checkLink();
   el('close').onclick=()=>dismiss();
   dialog.oncancel=e=>{e.preventDefault();dismiss();};
-  el('switch').onclick=async()=>{
-    if (sharing && !confirm('切換會停止本機分享，確定切換？')) return;
-    if (sharing) await stop();
-    if (!stopping) choosePerson(null);
-  };
-  el('forget').onclick=()=>{
-    if (!confirm('登出車隊會停止本機分享，下次使用需重新核准。')) return;
-    dropDevice(); identify(person);
-  };
-  el('host').onsubmit=e=>{
-    e.preventDefault();
-    const key=el('code').value.trim();
-    el('code').value='';
-    act('host',{key,stage:stage()});
-  };
-  el('apply').onclick=()=>act('apply',{stage:stage()});
-  el('refresh').onclick=el('check').onclick=()=>{
+  el('refresh').onclick=()=>{
     if (board.tiles && !el('map-note').hidden) { el('map-note').hidden=true; board.tiles.redraw(); }
     refresh();
   };
@@ -433,33 +324,13 @@ document.addEventListener('handbook-open', () => {
     show('consent',allowed() && mode==='share');
     say(mode==='view'?'沒問題！你還是可以看看大家到哪裡了。':'');
     render();
-    if (snapshot?.phase==='locked') act('apply',{stage:stage()});
-    else if (open()) {
+    if (open()) {
       board.map?.invalidateSize();
       el(mode==='view'?'dashboard':'operator').scrollIntoView({block:'center'});
     }
   }
   el('control').onclick=()=>selectMode('share');
   el('view').onclick=()=>selectMode('view');
-  el('stage').onchange=()=>{
-    const next=Number(el('stage').value);
-    proposal=stage()===next?null:next;
-    info(stage());
-  };
-  el('stay').onclick=()=>{ proposal=null; info(stage()); };
-  el('confirm').onclick=async()=>{
-    if (busy || proposal==null) return;
-    const next=proposal;
-    if (open()) {
-      if (sharing) await stop();
-      if (stopping || !open()) return;
-      const response=await act('stage',{stage:next});
-      if (response?.stage!==next) return;
-      halt();
-      say('已切換至'+ride(next).driver+'車，請重新選擇是否分享。');
-    }
-    requestedStage=next; proposal=null; render();
-  };
   el('all').onclick=()=>board.fit();
   el('focus').onclick=()=>board.focus(snapshot.vehicle);
   el('target').onclick=()=>board.focus();
@@ -502,10 +373,6 @@ document.addEventListener('handbook-open', () => {
     if (document.hidden) { detach(); sync.disconnect(); connected=false; }
     else { tick(); refresh(); }
   });
-  document.addEventListener('handbook-lock',()=>{dismiss(true);dropDevice();});
+  document.addEventListener('handbook-lock',()=>dismiss(true));
   window.addEventListener('pagehide',()=>dismiss(true));
-  window.addEventListener('storage',e=>{
-    if (dialog.open && credential && e.key?.endsWith(deviceKey) &&
-        localRecords.get(deviceKey)?.device!==credential) dismiss(true);
-  });
 },{once:true});

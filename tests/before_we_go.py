@@ -100,7 +100,9 @@ def check(browser, url, screens):
     expect(group.first).to_be_checked()
     page.locator('#member-search').fill('雅芳')
     page.locator('#member-search').press('Enter')
-    expect(group.first).not_to_be_checked()
+    expect(page.locator('#person-message')).to_contain_text('雅芳')
+    expect(page.locator('#personal-card')).to_contain_text('小嫻的旅行卡')
+    expect(group.first).to_be_checked()
     expect(page.locator('#gift-percent')).to_have_text('0%')
     assert not errors, errors
     ctx.close()

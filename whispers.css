@@ -59,9 +59,6 @@ body:has(#whispers[open]) {overflow:hidden}
 #whispers #wc-hero svg {width:128px;height:135px;margin:0 auto 10px}
 #wc-lead {color:var(--pine);font-size:16px}
 #wc-state {max-width:24em;margin:16px auto;white-space:pre-line}
-#wc-join form,#wc-access,#wc-names {display:flex;align-items:center;justify-content:center;gap:7px;margin:10px auto;max-width:400px}
-#wc-access,#wc-names {flex-wrap:wrap}
-#wc-host {margin:20px auto;font-size:14px;cursor:pointer;color:var(--pine)}
 .wc-small,.wc-guide {font-size:12px;color:var(--muted);line-height:1.55;}
 .wc-small {margin:24px auto 0;max-width:26em}
 #wc-room {flex:1}
@@ -92,7 +89,7 @@ body:has(#whispers[open]) {overflow:hidden}
 #whispers .wc-decal svg {width:112px;height:120px;margin:auto}
 .wc-replies {display:flex;gap:4px;flex-wrap:wrap}
 #whispers .wc-replies button {font-size:12px;min-height:30px;min-width:32px;padding:1px 5px;gap:2px}
-#whispers .wc-replies button:last-child {background:transparent;border:0;color:#866f58}
+#whispers  .wc-replies button:focus-visible {outline:2px solid var(--pine)}
 #whispers .wc-replies svg {width:22px;height:23px}
 .wc-ballot {white-space:normal;width:310px;max-width:96%}
 .wc-ballot strong,.wc-ballot small {display:block}
@@ -171,3 +168,29 @@ body:has(#whispers[open]) {overflow:hidden}
 #whispers.wc-small-screen #wc-dock {padding-block:2px}
 #whispers.wc-small-screen #wc-panel {max-height:calc(var(--chat-h)*.4)}
 @media(prefers-reduced-motion:reduce){#whispers *{animation:none!important;transition:none!important}}
+/* Keep the header and composer outside the scrollable transcript. */
+#whispers .wc-top{padding-block:calc(4px + env(safe-area-inset-top,0px)) 5px}
+#whispers #wc-logo svg{width:39px;height:42px}
+#whispers .wc-brand em{font-size:16px}
+#whispers h2{font-size:17px;line-height:1.22}
+#whispers #wc-bar{padding-block:3px}
+#whispers #wc-online{min-height:26px;font-size:13px;font-weight:700;background:none;padding:0;border:0;color:var(--pine)}
+#whispers #wc-me{min-height:0;padding:0;line-height:1.4;font-size:12px}
+#whispers #wc-count{padding:2px 9px}
+#whispers #wc-count b{font-size:19px}
+#whispers #wc-feed{padding-block:8px 12px;scroll-padding-top:8px;scroll-margin:0}
+#whispers .wc-row{margin:5px 0 6px;gap:2px}
+#whispers .wc-row.continuation{margin-top:-3px}
+.wc-line{display:flex;gap:3px;align-items:center;min-width:0;width:100%}
+.own .wc-line{flex-direction:row-reverse}
+#whispers .wc-line>button{display:flex;min-height:34px;min-width:32px;padding:4px 0;flex:none;background:transparent;color:#836d57;border:none}
+#whispers .wc-line .wc-bubble{padding:7px 12px;min-width:0;max-width:calc(100% - 36px)}
+.wc-line .wc-ballot{min-width:0;max-width:calc(100% - 36px)}
+#whispers .wc-replies button.wc-picked{background:var(--sage);border-color:var(--forest)}
+#whispers #wc-options.wc-me{display:flex;flex-wrap:wrap;gap:6px}
+#whispers .wc-me .wc-vehicle{padding:7px;font-size:14px}
+#whispers #wc-dock{padding-top:2px}
+#whispers #wc-chips button,#whispers #wc-tools button{min-height:32px}
+#whispers #wc-chips{padding-block:1px 3px}
+#whispers.wc-small-screen #wc-me{display:none}
+@media(max-height:430px){#whispers .wc-brand em,#whispers #wc-logo{display:none}}

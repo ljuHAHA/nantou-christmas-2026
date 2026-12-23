@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = '16e614dbc395';
+const RELEASE = 'a9ca23d855a9';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -13,24 +13,25 @@ const SHELL = [
   "design-system.css?v=8286739aee",
   "style.css?v=d834d2f4a8",
   "activities.css?v=c12e8bb605",
-  "entry.css?v=bfc4562dee",
+  "entry.css?v=e0a3422d66",
   "poster.css?v=21085d7b97",
   "fleet.css?v=d5668cbb78",
-  "fleet-sync.js?v=7476437195",
+  "fleet-sync.js?v=b44510f579",
   "fleet-map.js?v=4eeb563cc4",
-  "fleet.js?v=3f8fe4c7a9",
-  "whispers.css?v=631fc2fbd6",
-  "whispers.js?v=b5b394cf3d",
-  "entry.js?v=1a13996f13",
+  "fleet.js?v=3533a3188e",
+  "whispers.css?v=4b91735a81",
+  "whispers.js?v=1a0e37c255",
+  "member-data.js?v=99b185d890",
+  "boarding.js?v=106ba33a31",
+  "entry.js?v=05bda82f74",
   "trip-data.js?v=b2db22e872",
-  "member-data.js?v=21fcee8614",
-  "guide-data.js?v=44eb0d1ae2",
+  "guide-data.js?v=69cba403b3",
   "travel-core.js?v=82ad542c67",
   "field-guide.js?v=1b0d748202",
   "menu-reader.js?v=ca1d6fb3dc",
   "activities.js?v=32b16af03f",
   "app.js?v=999915fc27",
-  "personal.js?v=0560e08545",
+  "personal.js?v=f0d1f2966c",
   "guide-ui.js?v=2a11ddbd44",
   "weather.js?v=04d5060c59"
 ];

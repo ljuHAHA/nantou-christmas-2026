@@ -5,9 +5,8 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
   ? navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'}).catch(() => null)
   : Promise.resolve(null);
 
-// This is a shared invitation on a public static site. Only the visit dates are persisted.
 (() => {
-  const pass = { pin: '1425', version: 1, lifetime: 7 * 24 * 60 * 60 * 1000, key: 'nantou.travel.entry' };
+  const pass = { version: 2, lifetime: 7 * 24 * 60 * 60 * 1000, key: 'nantou.travel.entry' };
   const find = id => document.getElementById(id);
   const entry = find('entry'), book = find('handbook'), input = find('entry-pin');
   const feedback = find('entry-feedback'), form = find('pin-form'), reveal = find('pin-reveal');
@@ -68,8 +67,11 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
     const dialog = find('logout-dialog');
     const trigger = find('entry-logout');
     trigger.addEventListener('click', () => { dialog.returnValue = ''; dialog.showModal(); });
-    dialog.addEventListener('close', () => {
-      if (dialog.returnValue === 'leave') { savePass(null); lockBook(); }
+    dialog.addEventListener('close', async () => {
+      if (dialog.returnValue === 'leave') {
+        try { await Boarding.logout(); savePass(null); lockBook(); }
+        catch { alert('無法確認登出。請連上網路再試一次。'); }
+      }
       else trigger.focus();
     });
   }
@@ -147,10 +149,24 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
     return bubble;
   }
 
-  function validate() {
+  let checking=true;
+  async function validate() {
+    if(checking)return;
     clearTimeout(validationTimer);
     if (opening || entry.dataset.state === 'success' || input.value.length !== 4) return;
-    if (input.value !== pass.pin) {
+    checking=input.disabled=submit.disabled=true;
+    let result;
+    try { result=await Boarding.enter(input.value); }
+    catch { result={error:'network'}; }
+    checking=input.disabled=false;
+    if (result.phase==='archive')return Boarding.archiveBook();
+    if (result.phase!=='name' && result.error!=='pin'){
+      displayDigits();
+      message('entry-bubble',[['span',result.error==='limit'?'嘗試次數已達上限，請等 10 分鐘再試。':
+        result.error==='storage'?'請允許瀏覽器儲存裝置資料。':'暫時無法驗證，請確認網路後再試。']]);
+      return;
+    }
+    if (result.error==='pin') {
       entry.dataset.state = 'error';
       const bubble = message('entry-bubble', [['span','通關密語不太對，'], ['strong','你是誰？']]);
       const last = document.createElement('span'), accent = document.createElement('b');
@@ -160,17 +176,12 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
       displayDigits(); input.focus(); keyboardLayout(); return;
     }
     entry.dataset.state = 'success';
-    const issuedAt = Date.now();
-    savePass({version: pass.version, issuedAt, expiresAt: issuedAt + pass.lifetime});
     input.value = ''; displayDigits();
     input.disabled = reveal.disabled = true;
     input.blur();
     message('entry-success', [['strong','通關成功！'], ['span','原來是你呀！'],
-      ['span','歡迎加入「' + document.title + '」！'], ['em','耶穌愛我，' + pass.pin]]);
-    setTimeout(() => {
-      if (currentPass()) openBook();
-      else lockBook();
-    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1000 : 1600);
+      ['span','歡迎加入「' + document.title + '」！']]);
+    setTimeout(Boarding.show, matchMedia('(prefers-reduced-motion: reduce)').matches ? 80 : 650);
   }
 
   function onInput() {
@@ -242,5 +253,12 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
   });
   entry.classList.toggle('is-background', document.hidden);
   displayDigits();
-  if (currentPass()) openBook();
+  Boarding.init(() => {
+    const issuedAt = Date.now();
+    savePass({version:pass.version, issuedAt, expiresAt:issuedAt + pass.lifetime});
+    openBook();
+  },()=>{savePass(null);lockBook();}).finally(()=>{
+    checking=false;
+    if(!opening && input.value.length===4)validate();
+  });
 })();

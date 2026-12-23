@@ -1,7 +1,7 @@
 """Check the countdown on a running preview. Requires Python Playwright for QA only."""
 
 import argparse
-from entry_flow import enter_handbook
+from entry_flow import unlock
 from datetime import datetime
 
 from playwright.sync_api import sync_playwright
@@ -47,8 +47,7 @@ def check(browser, url, width, height):
         page = context.new_page()
         page.clock.set_fixed_time(datetime.fromisoformat("2026-12-02T12:00:00+08:00"))
         page.goto(url)
-        page.locator("#entry-pin").fill("1425")
-        enter_handbook(page)
+        unlock(page)
         page.evaluate("document.fonts.ready")
         name = "湘涵小組・聖誕去旅行"
         assert page.title() == name

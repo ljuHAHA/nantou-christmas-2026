@@ -25,10 +25,7 @@ const localRecords = (() => {
   };
 })();
 
-const memberNames = [...new Set([...memberAssignments.rooms.flatMap(room => room.guests),
-  ...rideStages.flatMap(({key}) => memberAssignments[key].flatMap(occupants))])];
-let selectedPerson = localRecords.get('selected');
-if (!memberNames.includes(selectedPerson)) selectedPerson = null;
+const selectedPerson = Boarding.name;
 
 function actionButton(label, handler) {
   const button = element('button', 'plain-action', label);
@@ -178,17 +175,12 @@ function renderPacking() {
   }
 }
 
-function choosePerson(name) {
-  selectedPerson = name;
-  localRecords.set('selected', name);
-  memberSearch.value = '';
+function showTravelInfo(name) {
+  const room = memberAssignments.rooms.find(item => item.guests.includes(name));
+  memberSearch.value = name;
   byId('suggestions').replaceChildren();
-  byId('person-message').textContent = '';
-  renderPerson();
-  renderMembers();
-  renderPacking();
-  document.dispatchEvent(new Event('person-chosen'));
-  if (name) maybeRemindGift();
+  byId('person-message').textContent = [name, ...rideStages.map(({label,key}) =>
+    label + ' ' + rideFor(name,key).driver + '車'), '住宿 ' + room.number + ' 房'].join(' ／ ');
 }
 function renderPerson() {
   const box = byId('personal-card');
@@ -259,13 +251,9 @@ function renderPerson() {
     catch (error) { if (error.name !== 'AbortError') await copyText(shareText, box); }
   }));
   const manage = element('div', 'actions');
-  manage.append(actionButton('切換組員', () => { choosePerson(null); memberSearch.focus(); }),
-    actionButton('清除我的記錄', () => {
-      if (!confirm('清除這台裝置上你的姓名選擇與個人清單？')) return;
-      localRecords.set(packKey(), null);
-      choosePerson(null);
-      memberSearch.focus();
-    }));
+  manage.append(actionButton('清除我的清單', () => {
+    if (confirm('清除這台裝置上你的個人清單？')) { localRecords.set(packKey(),null); renderPacking(); }
+  }));
   box.append(list, nav);
   if (info.pickupNav) {
     box.append(guideLink(trip.places[info.pickupNav].name + '導航', trip.maps[info.pickupNav]));
@@ -275,18 +263,18 @@ function renderPerson() {
 }
 
 function matches(query) {
-  return query ? memberNames.filter(name => name.includes(query)) : [];
+  return query ? memberNames.filter(name => name.includes(canonicalName(query))) : [];
 }
 function suggestions(submit = false) {
-  const query = memberSearch.value.trim();
+  const query = canonicalName(memberSearch.value);
   const names = matches(query);
   if (submit && (names.includes(query) || names.length === 1)) {
-    choosePerson(names.includes(query) ? query : names[0]);
+    showTravelInfo(names.includes(query) ? query : names[0]);
     return;
   }
   byId('person-message').textContent = !query ? (submit ? '請輸入組員姓名。' : '') :
-    !names.length ? '找不到這個名字，試試名單中的其中一個字。' : '選擇你的名字';
-  byId('suggestions').replaceChildren(...names.map(name => actionButton(name, () => choosePerson(name))));
+    !names.length ? '找不到這個名字，試試名單中的其中一個字。' : '選擇要查詢的旅伴';
+  byId('suggestions').replaceChildren(...names.map(name => actionButton(name, () => showTravelInfo(name))));
 }
 memberSearch.addEventListener('input', () => suggestions());
 byId('person-form').addEventListener('submit', event => { event.preventDefault(); suggestions(true); });

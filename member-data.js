@@ -135,6 +135,12 @@ function stationGroups(day) {
 }
 
 // Stable across a reordered room or car roster. Public lookup ID only, never a credential.
-function fleetMemberId(name) {
+const memberNames = memberAssignments.rooms.flatMap(room => room.guests);
+function canonicalName(value) {
+  const name = value.trim();
+  return name === '宜嫻' ? '小嫻' : name;
+}
+function fleetMemberId(value) {
+  const name = canonicalName(value);
   return [...name].reduce((n,c)=>(Math.imul(n,31)+c.codePointAt(0))>>>0,0);
 }

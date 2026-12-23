@@ -43,7 +43,6 @@ document.addEventListener('handbook-open',()=>{
    ['晚上最期待什麼活動？',['交換禮物','吃大餐','玩遊戲','聊天','好好睡覺']]
  ];
  const car=(id,step)=>memberAssignments[rideStages[step].key].find(v=>v.vehicle===id)?.driver+'車';
- const testKey='whispers.trial', liveKey='convoy.device';
  const button=(label,fn,cls='',graphic)=>{
    const b=element('button',cls,label);b.type='button';b.onclick=fn;
    if(graphic)b.prepend(art(graphic));return b;
@@ -138,21 +137,10 @@ document.addEventListener('handbook-open',()=>{
  function clearSession(){
    rememberRead();generation++;disconnect();account=null;active=false;slot=null;nextRead=Infinity;closing=0;
    queued=reading=sending=false;device=me=scope=null;offline=false;
-   erase();el('code').value='';el('host').open=false;el('me').textContent='';
-   el('access').replaceChildren();el('online').textContent='';show('bar',false);show('room',false);show('join',true);show('host',false);status();
+   erase();el('me').textContent='';
+   el('online').textContent='';show('bar',false);show('room',false);show('join',true);status();
  }
- async function rpc(op,data={},identity=device){
-   const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),10000);
-   try{
-     const res=await fetch('https://'+FleetSync.host+'/rest/v1/rpc/trip_chat',{
-       method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
-       signal:abort.signal,headers:{'Content-Type':'application/json',apikey:FleetSync.key},
-       body:JSON.stringify({device:identity||'',op,data:{scope,member:me,...data}}),keepalive:['leave','logout'].includes(op)
-     });
-     if(!res.ok)throw Error('network');
-     return await res.json();
-   }finally{clearTimeout(timeout);}
- }
+ const rpc=(what,data={})=>Boarding.call('chat',{scope,member:me,...data,what});
  function leave(){if(account&&device)rpc('leave').catch(()=>{});}
  function schedule(){
    if(!active||locked||document.hidden||!navigator.onLine)return;
@@ -161,80 +149,36 @@ document.addEventListener('handbook-open',()=>{
    debounce=setTimeout(()=>{debounce=null;refresh()},Math.max(100,480-(Date.now()-lastRead)));
  }
  function loginScreen(message){
-   show('join',true);show('room',false);show('bar',false);show('find',false);show('host',false);
-   el('state').textContent=message;el('access').replaceChildren();el('names').replaceChildren();
- }
- function goFleet(){
-   dismiss();document.querySelector('.masthead a[href="#fleet"]').click();
+   show('join',true);show('room',false);show('bar',false);
+   el('state').textContent=message;
  }
  function lockedScreen(res){
-   disconnect();account=null;erase();status();
-   const pending=res.phase==='pending';
-   loginScreen(problems[res.error]||(trial?
-     pending?'手機識別字 '+res.tag.slice(0,8).toUpperCase()+' · 請讓主辦人比對姓名及識別字，核准後自動進入。':
-       selectedPerson+'，第一次測試請先讓主辦人核准手機。測試至 12/24 23:00。':
-     res.phase==='confirm'?'請先在車隊地圖確認今天的搭車階段。':'請在車隊選擇「僅查看」或分享模式，完成手機核准即可聊天，不需要開啟 GPS。'));
-   const ops=el('access');
-   if(trial){
-     show('host',true);
-     if(!pending)ops.append(button('請主辦人核准這支手機',()=>admin('apply'),'wc-go'));
-   }else ops.append(button('前往車隊確認',goFleet,'wc-go'));
-   ops.append(button('重新檢查授權',()=>startSession(true)));
-   nextRead=pending||!trial?Date.now()+5500:Infinity;
+   clearSession();
+   loginScreen(res.phase==='confirm'?'等待佳淯確認回程車次，稍後自動更新。':'請重新整理確認報到狀態。');
+   nextRead=Date.now()+10000;
  }
  function closed(){
    clearSession();loginScreen(now()>=end?'聖誕旅程結束啦！謝謝每一位可愛的旅伴，下次再一起出遊！':
      now()<start?'正式悄悄話於 12/25 07:00 開放。':'悄悄話目前未開放。');
-   if(now()<end)nextRead=Date.now()+Math.max(2000,Math.min(60000,start-now()));
+   if(now()<end)nextRead=Date.now()+(now()<start?Math.max(2000,Math.min(60000,start-now())):30000);
  }
  async function startSession(force=false){
    if(locked||document.hidden)return;
-   const live=localRecords.get(liveKey),test=localRecords.get(testKey);
-   if(test&&test.expires<=now())localRecords.set(testKey,null);
-   if(!force&&!dialog.open&&!live&&!test)return;
    clearSession();
    const token=generation;
-   if(!selectedPerson){
-     loginScreen('先輸入自己的名字，和旅伴打聲招呼！');show('find',true);return;
-   }
+   if(Boarding.archive)return closed();
    me=fleetMemberId(selectedPerson);
    loginScreen('正在核對活動授權…');
    try{
-     const then=Date.now(),c=await rpc('clock',{},'');
+     const then=Date.now(),c=await rpc('clock');
      if(generation!==token)return;
      skew=Date.parse(c.now)-(then+Date.now())/2;
      if(!c.scope)return closed();
      scope=c.scope;trial=scope==='trial';closing=Date.parse(c.closes);
-     const saved=trial?test:live;
-     if(saved&&saved.expires>now()&&saved.member!==me){
-       loginScreen('這支手機已選擇其他組員。請切回本人，或先解除原授權。');
-       el('access').append(button('切回原組員',()=>choosePerson(names.get(saved.member)),'wc-go'));
-       if(trial)el('access').append(button('解除測試授權',()=>{
-         rpc('logout',{member:saved.member},saved.device).catch(()=>{});localRecords.set(testKey,null);startSession(true);
-       }));else el('access').append(button('開啟車隊',goFleet));
-       return;
-     }
-     device=saved?.expires>now()?saved.device:null;
-     if(!device&&!trial){lockedScreen({});nextRead=Infinity;return;}
-     if(!device)device=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+     device=true;
      active=true;await refresh();
    }catch{if(token===generation){offline=true;status();loginScreen('暫時無法確認授權，將自動重試。');nextRead=Date.now()+4200;}}
  }
- function saveDevice(){localRecords.set(testKey,{member:me,device,expires:closing});}
- async function admin(op,args={}){
-   if(sending)return;
-   sending=true;const token=generation;
-   try{
-     const res=await rpc(op,args);
-     if(token!==generation)return;
-     if(res.error){note(problems[res.error]||'操作未完成');return;}
-     if(['apply','host'].includes(op))saveDevice();
-     if(op==='host'){el('host').open=false;el('code').value='';}
-     accept(res);if(picked==='me')details();
-   }catch{if(token===generation)note('未收到確認，請再試一次。');}
-   finally{if(token===generation)sending=false;}
- }
- el('activate').onsubmit=e=>{e.preventDefault();const key=el('code').value.trim();el('code').value='';admin('host',{key});};
  function accept(res){
    if(res.phase==='closed'||res.error==='closed')return closed();
    if(res.error==='expired'){nextRead=Date.now()+600;return;}
@@ -249,14 +193,15 @@ document.addEventListener('handbook-open',()=>{
    }else{
      const {posts:records,...identity}=res;
      account=identity;
-     show('join',false);show('room',true);show('bar',true);show('host',false);
-     el('online').textContent='現在有 '+res.online+' 位旅伴在線上！';
-     el('me').textContent=(trial?'測試 · ':'')+names.get(me)+'｜'+car(res.vehicle,res.stage)+(res.manage?' · 核准 '+res.manage.filter(x=>x.level==='pending').length:'')+' ›';
+     show('join',false);show('room',true);show('bar',true);
+     el('online').textContent='在線旅伴 '+res.online+' 人 ›';
+     el('online').setAttribute('aria-label','查看在線旅伴，共 '+res.online+' 人');
+     el('me').textContent=(trial?'測試 · ':'')+names.get(me)+'｜'+car(res.vehicle,res.stage);
      render(records||[]);
      if(picked==='me')details();
    }
    sync.connect(res.channel);
-   nextRead=Date.now()+(visible()?res.manage?6000:11500:connected?44000:14000);
+   nextRead=Date.now()+(visible()?11500:connected?44000:14000);
    status();clock();
  }
  async function refresh(){
@@ -277,7 +222,7 @@ document.addEventListener('handbook-open',()=>{
  function clock(){
    if(document.hidden||locked)return;
    const t=now();
-   if(closing&&t>=closing){if(trial)localRecords.set(testKey,null);closed();return;}
+   if(closing&&t>=closing){closed();return;}
    const current=Math.floor(t/600000);
    if(previousRead?.slot!==current)previousRead=null;
    if(slot!==null&&current!==slot){
@@ -291,7 +236,7 @@ document.addEventListener('handbook-open',()=>{
      el('time').textContent=[Math.floor(sec/60),sec%60].map(i=>String(i).padStart(2,'0')).join(':');
      el('count').classList.toggle('soon',sec<=30);
    }
-   if(Date.now()>=nextRead&&navigator.onLine&&(active||dialog.open))refresh();
+   if(Date.now()>=nextRead&&navigator.onLine&&(active||dialog.open||!Boarding.archive))refresh();
  }
 function openPanel(mode,title){
    hidePanel();picked=mode;el('caption').textContent=title;
@@ -301,26 +246,13 @@ function openPanel(mode,title){
  }
  function details(){
    if(!account)return;
-   const y=picked==='me'?el('options').scrollTop:0;
-   const box=openPanel('me',selectedPerson+' · '+rideStages[account.stage].label);
-   if(trial){
-     box.append(element('p','','聊天測試至 12/24 23:00。選擇測試車次，不會改變車隊定位。'));
-     rideStages.forEach(({label},i)=>box.append(button(label,()=>admin('stage',{stage:i}),i===account.stage?'wc-go':'')));
-     if(account.manage){
-       box.append(element('h3','','核准測試手機'),element('p','','請先向本人核對姓名與手機識別字。'));
-       if(!account.manage.length)box.append(element('p','','還沒有其他手機申請。'));
-       account.manage.forEach(({member,tag,level})=>{
-         const row=element('div','wc-request');
-         row.append(element('b','',names.get(member)+' · '+tag.slice(0,8).toUpperCase()));
-         if(level==='pending')row.append(button('核准',()=>admin('approve',{tag}),'wc-go'));
-         row.append(button(level==='pending'?'拒絕':'撤銷',()=>admin('revoke',{tag})));box.append(row);
-       });
-     }
-     box.append(button('登出測試手機',()=>{
-       rpc('logout').catch(()=>{});localRecords.set(testKey,null);startSession(true);
-     }));
-   }else box.append(button('到車隊確認換車',goFleet));
-   box.append(element('p','','悄悄話每 10 分鐘自動清除，但仍請尊重彼此，因為其他旅伴可能截圖留存。'));
+   const y=el('options').scrollTop;
+   const box=openPanel('me','正在聊天的旅伴 · '+account.online+' 人');
+   for(const id of account.onlineIds||[]){
+     const person=names.get(id);
+     const ride=rideFor(person,rideStages[account.stage].key);
+     box.append(element('span','wc-vehicle '+ride.vehicle,person+' · '+ride.driver+'車'));
+   }
    box.scrollTop=y;
  }
  function choose(mode){
@@ -380,12 +312,17 @@ function openPanel(mode,title){
    });
    box.append(element('small','','每人一票，可改選。只顯示統計。'));return box;
  }
- function card([id,sender,stage,vehicle,sent,kind,body,tally]){
+ function card([id,sender,stage,vehicle,sent,kind,body,tally],i,list){
    const row=element('article','wc-row'+(sender===me?' own':''));
    row.id='wc-'+id;
    const tag=element('div','wc-tag');
    tag.append(element('strong','',names.get(sender)),element('span','wc-vehicle '+vehicle,car(vehicle,stage)),
      element('time','',format.format(new Date(sent))));
+   const prior=list[i-1];
+   if(prior && prior[1]===sender && prior[2]===stage && prior[3]===vehicle &&
+      Math.floor(Date.parse(sent)/60000)===Math.floor(Date.parse(prior[4])/60000)){
+     row.classList.add('continuation');tag.classList.add('sr-only');
+   }
    row.append(tag);
    const num=Number(body), type=kind==='sticker';
    if(type){
@@ -405,26 +342,36 @@ function openPanel(mode,title){
      footer.append(b);
    }
    const add=button('',()=>openReactions(id));add.append(art('face','icon'));add.setAttribute('aria-label','加入表情反應');
-   footer.append(add);row.append(footer);return row;
+   const line=element('div','wc-line');
+   line.append(row.lastElementChild,add);row.append(line);
+   if(footer.childElementCount)row.append(footer);
+   return row;
  }
  function emptyFeed(){
    const box=element('div','wc-empty');
    box.append(art(2),element('b','','這一輪，誰先開口？'),element('p','','選句快捷語，或送張貼圖打招呼！'));
    feed.append(box);
  }
- function endScroll(){feed.scrollTop=feed.scrollHeight;show('bottom',false);}
+ function endScroll(){feed.scrollTop=feed.scrollHeight;el('bottom').textContent='最新訊息 ↓';show('bottom',false);}
  const atBottom=()=>feed.scrollHeight-feed.scrollTop-feed.clientHeight<60;
  function render(list){
    const oldIds=new Set(posts.map(p=>p[0])),added=list.filter(p=>!oldIds.has(p[0]));
    const stick=!stable||atBottom()||added.some(p=>p[1]===me);
    if(!stable||JSON.stringify(list)!==JSON.stringify(posts)){
      const y=feed.scrollTop,items=document.createDocumentFragment();
+     const anchor=!stick&&Array.from(feed.children).find(item=>item.id&&item.offsetTop+item.offsetHeight>y);
+     const dy=anchor?anchor.offsetTop-y:0;
      const intro=element('div','wc-guide');
      intro.append(element('strong','','駕駛請專心開車，聊天交給可愛的乘客們！'),
        element('span','','悄悄話每 10 分鐘自動清除，但仍請尊重彼此，因為其他旅伴可能截圖留存。'));
      items.append(intro,...list.map(card));feed.replaceChildren(items);
      if(!list.length)emptyFeed();
-     if(stick)endScroll();else{feed.scrollTop=y;show('bottom',!atBottom());}
+     if(stick)endScroll();else{
+       const keep=anchor&&byId(anchor.id);
+       feed.scrollTop=keep?keep.offsetTop-dy:y;
+       if(added.length)el('bottom').textContent='有新訊息 ↓';
+       show('bottom',!atBottom());
+     }
      el('tools').querySelector('[data-opt="poll"]').lastChild.textContent=list.some(p=>p[5]==='poll')?'看投票':'投票';
      if(stable&&connected)for(const p of added){
        if(now()-Date.parse(p[4])>4500)continue;
@@ -475,7 +422,7 @@ function openPanel(mode,title){
  el('retry').onclick=()=>{if(failPacket)write('post',failPacket);};
  el('drop').onclick=()=>failure(null);
  el('hide').onclick=hidePanel;
- el('me').onclick=()=>choose('me');
+ el('online').onclick=()=>choose('me');
  el('bottom').onclick=endScroll;
  feed.onscroll=()=>show('bottom',!atBottom());
  let imeEnd=-Infinity;
@@ -502,20 +449,13 @@ function openPanel(mode,title){
    const fold=!el('chips').hidden;show('chips',!fold);el('fold').textContent=fold?'展開':'收合';
    el('fold').setAttribute('aria-expanded',String(!fold));el('fold').setAttribute('aria-label',fold?'展開快捷語':'收合快捷語');
  };
- const search=(submit=false)=>{
-   const q=el('name').value.trim(),found=matches(q);
-   if(submit&&(found.length===1||found.includes(q)))return choosePerson(found.includes(q)?q:found[0]);
-   el('names').replaceChildren(...found.map(name=>button(name,()=>choosePerson(name))));
-   if(!found.length&&(submit||q))el('names').textContent='請輸入名單中的名字。';
- };
- el('name').oninput=()=>search();
- el('find').onsubmit=e=>{e.preventDefault();search(true);};
  function layout(){
    if(!dialog.open)return;
-   const vv=window.visualViewport;
+   const vv=window.visualViewport, follow=atBottom()||document.activeElement===input;
    dialog.style.setProperty('--chat-h',(vv?.height||innerHeight)+'px');
    dialog.style.setProperty('--chat-y',(vv?.offsetTop||0)+'px');
    dialog.classList.toggle('wc-small-screen',(vv?.height||innerHeight)<540);
+   if(follow)requestAnimationFrame(endScroll);
  }
  function launch(){
    if(dialog.open||locked)return;
@@ -523,7 +463,7 @@ function openPanel(mode,title){
  }
  function dismiss(){
    if(!dialog.open)return;
-   leave();dialog.close();hidePanel();input.blur();el('code').value='';el('name').value='';
+   leave();dialog.close();hidePanel();input.blur();
    account=null;posts=[];stable=false;feed.replaceChildren();el('effect').replaceChildren();show('toast',false);
    show('room',false);show('bar',false);show('join',true);
    if(active)schedule();
@@ -534,16 +474,8 @@ function openPanel(mode,title){
    const link=e.target.closest('a[href="#whispers"]');if(!link)return;
    e.preventDefault();launch();
  });
- document.addEventListener('person-chosen',()=>{leave();clearSession();startSession();});
  document.addEventListener('handbook-lock',()=>{
-   locked=true;const test=localRecords.get(testKey);
-   if(test)rpc('logout',{member:test.member,scope:'trial'},test.device).catch(()=>{});
-   localRecords.set(testKey,null);dismiss();clearSession();previousRead=null;clearInterval(onlineTimer);
- });
- window.addEventListener('storage',e=>{
-   if(e.key?.endsWith(liveKey)||e.key?.endsWith(testKey)||e.key?.endsWith('.selected')){
-     clearSession();startSession();
-   }
+   locked=true;dismiss();clearSession();previousRead=null;clearInterval(onlineTimer);
  });
  byId('fleet-dialog').addEventListener('close',()=>{if(!dialog.open){clearSession();startSession();}});
  window.addEventListener('offline',()=>{disconnect();offline=true;status();});
