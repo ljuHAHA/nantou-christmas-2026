@@ -133,3 +133,8 @@ function stationGroups(day) {
   }
   return groups;
 }
+
+// Stable across a reordered room or car roster. Public lookup ID only, never a credential.
+function fleetMemberId(name) {
+  return [...name].reduce((n,c)=>(Math.imul(n,31)+c.codePointAt(0))>>>0,0);
+}

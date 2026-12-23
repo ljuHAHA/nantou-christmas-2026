@@ -32,3 +32,20 @@ test('暫停、過期、未取得及停止均不當成即時 GPS',()=>{
   assert.equal(run("fleetFreshness({},0)"),'尚未分享');
   assert.equal(run("fleetFreshness({stopped:true},0)"),'已停止分享');
 });
+
+test('all 20 names match their three server-enforced vehicle assignments',()=>{
+  const roster=run('memberAssignments.rooms.flatMap(r=>r.guests)');
+  assert.equal(roster.length,20);
+  const ids=new Set();
+  const sql=fs.readFileSync('supabase/convoy.sql','utf8');
+  for (const name of roster) {
+    context.name=name;
+    const id=run('fleetMemberId(name)');
+    ids.add(id);
+    const cars=run("rideStages.map(({key})=>rideFor(name,key).vehicle)");
+    assert.ok(sql.includes("("+id+",array['"+cars.join("','")+"'])"),name);
+  }
+  assert.equal(ids.size,20);
+  const generated=require('node:child_process').execFileSync(process.execPath,['tools/fleet-roster.cjs'],{encoding:'utf8'});
+  assert.ok(sql.includes(generated));
+});
