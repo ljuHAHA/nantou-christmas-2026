@@ -9,12 +9,12 @@ const memberAssignments = {
     { number: '3-3', type: '四人房', guests: ['佳淯', '霈洵', '若茵', '雅芳'] }
   ],
   rides: [
-    { driver: '霈洵', passengers: ['佳淯', '若茵', '小嫻'] },
-    { driver: '嘉駿', passengers: ['力葳', '湘涵', '輝雄'] },
+    { driver: '霈洵', vehicle: 'pine', passengers: ['佳淯', '若茵', '小嫻'] },
+    { driver: '嘉駿', vehicle: 'star', passengers: ['力葳', '湘涵', '輝雄'] },
     { driver: '柏致', vehicle: 'loan', passengers: ['鎬宇', '長樂', '哲宇', '德琳'],
       pickup: { place: 'douliu', passengers: ['哲宇', '德琳'] } },
-    { driver: '宗育', passengers: ['雅芳'], directTo: 'lunch' },
-    { driver: '孟穎', passengers: ['千瑜', '怡約', '昱均', '以勒'],
+    { driver: '宗育', vehicle: 'bell', passengers: ['雅芳'], directTo: 'lunch' },
+    { driver: '孟穎', vehicle: 'snow', passengers: ['千瑜', '怡約', '昱均', '以勒'],
       pickup: { place: 'douliu', passengers: ['昱均', '以勒'] } }
   ],
   // 午餐後僅記錄異動，原車乘客維持順序。接人及直達備註僅適用午餐前。
@@ -23,13 +23,13 @@ const memberAssignments = {
     {name: '以勒', to: '宗育'}
   ],
   returnRides: [
-    { driver: '霈洵', passengers: ['佳淯', '若茵', '小嫻'] },
-    { driver: '嘉駿', passengers: ['力葳', '湘涵', '輝雄', '昱均'],
+    { driver: '霈洵', vehicle: 'pine', passengers: ['佳淯', '若茵', '小嫻'] },
+    { driver: '嘉駿', vehicle: 'star', passengers: ['力葳', '湘涵', '輝雄', '昱均'],
       dropoff: { place: 'hsr', passengers: ['昱均'] } },
     { driver: '長樂', vehicle: 'loan', passengers: ['哲宇', '德琳', '千瑜', '怡約'],
       dropoff: { place: 'hsr', passengers: ['哲宇', '德琳'] } },
-    { driver: '宗育', passengers: ['雅芳', '鎬宇', '以勒'] },
-    { driver: '孟穎', passengers: ['柏致'], earlyReturn: {reason: '柏致需參加好友婚禮。'} }
+    { driver: '宗育', vehicle: 'bell', passengers: ['雅芳', '鎬宇', '以勒'] },
+    { driver: '孟穎', vehicle: 'snow', passengers: ['柏致'], earlyReturn: {reason: '柏致需參加好友婚禮。'} }
   ],
   vehicleLoan: { id: 'loan', owner: '宗育', collector: '鎬宇', returner: '鎬宇', exchangePlace: 'church' }
 };

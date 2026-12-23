@@ -91,10 +91,14 @@ def visual_flow(browser, args, size):
     dimensions(page); page.wait_for_timeout(350); photo('try-again')
     field.fill('1'); assert page.locator('.entry-bubble').count()==0
     field.fill('')
+    # Keep the 260 ms auto-submit from racing a manual click on slow WebKit.
+    if w in (320,375):
+        page.clock.pause_at(datetime.fromisoformat('2026-12-18T12:05:00+08:00'))
     field.evaluate("""(e, pin) => { const event=new Event('paste',{bubbles:true,cancelable:true});
       Object.defineProperty(event,'clipboardData',{value:{getData:()=>pin}}); e.dispatchEvent(event); }""", PIN)
     if w==375: field.press('Enter')
     elif w==320: page.locator('.entry-submit').click()
+    if w in (320,375): page.clock.resume()
     page.locator('.entry-success').wait_for()
     assert page.locator('.entry-success').inner_text().splitlines()==['通關成功！','原來是你呀！','歡迎加入「湘涵小組・聖誕去旅行」！','耶穌愛我，1425']
     page.wait_for_timeout(180); photo('welcome')

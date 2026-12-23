@@ -68,8 +68,8 @@ function travelCardFor(name) {
   const pickup = ride?.pickup?.passengers.includes(name) ? ride.pickup : null;
   const vehicle = ride ? ride.driver + '車' : '待確認';
   const returnRide = crew ? crew.driver + '車 · ' + (crew.driver === name ? '你是回程司機' : '司機 ' + crew.driver) : '回程安排待確認';
-  const changesAtLunch = !!(ride && afternoon && ride.driver !== afternoon.driver);
-  const changed = !!(afternoon && crew && afternoon.driver !== crew.driver);
+  const changesAtLunch = !!(ride && afternoon && ride.vehicle !== afternoon.vehicle);
+  const changed = !!(afternoon && crew && (afternoon.vehicle !== crew.vehicle || afternoon.driver !== crew.driver));
   const afterLunch = afternoon ? afternoon.driver + '車' : '待確認';
   const station = crew?.dropoff;
   let returnNote = '';
@@ -87,7 +87,7 @@ function travelCardFor(name) {
   const place = pickup ? pickupStop.location : trip.places[meetingKey].name;
   const maps = trip.maps[meetingKey];
   return {
-    name, vehicle, afterLunch, changesAtLunch, changed,
+    name, vehicle, vehicleIds: rideStages.map(({key}) => rideFor(name, key)?.vehicle), afterLunch, changesAtLunch, changed,
     lunchCompanions: afternoon ? occupants(afternoon).filter(n => n !== name).join('、') : '待確認',
     directNote: ride?.directTo ? directLunchNote(ride) : '',
     returnDriver: crew?.driver, returnNote, station, pickupNav, pickupStop,

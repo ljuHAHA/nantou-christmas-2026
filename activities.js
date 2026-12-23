@@ -182,7 +182,7 @@ function showArrivalReminder() {
 function maybeRemindGift() {
   const timing = giftTiming();
   const dialog = byId('gift-dialog');
-  if (!timing?.remind || byId('gathering-dialog').open || dialog.open || document.body.classList.contains('at-entry') || document.hidden) return;
+  if (byId('fleet-dialog')?.open || !timing?.remind || byId('gathering-dialog').open || dialog.open || document.body.classList.contains('at-entry') || document.hidden) return;
   if (guide.gift.tasks.every(([id]) => readPack().checked.includes(id))) return;
   const key = 'reminder.' + packKey();
   if (localRecords.get(key) === timing.today || typeof dialog.showModal !== 'function') return;

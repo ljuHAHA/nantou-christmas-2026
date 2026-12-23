@@ -1,0 +1,111 @@
+/* Live Trip Map · reuse the handbook's paper, lettering and controls. */
+.fleet-link {
+  display:flex; align-items:center; gap:10px; border-radius:var(--radius-card);
+  border:var(--border); background:var(--card); color:var(--pine);
+  box-shadow:var(--shadow-paper); overflow:hidden; padding-right:12px;
+}
+.fleet-link span {font-size:clamp(1.06rem,4.5vw,1.23rem);font-weight:700;line-height:1.45}
+.fleet-link em,#fleet-dialog .fl-top span {display:block;color:var(--berry);font:600 1.28rem/1.12 var(--font-handwriting-en)}
+.fleet-link .icon {margin-left:auto}
+.fleet-link:hover {border-color:var(--champagne)}
+.fleet-scene {width:40%;align-self:end;flex:none}
+.fleet-cruise {animation:fl-bob 3.4s ease-in-out infinite}
+@keyframes fl-bob {50% {transform:translate(3px,-1.8px)}}
+#fleet-dialog {position:fixed;margin:auto;border:0;color:var(--ink);background:var(--card);padding:0;
+  width:min(100%,860px);max-width:none;height:min(94dvh,1060px);max-height:none;
+  border-radius:var(--radius-card);overscroll-behavior:contain;overflow:auto;outline:0}
+#fleet-dialog::backdrop {background:#162e29a8}
+body:has(#fleet-dialog[open]) {overflow:hidden}
+#fleet-dialog [hidden] {display:none!important}
+.fl-top,.fl-state,.fl-route,.fl-carhead,.fl-destination,#fleet-dialog h3,.fl-landscape {
+  display:flex;align-items:center;justify-content:space-between;gap:var(--s2)
+}
+.fl-top {position:sticky;top:0;z-index:1100;background:var(--card);padding:calc(10px + env(safe-area-inset-top,0px)) 20px 12px;border-bottom:var(--border)}
+.fl-top h2 {margin:2px 0 0;font:600 var(--text-2xl)/1.25 var(--font-display);color:var(--brown)}
+.fl-body {padding:16px 20px calc(22px + env(safe-area-inset-bottom,0px));line-height:1.58}
+#fleet-dialog :is(button:not(.leaflet-popup-close-button),input,select),#fl-nav {
+  min-height:var(--tap);border-radius:var(--radius-control);border:1px solid #cfc5ae;
+  background:#fffdf7;color:var(--pine);font:600 .94rem/1.4 var(--font-numeric);
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 12px;
+}
+#fleet-dialog :is(button[aria-pressed=true],button.fl-main),#fl-nav {background:var(--pine);color:var(--card);border-color:var(--pine)}
+#fleet-dialog button:disabled {opacity:.56;cursor:default}
+#fleet-dialog #fl-close {width:44px;height:44px;padding:0;background:var(--pine-tint);border:none;border-radius:50%}
+#fl-modes,.fl-actions,.fl-reports {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#fl-modes {grid-template-columns:1fr 1.18fr}
+#fleet-dialog #fl-modes button {padding:8px 2px}
+.fl-landscape {background:#f3ead7;border-radius:14px;margin:18px auto 12px;overflow:hidden}
+.fl-landscape p {font:500 clamp(1.25rem,5.3vw,1.8rem)/1.45 var(--font-display);color:var(--brown);padding:12px 0 12px 6%}
+.fl-landscape .fleet-scene {width:49%;max-width:258px}
+#fl-intro,#fl-operator p,#fl-help,#fl-dashboard>p,.fl-card p {font-size:.91rem;color:var(--muted)}
+#fl-intro strong,#fl-operator strong {color:var(--berry);font-weight:600}
+.fl-time {font-family:var(--font-numeric);color:var(--pine);margin-top:9px;font-weight:650}
+#fl-access,#fl-operator {margin-top:16px;border-block:1px dashed var(--champagne);padding:14px 0}
+#fleet-dialog label {font-weight:650;color:var(--pine)}
+#fl-help,#fl-operator p {margin:7px 0 10px}
+#fleet-dialog :is(input,select) {width:100%;font-size:1rem;font-weight:500}
+#fleet-dialog .fl-main,#fleet-dialog #fl-stop {width:100%}
+#fl-access button,#fl-stop,.fl-actions {margin-top:10px}
+#fleet-dialog #fl-quick-stop {width:100%;margin-top:10px}
+#fleet-dialog #fl-stop,#fleet-dialog #fl-quick-stop {color:white;background:var(--berry);border-color:var(--berry)}
+#fl-operator select {margin-top:5px}
+#fl-consent {border-left:3px solid var(--champagne);padding-left:12px}
+.fl-state {min-height:40px;color:var(--brown);margin-top:8px;font:600 .85rem/1.5 var(--font-numeric)}
+.fl-ready {color:var(--pine)}
+.fl-ready:before,.fl-live:before {content:"";width:8px;height:8px;display:inline-block;background:#40875a;border-radius:50%;margin-right:6px;animation:fl-pulse 3s ease-in-out infinite}
+@keyframes fl-pulse {50% {opacity:.55}}
+#fleet-dialog #fl-refresh,#fleet-dialog #fl-forget,#fleet-dialog #fl-target {background:transparent;text-decoration:underline;text-underline-offset:4px;border:0;padding:4px;flex:none}
+#fleet-dialog #fl-forget {display:flex;color:var(--muted);margin:14px auto 0}
+.fl-feedback {border-left:3px solid var(--clay);background:#fbedd6;padding:9px 12px;color:var(--brown);margin:8px 0}
+.fl-route {margin:6px 0 10px}
+#fleet-dialog #fl-stage {width:auto;max-width:67%;padding-right:6px}
+#fl-map {height:clamp(240px,42dvh,420px);border-radius:14px;isolation:isolate;background:var(--pine-tint);scroll-margin-top:92px}
+#fl-map .leaflet-control-attribution {font:11px/1.45 var(--font-body)}
+#fl-map .leaflet-bar a {height:40px;line-height:40px;width:40px}
+#fl-map .leaflet-popup-content-wrapper {border-radius:14px;background:var(--card);color:var(--ink)}
+#fl-map .leaflet-popup-content {margin:12px 18px}
+#fl-map .leaflet-popup-close-button {width:32px;height:32px;line-height:28px}
+.fl-flag {background:var(--pine);color:white;display:grid;place-items:center;border:2px solid white;border-radius:50% 50% 50% 4px}
+.fl-flag svg {width:21px;height:21px}
+.fl-destination {margin:12px 0;padding:12px;background:var(--pine-tint);border-radius:12px}
+#fleet-dialog #fl-target {display:flex;text-align:left;justify-content:start;padding:0}
+#fl-nav {flex:none}
+#fleet-dialog h3 {font-size:1.1rem;color:var(--brown);margin:18px 0 10px}
+#fleet-dialog small {font:500 .82rem/1.4 var(--font-numeric);color:var(--muted)}
+#fl-cars {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:10px;align-items:start}
+.fl-card {border:var(--border);border-radius:16px;background:#fffdf7;padding:10px 14px}
+.fl-carhead strong {margin-right:auto;color:var(--pine);font-size:1.1rem}
+.fl-card p {font:500 .89rem/1.6 var(--font-numeric)}
+.fl-card summary {cursor:pointer;min-height:44px;padding:10px 0 5px;font-size:.9rem;color:var(--pine)}
+.fl-badges {display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center;font:600 .82rem/1.6 var(--font-numeric)}
+.fl-badges span {color:var(--brown);background:#f7eacf;padding:3px 9px;border-radius:14px}
+.fl-badges .fl-live {background:var(--pine-tint);color:var(--pine)}
+.fl-badges strong {color:var(--berry)}
+.fl-car {width:46px;display:block}
+.fl-pine {color:#4a9074}.fl-star {color:#f8bb44}.fl-loan {color:#d95b55}.fl-bell {color:#78adcb}.fl-snow {color:#a381c9}
+.fl-pin {text-align:center;filter:drop-shadow(0 1px 1px #3e332277)}
+.fl-pin .fl-car {margin:auto;width:43px;filter:drop-shadow(0 0 2px white)}
+.fl-pin span {background:var(--deep);color:white;padding:2px 6px;border-radius:6px;font:600 12px/20px var(--font-body)}
+.fl-pin.paused {filter:grayscale(1)}
+.fl-pop {font:500 14px/1.5 var(--font-numeric)}
+#fl-map .fl-pop p {margin:4px 0}
+#fl-map .fl-pop a {color:var(--pine);display:inline-flex;align-items:center;min-height:40px;text-decoration:underline}
+@media (max-width:760px) {
+  body #bottom-nav {grid-template-columns:repeat(5,minmax(0,1fr))}
+  #fleet-dialog {width:100%;height:100%;height:100dvh;border-radius:0}
+  .fl-body,.fl-top {padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+}
+@media (max-width:360px) {
+  #fleet-dialog button:not(.leaflet-popup-close-button) {font-size:.87rem;padding-inline:6px}
+  .fleet-link {gap:6px;padding-right:6px}
+}
+@media (prefers-reduced-motion:reduce) { .fleet-cruise,.fl-ready:before,.fl-live:before {animation:none} }
+.scenes-paused :is(.fleet-cruise,.fl-ready:before,.fl-live:before) {animation-play-state:paused}
+.fl-mark {pointer-events:none}
+.fl-pin {width:72px;margin:auto;pointer-events:auto;position:relative}
+.fl-leader {position:absolute;left:44px;top:55px;height:2px;transform-origin:0 0;background:#704725;box-shadow:0 0 0 1px #fff9ef}
+.fl-leader::before {content:"";position:absolute;width:7px;height:7px;left:-4px;top:-3px;background:#704725;border:1px solid white;border-radius:50%}
+.fl-pin.paused span {font-size:12px;padding-inline:3px;white-space:nowrap}
+#fl-pass {margin:10px 0 14px;padding:14px 16px;border-radius:14px;background:var(--pine-tint);color:var(--pine)}
+#fl-pass p {font-size:.91rem;margin-top:5px}
+#fl-operator select,#fl-stage {min-width:0}

@@ -18,11 +18,15 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/apple-touch.png">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./design-system.css?v=5c38edc4f4">
+  <link rel="stylesheet" href="./design-system.css?v=a4bf620916">
   <link rel="stylesheet" href="./style.css?v=d834d2f4a8">
   <link rel="stylesheet" href="./activities.css?v=c12e8bb605">
   <link rel="stylesheet" href="./entry.css?v=bfc4562dee">
   <link rel="stylesheet" href="./poster.css?v=21085d7b97">
+  <link rel="stylesheet" href="./fleet.css?v=7f57acc2ca">
+  <script defer src="./fleet-sync.js?v=0ce0f471e0"></script>
+  <script defer src="./fleet-map.js?v=1ae5c21d14"></script>
+  <script defer src="./fleet.js?v=98378c2524"></script>
   <script defer src="./entry.js?v=e62c21922f"></script>
 </head>
 <body id="top" class="at-entry">
@@ -113,7 +117,7 @@
   </svg>
   <header class="masthead"><div class="mast-inner">
     <a class="brand" href="#top" aria-label="湘涵小組・聖誕去旅行首頁"><span class="brand-mark"><img src="./assets/favicon.svg" width="33" height="33" alt=""></span><span>湘涵小組・聖誕去旅行</span></a>
-    <nav aria-label="手冊導覽"><a href="#itinerary"><svg class="icon"><use href="#i-book"/></svg>每日行程</a><a href="#members"><svg class="icon"><use href="#i-users"/></svg>組員查詢</a></nav>
+    <nav aria-label="手冊導覽"><a href="#fleet"><svg class="icon"><use href="#i-car"/></svg>車隊即時地圖</a><a href="#itinerary"><svg class="icon"><use href="#i-book"/></svg>每日行程</a><a href="#members"><svg class="icon"><use href="#i-users"/></svg>組員查詢</a></nav>
   </div></header>
   <main class="wrap">
     <section class="cover poster" aria-labelledby="trip-title">
@@ -189,6 +193,27 @@
           <div class="ticket-foot"><a id="meet-map" class="departure-map" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>開啟地圖</span><svg class="icon"><use href="#i-external"/></svg></a></div>
           <div class="upcoming-summary" id="upcoming-summary" hidden></div>
         </section>
+        <a class="fleet-link" href="#fleet">
+          <svg class="fleet-scene" aria-hidden="true" viewBox="0 0 172 90">
+      <path d="M1 70Q14 45 50 54T106 50Q146 29 172 54V90H0Z" fill="#c2d6bb"/>
+      <path d="M0 74Q51 48 101 64T172 61V90H0Z" fill="#f6e4c4"/>
+      <path d="M0 83Q53 59 99 73T172 71" fill="none" stroke="#b09572" stroke-width="2" stroke-dasharray="8 6"/>
+      <use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-fir" transform="translate(3 2) scale(.52)"/>
+      <use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-fir" transform="translate(123 14) scale(.435)"/>
+      <g class="fleet-cruise" stroke="#51352e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-parcel" transform="translate(32 -1) scale(.47)"/>
+        <g transform="translate(49 0) scale(.61)"><use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-santa-head"/><use href="./assets/christmas/cast.svg?v=1c8ccd158f#park-art-santa-eyes"/></g>
+        <path fill="#da5147" d="M47 49q22-3 44 1l16-14 9 13q22-2 22 13l-2 7q-48 6-95-1l-1-9q0-8 7-10Z"/>
+        <path d="m99 48 8-12 8 13Z" fill="#bce0da"/>
+        <path d="M74 58h8" fill="none"/><circle cx="131" cy="57" r="4" fill="#ffe7a1"/>
+        <g fill="#594941"><circle cx="60" cy="68" r="10"/><circle cx="117" cy="68" r="10"/></g>
+        <g fill="#fff5d8" stroke="none"><circle cx="60" cy="68" r="4.5"/><circle cx="117" cy="68" r="4.5"/></g>
+      </g>
+      <path fill="#d69126" d="m124 6 2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM61 13l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z"/>
+    </svg>
+          <span><em lang="en">Live Trip Map</em>車隊即時地圖</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </a>
         <section id="christmas" class="gift-feature" aria-labelledby="gift-title">
           <header><span class="ribbon-label" lang="en">Secret Christmas Gift</span>
             <h2 id="gift-title">聖誕老人特別提醒</h2>
@@ -316,7 +341,7 @@
       <span><svg class="icon" aria-hidden="true"><use href="#i-tree"/></svg>湘涵小組・聖誕去旅行</span>
       <details>
         <summary id="version-label"></summary>
-        <p>三階段搭車分配、斗六接人及午餐後換車提醒，倒數至教會集合時間。</p>
+        <p>新增車隊即時地圖。受邀組員可查看車隊動態，指定乘客可分享位置或手動回報。</p>
         <p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p>
         <p id="offline-status"></p>
         <button id="apply-update" type="button" class="plain-action" hidden>套用新版</button>
@@ -327,6 +352,70 @@
       <a href="#top">回到頁首 ↑</a>
     </div>
   </footer>
+<dialog id="fleet-dialog" aria-labelledby="fleet-title">
+  <header class="fl-top">
+    <div><span lang="en">Live Trip Map</span><h2 id="fleet-title">車隊即時地圖</h2></div>
+    <button type="button" id="fl-close" aria-label="關閉車隊地圖"><svg class="icon" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" transform="scale(.9)"/></svg></button>
+  </header>
+  <div class="fl-body">
+    <div id="fl-modes" role="group" aria-label="使用模式">
+      <button id="fl-view" aria-pressed="true">查看車隊位置</button>
+      <button id="fl-control" aria-pressed="false">分享我的車輛位置</button>
+    </div>
+    <div id="fl-intro">
+      <div class="fl-landscape"><p>一起出發，<br>平安抵達！</p></div>
+      <p>每台車只需要一位乘客分享位置，其他組員就能即時查看車隊動態。<strong>請勿由駕駛在行車途中操作手機。</strong></p>
+      <p class="fl-time">12/25 07:00 至 12/26 23:59 · 台灣時間</p>
+    </div>
+    <form id="fl-access">
+      <label for="fl-code">車隊邀請連結</label>
+      <p id="fl-help"></p>
+      <input type="password" id="fl-code" autocomplete="off" placeholder="貼上你的專屬邀請連結" spellcheck="false" required>
+      <button class="fl-main">驗證邀請</button>
+    </form>
+    <button id="fl-quick-stop" hidden>停止分享位置</button>
+    <div class="fl-state"><span id="fl-network" role="status"></span><button id="fl-refresh" hidden>重新整理</button></div>
+    <div id="fl-pass" hidden><strong id="fl-role"></strong><p id="fl-instruction"></p></div>
+    <p class="fl-feedback" id="fl-notice" role="status" hidden></p>
+    <section id="fl-operator" hidden>
+      <p>每台車只需要一位乘客分享位置。<strong>請勿由駕駛在行車途中操作手機。</strong></p>
+      <label for="fl-vehicle">選擇自己的車輛</label>
+      <select id="fl-vehicle"></select>
+      <p id="fl-owner"></p>
+      <button id="fl-start" class="fl-main">開始分享位置</button>
+      <div id="fl-consent" hidden>
+        <p>同意後，本頁只在前景取得 GPS，最多每 15 秒同步一次。持有邀請的人可見最新位置、精確度與時間。停止分享會清除座標，活動結束由伺服器自動清除。請勿轉傳專屬連結。</p>
+        <div class="fl-actions"><button id="fl-cancel">取消</button><button class="fl-main" id="fl-agree">同意並取得定位</button></div>
+      </div>
+      <div id="fl-running" hidden>
+        <div class="fl-actions"><button id="fl-retry">重新取得定位</button><button id="fl-once">手動更新位置</button></div>
+      </div>
+      <button id="fl-stop" hidden>停止分享位置</button>
+      <p id="fl-last"></p>
+      <h3>手動回報 <small>不用開啟 GPS</small></h3>
+      <div class="fl-reports">
+        <button data-report="ready">準備出發</button><button data-report="going">已出發</button>
+        <button data-report="pickup">斗六火車站接人</button><button data-report="picked">已接到乘客</button>
+        <button data-report="arrived">已抵達目的地</button><button data-report="home">已安全返回高雄</button>
+      </div>
+      <p>手機鎖定畫面或切換 App 時，定位可能暫停更新。若無法持續分享，可使用手動抵達回報。</p>
+    </section>
+    <div id="fl-dashboard" hidden>
+      <div class="fl-route"><label for="fl-stage">車隊名單</label><select id="fl-stage"></select></div>
+      <div id="fl-map" tabindex="0" aria-label="車隊即時地圖"></div>
+      <p id="fl-map-note" hidden></p>
+      <div class="fl-actions"><button id="fl-all">顯示全部車輛</button><button id="fl-me">顯示我的位置</button></div>
+      <div class="fl-destination">
+        <div><small>共同下一站 · 依預定行程</small><button id="fl-target"></button></div>
+        <a target="_blank" rel="noopener noreferrer" id="fl-nav">導航</a>
+      </div>
+      <h3>車隊動態 <small id="fl-count"></small></h3>
+      <div id="fl-cars"></div>
+      <p>車程請以導航為準。圖上距離為直線距離，抵達狀態由乘客回報。</p>
+    </div>
+    <button id="fl-forget" hidden>清除本頁邀請</button>
+  </div>
+</dialog>
 <dialog class="menu-reader" id="menu-reader" aria-labelledby="menu-title">
   <header class="menu-header"><div><p>餐廳電子菜單</p><h2 id="menu-title"></h2></div><button type="button" id="menu-close">關閉</button></header>
   <div class="menu-index"><label for="menu-category">菜單分類</label><select id="menu-category"></select></div>
@@ -538,15 +627,15 @@
   </template>
   <template id="handbook-scripts">
   <script defer src="./trip-data.js?v=b2db22e872"></script>
-  <script defer src="./member-data.js?v=ddfbdac44a"></script>
-  <script defer src="./guide-data.js?v=678fa2a57c"></script>
+  <script defer src="./member-data.js?v=ae8dce9f60"></script>
+  <script defer src="./guide-data.js?v=cd87a3afa2"></script>
   <script defer src="./travel-core.js?v=82ad542c67"></script>
   <script defer src="./field-guide.js?v=1b0d748202"></script>
   <script defer src="./menu-reader.js?v=ca1d6fb3dc"></script>
-  <script defer src="./activities.js?v=8cc73dcc25"></script>
+  <script defer src="./activities.js?v=20714452c3"></script>
   <script defer src="./app.js?v=999915fc27"></script>
-  <script defer src="./personal.js?v=cfaa12984b"></script>
-  <script defer src="./guide-ui.js?v=81548295e2"></script>
+  <script defer src="./personal.js?v=453e249ff5"></script>
+  <script defer src="./guide-ui.js?v=0b0aa92a5e"></script>
   <script data-optional src="./weather.js?v=04d5060c59"></script>
   <script data-optional src="./assets/christmas/park.js?v=1c3871e366" data-sprite="./assets/christmas/cast.svg?v=1c8ccd158f"></script>
   </template>
