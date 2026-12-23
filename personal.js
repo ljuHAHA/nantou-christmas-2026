@@ -187,6 +187,7 @@ function choosePerson(name) {
   renderPerson();
   renderMembers();
   renderPacking();
+  document.dispatchEvent(new Event('person-chosen'));
   if (name) maybeRemindGift();
 }
 function renderPerson() {
@@ -197,6 +198,15 @@ function renderPerson() {
   renderMeeting(info);
   if (!info) return;
   box.append(element('h3', '', info.name + '的旅行卡'));
+  const fleet = element('div','personal-fleet');
+  fleet.append(icon('car'));
+  for (const [mode, text] of [['view','查看車隊位置'],['share','分享我的位置']]) {
+    const link = element('a','',text);
+    link.href='#fleet';
+    link.dataset.mode=mode;
+    fleet.append(link);
+  }
+  box.append(fleet);
   const list = element('dl', 'personal-facts');
   const meetingRows = info.stationPickup
     ? [['上車地點', info.place]]

@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = '2b8b43025bf5';
+const RELEASE = 'c137f2543983';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -10,25 +10,25 @@ const SHELL = [
   "assets/app-192.png",
   "assets/app-512.png",
   "assets/apple-touch.png",
-  "design-system.css?v=a4bf620916",
+  "design-system.css?v=8286739aee",
   "style.css?v=d834d2f4a8",
   "activities.css?v=c12e8bb605",
   "entry.css?v=bfc4562dee",
   "poster.css?v=21085d7b97",
-  "fleet.css?v=7f57acc2ca",
-  "fleet-sync.js?v=0ce0f471e0",
-  "fleet-map.js?v=1ae5c21d14",
-  "fleet.js?v=98378c2524",
-  "entry.js?v=e62c21922f",
+  "fleet.css?v=d5668cbb78",
+  "fleet-sync.js?v=7476437195",
+  "fleet-map.js?v=4eeb563cc4",
+  "fleet.js?v=3f8fe4c7a9",
+  "entry.js?v=1a13996f13",
   "trip-data.js?v=b2db22e872",
-  "member-data.js?v=ae8dce9f60",
-  "guide-data.js?v=cd87a3afa2",
+  "member-data.js?v=21fcee8614",
+  "guide-data.js?v=e30dcaaf4c",
   "travel-core.js?v=82ad542c67",
   "field-guide.js?v=1b0d748202",
   "menu-reader.js?v=ca1d6fb3dc",
   "activities.js?v=20714452c3",
   "app.js?v=999915fc27",
-  "personal.js?v=453e249ff5",
+  "personal.js?v=bcfa1fbebf",
   "guide-ui.js?v=0b0aa92a5e",
   "weather.js?v=04d5060c59"
 ];
@@ -41,9 +41,9 @@ const ART = [
   "assets/christmas/night.svg?v=6c15f8971b",
   "assets/christmas/park.js?v=1c3871e366",
   "assets/lakeside.webp",
-  "assets/fonts/TripLettering.woff2?v=18a945aa4a",
+  "assets/fonts/TripLettering.woff2?v=bc076281a4",
   "assets/fonts/TripScript.woff2?v=d5c8776659",
-  "assets/fonts/TripText.woff2?v=c3a83f26ef",
+  "assets/fonts/TripText.woff2?v=54b3d93e2f",
   "assets/fonts/TripNumbers.woff2?v=57a134485a",
   "assets/guide/christmas-tree-wood-carving.webp",
   "assets/guide/traveler-bike-cycling-map.webp"

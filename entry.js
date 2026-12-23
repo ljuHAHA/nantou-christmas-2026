@@ -46,6 +46,7 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
   }
 
   function lockBook() {
+    document.dispatchEvent(new Event('handbook-lock'));
     // Reload also disposes the map, timers and event listeners from this visit.
     book.hidden = true;
     find('opening-note').hidden = true;

@@ -32,7 +32,7 @@ body:has(#fleet-dialog[open]) {overflow:hidden}
 #fleet-dialog button:disabled {opacity:.56;cursor:default}
 #fleet-dialog #fl-close {width:44px;height:44px;padding:0;background:var(--pine-tint);border:none;border-radius:50%}
 #fl-modes,.fl-actions,.fl-reports {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#fl-modes {grid-template-columns:1fr 1.18fr}
+#fl-modes {grid-template-columns:1fr;gap:7px}
 #fleet-dialog #fl-modes button {padding:8px 2px}
 .fl-landscape {background:#f3ead7;border-radius:14px;margin:18px auto 12px;overflow:hidden}
 .fl-landscape p {font:500 clamp(1.25rem,5.3vw,1.8rem)/1.45 var(--font-display);color:var(--brown);padding:12px 0 12px 6%}
@@ -46,9 +46,8 @@ body:has(#fleet-dialog[open]) {overflow:hidden}
 #fleet-dialog :is(input,select) {width:100%;font-size:1rem;font-weight:500}
 #fleet-dialog .fl-main,#fleet-dialog #fl-stop {width:100%}
 #fl-access button,#fl-stop,.fl-actions {margin-top:10px}
-#fleet-dialog #fl-quick-stop {width:100%;margin-top:10px}
-#fleet-dialog #fl-stop,#fleet-dialog #fl-quick-stop {color:white;background:var(--berry);border-color:var(--berry)}
-#fl-operator select {margin-top:5px}
+#fleet-dialog #fl-stop {color:white;background:var(--berry);border-color:var(--berry)}
+
 #fl-consent {border-left:3px solid var(--champagne);padding-left:12px}
 .fl-state {min-height:40px;color:var(--brown);margin-top:8px;font:600 .85rem/1.5 var(--font-numeric)}
 .fl-ready {color:var(--pine)}
@@ -106,6 +105,58 @@ body:has(#fleet-dialog[open]) {overflow:hidden}
 .fl-leader {position:absolute;left:44px;top:55px;height:2px;transform-origin:0 0;background:#704725;box-shadow:0 0 0 1px #fff9ef}
 .fl-leader::before {content:"";position:absolute;width:7px;height:7px;left:-4px;top:-3px;background:#704725;border:1px solid white;border-radius:50%}
 .fl-pin.paused span {font-size:12px;padding-inline:3px;white-space:nowrap}
-#fl-pass {margin:10px 0 14px;padding:14px 16px;border-radius:14px;background:var(--pine-tint);color:var(--pine)}
-#fl-pass p {font-size:.91rem;margin-top:5px}
-#fl-operator select,#fl-stage {min-width:0}
+#fl-stage {min-width:0}
+/* Device approval and the current ride use the existing handbook type and colours. */
+.personal-fleet,#fl-ride,.fl-greeting,.fl-find,#fl-options,#fl-test {
+  display:flex;align-items:center;gap:var(--s2);
+}
+.personal-fleet,#fl-test {color:var(--pine);font-weight:650}
+.personal-fleet {font-size:.95rem;min-height:var(--tap);margin-bottom:6px}
+#fl-test {justify-content:center;color:var(--brown);background:#fbeac1;
+  font:650 .91rem/1.5 var(--font-numeric);border-radius:var(--radius-control);padding:6px 10px}
+#fl-search {margin-bottom:14px}
+.fl-find {margin:7px 0}
+#fleet-dialog .fl-find button {width:auto;min-width:68px}
+#fl-options {flex-wrap:wrap;gap:6px}
+.fl-greeting {justify-content:space-between;margin:4px 0 8px}
+#fleet-dialog .fl-greeting h3 {font:600 clamp(1.1rem,5vw,1.35rem)/1.44 var(--font-display);margin:8px 0}
+#fleet-dialog #fl-switch {border:0;flex:none;font-size:.88rem;padding:4px;background:transparent;text-decoration:underline;text-underline-offset:4px}
+#fl-ride {align-items:stretch;flex-direction:column;gap:3px;background:var(--pine-tint);
+  border-radius:var(--radius-card);padding:10px 14px;font:500 .95rem/1.55 var(--font-numeric)}
+#fl-ride .fl-carhead strong {font-size:1.28rem}
+#fl-ride .fl-route {margin-bottom:0}
+#fl-special:not(:empty) {color:var(--brown);font-size:.91rem;padding-top:4px}
+#fl-move {margin-top:6px;background:#fff1cf;padding:10px;border-radius:12px;color:var(--brown)}
+#fl-question {font-size:1rem;color:var(--brown);margin:13px 0 10px;text-wrap:pretty}
+#fleet-dialog summary {cursor:pointer;color:var(--pine);min-height:var(--tap);padding-block:11px;font-weight:600}
+#fl-activate {margin:8px 0 -8px}
+#fl-manage {border-block:1px dashed var(--champagne);margin-top:8px;padding:4px 0}
+#fl-manage p,#fl-list {font-size:.92rem}
+#fl-list {max-height:42vh;overflow:auto}
+.fl-approval {display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:12px 0;border-top:var(--border)}
+.fl-approval strong {width:100%;font:650 1rem/1.5 var(--font-numeric)}
+#fl-list .plain-action {padding:6px 8px}
+#fleet-dialog .fl-approval button:first-of-type:not(:last-child) {background:var(--pine);color:var(--card)}
+#fl-list button:last-child {color:var(--berry);margin-left:auto}
+#fl-role {color:var(--pine);font:650 1.1rem/1.5 var(--font-numeric)}
+#fl-operator,#fl-map,#fl-dashboard {scroll-margin-top:95px}
+#fl-operator p:empty {display:none}
+#fl-empty {padding:10px 0;text-align:center;font:600 1.15rem/1.5 var(--font-display)}
+#fl-focus {margin:8px 0}
+.fl-own {border-color:var(--pine)}
+#fl-car-art {display:block}
+@media(min-width:530px) {
+  #fl-modes {grid-template-columns:1fr 1.35fr}
+  .fl-approval strong {width:auto;margin-right:auto}
+}
+#fleet-dialog .fl-greeting h3 {display:block;text-wrap:balance;white-space:pre-line}
+@media(max-width:510px) { #fl-question wbr {display:block} }
+#fl-ride p:empty {display:none}
+#fl-test {letter-spacing:.02em}
+.personal-fleet a {display:flex;align-items:center;justify-content:center;min-height:44px;flex:1;text-align:center}
+.personal-fleet a+a {border-left:1px solid var(--champagne)}
+.personal-fleet .icon {flex-shrink:0}
+#fl-report[open] {margin-bottom:12px}
+@media (max-width:360px) {
+  .personal-fleet {font-size:.87rem;gap:3px}
+}

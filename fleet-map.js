@@ -4,8 +4,8 @@
 const fleetClock = new Intl.DateTimeFormat('zh-TW', {timeZone:'Asia/Taipei', hourCycle:'h23',
   hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const fleetTime = value => fleetClock.format(new Date(value));
-const fleetReports = {ready:'準備出發',going:'前往目的地',pickup:'斗六火車站接人',
-  picked:'已接到乘客',arrived:'已抵達',home:'已返回高雄'};
+const fleetReports = {ready:'尚未出發',departed:'已出發',going:'前往目的地',pickup:'前往斗六火車站',
+  picked:'已接到乘客',arrived:'已抵達',home:'已安全返回高雄'};
 
 function fleetSchedule(now) {
   const {date,time} = localTime(new Date(now));
@@ -135,6 +135,7 @@ class FleetMap {
         byId('fl-cars').append(card);
         this.cards.set(id,card);
       }
+      card.classList.toggle('fl-own',ride.vehicle===data.vehicle);
       const [head,badges,updated,dist,details]=card.children;
       head.children[1].textContent=title;
       head.lastChild.disabled=!valid || !map;
@@ -169,6 +170,10 @@ class FleetMap {
       }
       marker.setPopupContent(pop);
     }
+    const empty=byId('fl-empty');
+    empty.hidden=data.cars.some(c=>c.fixed_at && fleetFreshness(c,now)!=='位置可能已過期');
+    empty.textContent=data.cars.some(c=>c.stopped || c.fixed_at)?'車隊定位暫停，正在等待新的位置。':'聖誕車隊還沒出發呢！';
+    byId('fl-focus').disabled=!this.markers.has(data.vehicle);
     byId('fl-count').textContent=count+' / '+data.cars.length+' 輛定位更新中';
     if (map && this.auto) this.fit();
     if (map) this.spacePins();
