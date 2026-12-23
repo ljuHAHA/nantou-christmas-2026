@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = 'c137f2543983';
+const RELEASE = '16e614dbc395';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -19,20 +19,23 @@ const SHELL = [
   "fleet-sync.js?v=7476437195",
   "fleet-map.js?v=4eeb563cc4",
   "fleet.js?v=3f8fe4c7a9",
+  "whispers.css?v=631fc2fbd6",
+  "whispers.js?v=b5b394cf3d",
   "entry.js?v=1a13996f13",
   "trip-data.js?v=b2db22e872",
   "member-data.js?v=21fcee8614",
-  "guide-data.js?v=e30dcaaf4c",
+  "guide-data.js?v=44eb0d1ae2",
   "travel-core.js?v=82ad542c67",
   "field-guide.js?v=1b0d748202",
   "menu-reader.js?v=ca1d6fb3dc",
-  "activities.js?v=20714452c3",
+  "activities.js?v=32b16af03f",
   "app.js?v=999915fc27",
-  "personal.js?v=bcfa1fbebf",
-  "guide-ui.js?v=0b0aa92a5e",
+  "personal.js?v=0560e08545",
+  "guide-ui.js?v=2a11ddbd44",
   "weather.js?v=04d5060c59"
 ];
 const ART = [
+  "assets/christmas/whispers.svg?v=41fbe84a76",
   "assets/christmas/bough.svg?v=01cff8738a",
   "assets/christmas/invitation.svg?v=ff6ed2b557",
   "assets/christmas/cast.svg?v=1c8ccd158f",

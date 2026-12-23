@@ -11,7 +11,7 @@ function navLink([id,label,symbol]) {
   return link;
 }
 byId('quick-nav').append(...destinations.map(navLink));
-byId('bottom-nav').append(...[['top','首頁','home'],['itinerary','行程','book'],['map','地圖','pin'],['fleet','車隊','car'],['members','我的','users']].map(navLink));
+byId('bottom-nav').append(...[['top','首頁','home'],['itinerary','行程','book'],['map','地圖','pin'],['fleet','車隊','car'],['whispers','悄悄話','chat'],['members','我的','users']].map(navLink));
 function markNav(key) {
   for (const link of byId('bottom-nav').children) {
     if (link.hash === '#' + key) link.setAttribute('aria-current','location');

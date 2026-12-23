@@ -207,6 +207,10 @@ function renderPerson() {
     fleet.append(link);
   }
   box.append(fleet);
+  const chat=element('a','wc-entry');
+  chat.href='#whispers';
+  chat.append(icon('chat'),element('strong','','車隊悄悄話'),element('small','','駕駛請專心開車，聊天交給可愛的乘客們！'));
+  box.append(chat);
   const list = element('dl', 'personal-facts');
   const meetingRows = info.stationPickup
     ? [['上車地點', info.place]]

@@ -27,6 +27,8 @@
   <script defer src="./fleet-sync.js?v=7476437195"></script>
   <script defer src="./fleet-map.js?v=4eeb563cc4"></script>
   <script defer src="./fleet.js?v=3f8fe4c7a9"></script>
+  <link rel="stylesheet" href="./whispers.css?v=631fc2fbd6">
+  <script defer src="./whispers.js?v=b5b394cf3d" data-sprite="./assets/christmas/whispers.svg?v=41fbe84a76"></script>
   <script defer src="./entry.js?v=1a13996f13"></script>
 </head>
 <body id="top" class="at-entry">
@@ -110,6 +112,7 @@
     <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="m4 9 6 2m10-2-6 2m-2 3v7"/></symbol>
     <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 10q1 2 0 6-1 4-9 4l-6 2 1-4Q1 16 3 9q1-5 9-5"/><path d="M8 12h.25m4 0h.25m4 0h.25" stroke-width="3"/><path fill="#e9655d" d="m12 6 5-4 4 3-3 1-1 2Z"/><circle cx="21" cy="5" r="1.5" fill="#fff9ef"/></symbol>
     <symbol id="i-car" viewBox="0 0 24 24"><path d="m4 11 2-6h12l2 6M3 17v3h3v-2m15-1v3h-3v-2"/><rect x="2" y="10" width="20" height="8" rx="3"/><path d="M6 14h2m8 0h2"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
@@ -117,7 +120,7 @@
   </svg>
   <header class="masthead"><div class="mast-inner">
     <a class="brand" href="#top" aria-label="湘涵小組・聖誕去旅行首頁"><span class="brand-mark"><img src="./assets/favicon.svg" width="33" height="33" alt=""></span><span>湘涵小組・聖誕去旅行</span></a>
-    <nav aria-label="手冊導覽"><a href="#fleet"><svg class="icon"><use href="#i-car"/></svg>車隊即時地圖</a><a href="#itinerary"><svg class="icon"><use href="#i-book"/></svg>每日行程</a><a href="#members"><svg class="icon"><use href="#i-users"/></svg>組員查詢</a></nav>
+    <nav aria-label="手冊導覽"><a href="#whispers" title="駕駛請專心開車，聊天交給可愛的乘客們！"><svg class="icon"><use href="#i-chat"/></svg>悄悄話</a><a href="#fleet"><svg class="icon"><use href="#i-car"/></svg>車隊即時地圖</a><a href="#itinerary"><svg class="icon"><use href="#i-book"/></svg>每日行程</a><a href="#members"><svg class="icon"><use href="#i-users"/></svg>組員查詢</a></nav>
   </div></header>
   <main class="wrap">
     <section class="cover poster" aria-labelledby="trip-title">
@@ -341,6 +344,7 @@
       <span><svg class="icon" aria-hidden="true"><use href="#i-tree"/></svg>湘涵小組・聖誕去旅行</span>
       <details>
         <summary id="version-label"></summary>
+        <p>新增聖誕車隊悄悄話、貼圖、表情和小投票。每 10 分鐘清空，聊天不需定位。</p>
         <p>車隊地圖整合姓名查詢與手機核准，支援同車定位備援、換車確認和手動回報。</p>
         <p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p>
         <p id="offline-status"></p>
@@ -352,6 +356,60 @@
       <a href="#top">回到頁首 ↑</a>
     </div>
   </footer>
+<dialog id="whispers" aria-labelledby="wc-title">
+  <header class="wc-top">
+    <div id="wc-logo"></div>
+    <div class="wc-brand"><em lang="en">Christmas Chat</em><h2 id="wc-title">聖誕車隊悄悄話</h2></div>
+    <button id="wc-sound" aria-label="開啟音效" aria-pressed="false"></button>
+    <button id="wc-close" aria-label="關閉悄悄話" autofocus>×</button>
+  </header>
+  <div id="wc-bar" hidden>
+    <div class="wc-who"><span id="wc-online" role="status"></span><button id="wc-me"></button></div>
+    <div id="wc-count"><span>悄悄話消失倒數</span><b id="wc-time">--:--</b></div>
+  </div>
+  <div id="wc-hint" role="status" hidden></div>
+  <div id="wc-join">
+    <div id="wc-hero"></div>
+    <strong id="wc-lead">駕駛請專心開車，聊天交給可愛的乘客們！</strong>
+    <p id="wc-state" role="status"></p>
+    <form id="wc-find" hidden>
+      <input id="wc-name" placeholder="輸入自己的名字" aria-label="組員姓名" autocomplete="off" maxlength="15">
+      <button class="wc-go">找我</button>
+    </form><div id="wc-names"></div>
+    <div id="wc-access"></div>
+    <details id="wc-host" hidden><summary>我是測試主辦人</summary>
+      <form id="wc-activate"><input id="wc-code" type="password" placeholder="聊天測試專用憑證" autocomplete="off" maxlength="90" aria-label="聊天測試專用憑證"><button class="wc-go">啟用</button></form>
+    </details>
+    <p class="wc-small">悄悄話每 10 分鐘自動清除，但仍請尊重彼此，因為其他旅伴可能截圖留存。</p>
+  </div>
+  <div id="wc-room" hidden>
+    <div id="wc-stage">
+      <div id="wc-feed" aria-label="車隊聊天訊息" tabindex="0"></div>
+      <div id="wc-effect" aria-hidden="true"></div>
+      <div id="wc-toast" role="status" hidden></div>
+      <button id="wc-bottom" hidden>最新訊息 ↓</button>
+    </div>
+    <div id="wc-failure" hidden><span></span><button id="wc-retry">重新發送</button><button id="wc-drop" aria-label="放棄重送">×</button></div>
+    <section id="wc-panel" hidden>
+      <div><strong id="wc-caption"></strong><button id="wc-hide" aria-label="收合面板">×</button></div>
+      <div id="wc-options"></div>
+    </section>
+    <div id="wc-dock">
+      <div id="wc-tools">
+        <button data-opt="quick" aria-expanded="false">更多</button>
+        <button data-opt="topic">隨機聊聊</button>
+        <button data-opt="poll">投票</button>
+        <button id="wc-fold" aria-label="收合快捷語" aria-expanded="true">收合</button>
+      </div>
+      <div id="wc-chips"></div>
+      <form id="wc-form">
+        <button type="button" data-opt="stickers" aria-label="聖誕貼圖"></button>
+        <div class="wc-field"><input id="wc-input" type="text" enterkeyhint="send" autocomplete="off" aria-label="輸入悄悄話" placeholder="說句悄悄話…" spellcheck="false"><small id="wc-length" hidden></small></div>
+        <button class="wc-go" id="wc-send" aria-label="送出訊息"></button>
+      </form>
+    </div>
+  </div>
+</dialog>
 <dialog id="fleet-dialog" aria-labelledby="fleet-title">
   <header class="fl-top">
     <div><span lang="en">Live Trip Map</span><h2 id="fleet-title">車隊即時地圖</h2></div>
@@ -651,14 +709,14 @@
   <template id="handbook-scripts">
   <script defer src="./trip-data.js?v=b2db22e872"></script>
   <script defer src="./member-data.js?v=21fcee8614"></script>
-  <script defer src="./guide-data.js?v=e30dcaaf4c"></script>
+  <script defer src="./guide-data.js?v=44eb0d1ae2"></script>
   <script defer src="./travel-core.js?v=82ad542c67"></script>
   <script defer src="./field-guide.js?v=1b0d748202"></script>
   <script defer src="./menu-reader.js?v=ca1d6fb3dc"></script>
-  <script defer src="./activities.js?v=20714452c3"></script>
+  <script defer src="./activities.js?v=32b16af03f"></script>
   <script defer src="./app.js?v=999915fc27"></script>
-  <script defer src="./personal.js?v=bcfa1fbebf"></script>
-  <script defer src="./guide-ui.js?v=0b0aa92a5e"></script>
+  <script defer src="./personal.js?v=0560e08545"></script>
+  <script defer src="./guide-ui.js?v=2a11ddbd44"></script>
   <script data-optional src="./weather.js?v=04d5060c59"></script>
   <script data-optional src="./assets/christmas/park.js?v=1c3871e366" data-sprite="./assets/christmas/cast.svg?v=1c8ccd158f"></script>
   </template>
