@@ -36,7 +36,7 @@ document.addEventListener('handbook-open',()=>{
   const editor=$('editor'), fields=editor.elements, goal=$('goal'), menu=goal.elements.destination;
   const flash=element('div','trip-flash');
   flash.setAttribute('role','status');flash.hidden=true;
-  let meta=Boarding.controls.coord, board, offset=0, reading=false, queued=false, saving=false, locked=false;
+  let meta=Boarding.controls.coord, board, offset=0, reading=null, queued=false, locked=false;
   let timer, flashTimer, editing, lastRound, transfer, needDay=false, lastGps=0;
   const now=()=>Date.now()+offset;
   const rides=()=>memberAssignments[rideStages[meta.stage].key];
@@ -48,8 +48,29 @@ document.addEventListener('handbook-open',()=>{
   const fresh=()=>board && board.meta.round===meta.round && board.meta.epoch===meta.epoch;
   const nearDeadline=()=>now()>=Date.parse(Boarding.controls?.until);
   const ownNotice=n=>n.mine && Date.parse(n.expires)>now();
-  const errors={denied:'沒有操作權限。',stale:'資訊已更新，請核對後再操作。',invalid:'請檢查內容、車輛及有效時間。',
-    day:'請在 12/26 確認回程。'};
+  const errors={
+    network:'網路無法連線，請恢復連線後再核對。',
+    timeout:'請求逾時，請先核對最新狀態再重試。',
+    denied:'沒有操作權限，請確認登入身分。',
+    session:'登入授權已失效，請重新確認身分。',
+    ended:'活動已結束，已停止互動服務。',
+    invalid:'請檢查內容、車輛及有效時間。',
+    stale:'資料版本已變更，請核對最新狀態再操作。',
+    backend:'伺服器執行失敗，請稍後再試。',
+    response:'尚未收到完整回應，請先核對最新狀態。',
+    day:'請在 12/26 確認回程。'
+  };
+  const saving=new Set(), pending=new Map();
+  function failure(code,what){
+    if(code==='invalid' && what==='save')return '請檢查公告標題、內容、對象及有效時間。';
+    if(['denied','session','revoked','changed'].includes(code) && admin)return '無法確認主辦人權限，請檢查登入狀態。';
+    return errors[code]||errors.backend;
+  }
+  const submissionId=()=>crypto.randomUUID?.() ||
+    'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,letter=>{
+      const n=crypto.getRandomValues(new Uint8Array(1))[0];
+      return (letter==='x'?n&15:(n&3)|8).toString(16);
+    });
   TripBoard={
     updateGPS(data){
       if(!fresh() || !meta.round || meta.round!==data.coord?.round)return;
@@ -69,24 +90,80 @@ document.addEventListener('handbook-open',()=>{
     parent.append(flash); flash.textContent=message;flash.hidden=false;clearTimeout(flashTimer);
     flashTimer=setTimeout(()=>{flash.hidden=true;},3800);
   }
+  // Keep the original id and concurrency guards until a signed read
+  // settles an ambiguous write. Recovery never sends another mutation.
   async function act(what,args={},op='coord'){
-    if(saving||locked)return false;
-    saving=true;
+    if(locked||saving.has(what))return false;
+    if(nearDeadline()){show(errors.ended);return false;}
+    if(!navigator.onLine){show(errors.network);return false;}
+    const receipt=what==='save'?'lastSave':what==='destination'?'lastGoal':null;
+    saving.add(what);
     try{
-      const result=await Boarding.call(op,{what,...args});
-      if(result.controls)Boarding.updateControls(result.controls);
-      if(result.error){show(errors[result.error]||'請重新確認狀態。');return false;}
-      return !!result.ok || result.phase==='admin';
-    }catch{if(!locked)show('暫時無法確認，請連線後核對。');return false;}
-    finally{saving=false;read();}
+      if(receipt){
+        const prior=pending.get(what);
+        const signature=JSON.stringify({...args,round:null,catalog:null});
+        if(prior){
+          const latest=await read(true);
+          if(!latest){show(prior.completed?'操作已完成，畫面尚未同步，請稍後核對。':errors.response);return false;}
+          if(latest[receipt]===prior.args.submission || prior.completed){
+            pending.delete(what);
+            if(prior.signature===signature)return true;
+            show('上次操作已完成，請核對後再送出修改。');return false;
+          }
+          if(latest.catalog!==args.catalog && what==='save' || latest.meta.round!==args.round && what==='destination'){
+            pending.delete(what);show(errors.stale);return false;
+          }
+        }
+        args=prior?.signature===signature?prior.args:{...args,submission:submissionId()};
+        pending.set(what,{args,signature});
+      }
+      let result,problem;
+      try{
+        result=await Boarding.call(op,{what,...args});
+        if(result.controls)Boarding.updateControls(result.controls);
+        if(result.error)problem=result.error;
+        else if(!result.ok && result.phase!=='admin')problem='response';
+      }catch(error){problem=error.message;}
+      if(locked)return false;
+      if(!receipt){
+        read();
+        if(problem)show(failure(problem,what));
+        return !problem;
+      }
+      if(!problem)pending.get(what).completed=true;
+      const latest=await read(true);
+      if(locked)return false;
+      if(latest?.[receipt]===args.submission){
+        pending.delete(what);return true;
+      }
+      if(!problem){
+        show('操作已完成，畫面尚未同步，請稍後核對。');return false;
+      }
+      if(['stale','invalid','denied','session','ended'].includes(problem))pending.delete(what);
+      show(failure(problem,what));return false;
+    }finally{saving.delete(what);}
   }
-  async function read(){
-    if(locked||document.hidden||!navigator.onLine||nearDeadline())return;
-    if(reading){queued=true;return;}
-    reading=true;
+
+  async function read(afterWrite=false){
+    if(locked||document.hidden||!navigator.onLine||nearDeadline())return null;
+    if(reading){
+      if(!afterWrite){queued=true;return reading;}
+      // A poll started before a POST cannot confirm that POST.
+      await reading;
+      return read(true);
+    }
+    reading=fetchBoard();
+    try{return await reading;}
+    finally{
+      reading=null;
+      if(queued){queued=false;read();}
+    }
+  }
+  async function fetchBoard(){
     try{
       const next=await Boarding.call('coord',{what:'read'});
-      if(locked||!next.meta||next.meta.version<meta.version)return;
+      if(locked||next.meta?.version<meta.version)return null;
+      if(!next.meta || !Array.isArray(next.stops) || !Array.isArray(next.notices))throw Error(next.error||'response');
       const earlyChanged=admin && JSON.stringify(board?.early)!==JSON.stringify(next.early);
       board=next;
       if(earlyChanged)defaults();
@@ -97,10 +174,10 @@ document.addEventListener('handbook-open',()=>{
       if(lastRound!==key){
         lastRound=key;document.dispatchEvent(new Event('trip-round'));
       }
-    }catch{/* Offline or superseded. The signed status poll will retry. */}
-    finally{
-      reading=false;
-      if(queued){queued=false;read();}
+      return next;
+    }catch(error){
+      if(!locked&&!saving.size&&admin&&byId('boarding-admin').open)show(failure(error.message,'read'));
+      return null;
     }
   }
   const reminderDue=()=>admin && meta.next!=null && now()>=Date.parse(meta.remind);
@@ -278,20 +355,33 @@ document.addEventListener('handbook-open',()=>{
     };
     editor.onsubmit=async e=>{
       e.preventDefault();
-      if(!board||!confirm(editing?'確認更新？變更內容或對象會重新統計收到人數。':'確認向所選旅伴發布公告？'))return;
+      if(saving.has('save'))return;
+      if(!board && !await read(true))return show(navigator.onLine?errors.response:errors.network);
+      if(!confirm(editing?'確認更新？變更內容或對象會重新統計收到人數。':'確認向所選旅伴發布公告？'))return;
+      const draft=()=>JSON.stringify([...new FormData(editor).entries()]);
+      const before=draft();
+      const taipei=value=>value?value.slice(0,16)+':00+08:00':null;
       const args={title:fields.headline.value.trim(),body:fields.message.value.trim(),target:fields.audience.value,
         epoch:meta.epoch,catalog:board.catalog,kind:+fields.kind.value,important:fields.important.checked,
-        ask:fields.ask.checked,pinned:fields.pinned.checked,starts:fields.starts.value?fields.starts.value+':00+08:00':null,
-        expires:fields.expires.value+':00+08:00',id:editing?.id,revision:editing?.revision};
-      if(await act('save',args)){editor.reset();show('公告已儲存。');}
+        ask:fields.ask.checked,pinned:fields.pinned.checked,starts:taipei(fields.starts.value),
+        expires:taipei(fields.expires.value),id:editing?.id,revision:editing?.revision};
+      if(!args.title||!args.body||Date.parse(args.expires)<=Math.max(now(),Date.parse(args.starts)||0))
+        return show(failure('invalid','save'));
+      if(await act('save',args)){
+        if(draft()===before && editing?.id===args.id)editor.reset();
+        show('公告已儲存。');
+      }
     };
     places.forEach(id=>menu.add(new Option(place(id),id)));
     menu.onchange=defaults;
     goal.onsubmit=async e=>{
       e.preventDefault();
-      if(!fresh())return show('請等候最新車隊資料。');
+      if(saving.has('destination'))return;
+      if(!fresh())return show(navigator.onLine?'請等候最新車隊資料。':errors.network);
       const cars=[...goal.querySelectorAll('input:checked')].map(b=>b.value);
       if(!cars.length)return show('請選擇至少一輛車。');
+      if(board.destination===menu.value && !pending.has('destination') &&
+        board.stops.every(s=>included(s)===cars.includes(s.car)))return show('已是這一站，保留目前抵達回報。');
       if(!confirm('改為「'+place(menu.value)+'」集合？這一站將重新統計。'))return;
       if(await act('destination',{round:meta.round,epoch:meta.epoch,cars,destination:menu.value}))show('已建立新的集合任務。');
     };

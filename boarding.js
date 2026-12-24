@@ -73,14 +73,27 @@ const Boarding = (() => {
         signal:ctrl.signal,headers:{'Content-Type':'application/json',apikey:FleetSync.key},
         keepalive:['stop','leave'].includes(data.what),body:JSON.stringify({device,token,op,data})
       });
-      if(!res.ok)throw Error('network');
-      const v=await res.json();
+      // Keep only status and an allowlisted error category. Never log RPC
+      // bodies, headers, bearer values or PostgreSQL diagnostics.
+      const v=await res.json().catch(()=>null);
+      if(ctrl.signal.aborted)throw Error('timeout');
+      if(!res.ok){
+        const kind=[401,403].includes(res.status)?'session':
+          [408,504].includes(res.status)||v?.code==='57014'?'timeout':
+          res.status===409?'stale':'backend';
+        throw Object.assign(Error(kind),{status:res.status});
+      }
+      if(!v || typeof v!=='object' || Array.isArray(v))throw Error('response');
       if(session.token!==token)throw Error('changed');
       if(identity && (v.error==='revoked'||v.phase==='ended')){
         if(v.error==='revoked')try{sessionStorage.setItem(key+'.revoked','1');}catch{}
-        clear();revoke();throw Error('revoked');
+        clear();revoke();throw Error(v.phase==='ended'?'ended':'revoked');
       }
       return v;
+    }catch(error){
+      if(ctrl.signal.aborted)throw Error('timeout');
+      if(error instanceof TypeError)throw Error('network');
+      throw error;
     }finally{clearTimeout(timeout);}
   }
   function show(){

@@ -2,9 +2,14 @@
 
 2026/12/25～12/26 的繁體中文旅行手冊與個人旅行助手。住宿為四蒔旅宿。網站使用靜態 HTML、CSS 和原生 JavaScript，發布於 GitHub Pages 專案子路徑，執行網站無須建置或安裝套件。[開啟網站](https://ljuhaha.github.io/nantou-christmas-2026/)
 
-**網站版本 3.26 Final Trip Edition · 2026-12-24**　[版本紀錄](CHANGELOG.md) · [斗六接送提醒](docs/preview/trip-3.18/douliu-390.png) · [教會集合提醒](docs/preview/trip-3.19/meeting-390.png) · [午餐後換車](docs/preview/trip-3.19/transfers-390.png) · [首頁集合卡](docs/preview/trip-3.17/meeting.png) · [最新租車指南與手機截圖](docs/trip-3.16.md)
+**網站版本 3.26.1 Hotfix · 2026-12-24**　[版本紀錄](CHANGELOG.md) · [斗六接送提醒](docs/preview/trip-3.18/douliu-390.png) · [教會集合提醒](docs/preview/trip-3.19/meeting-390.png) · [午餐後換車](docs/preview/trip-3.19/transfers-390.png) · [首頁集合卡](docs/preview/trip-3.17/meeting.png) · [最新租車指南與手機截圖](docs/trip-3.16.md)
 
-## 行前最後一版 · 12/24
+## 12/24 · 公告與集合任務修正
+
+- 主辦人發布公告或確認新一站後，手冊會向伺服器核對結果。若看到「操作已完成，畫面尚未同步」，請先核對目前公告或集合目的地。保留該頁再試，會優先核對前一次操作。
+- 發布失敗時保留頁面上的公告草稿。若要重新整理頁面，請先複製尚未送出的文字。不必清除瀏覽器資料。
+
+## 行前提醒 · 12/24
 
 - 首頁的主辦人公告可點開閱讀。「收到！」由本人選擇，重要公告關閉後仍可在首頁查看。未回覆不影響其他操作。
 - 佳淯從「我的 → 主辦人管理中心」管理正式開關、車隊階段、公告、集合目的地與裝置。12/25 12:45 提醒午餐後換車，12/26 10:35 提醒切換回程。可提早確認或延後十分鐘。只有主辦人能切換。
@@ -92,7 +97,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 | `member-data.js` | `memberAssignments.rooms` 記錄房號、房型與姓名。`rides` 記錄午餐前司機、乘客、斗六接送 `pickup` 與直達午餐地點的 `directTo`。`lunchTransfers` 只填換車者與目的車司機，程式據此產生午餐後的 `afterLunchRides`。`returnRides` 獨立記錄回程司機、乘客、高鐵 `dropoff` 及提前返程 `earlyReturn`。借用車以相同的 vehicle 識別碼連結兩日司機，vehicleLoan 另記車主、取車人、還車人及公開交接地點。方向名單共用於換車比對、個人卡、油資預填、地圖支線及統計。 |
 | `fleet.js`、`fleet-map.js`、`fleet-sync.js`、`fleet.css` | 裝置綁定、GPS 備援、回報、獨立地圖、連線與顯示。車輛 ID 來自 `member-data.js`。 |
 | `supabase/convoy.sql`、`tools/fleet-roster.cjs` | 獨立專案的資料表、RLS、讀寫入口、即時通知和活動結束排程。 |
-| `coordination.js`、`coordination.css`、`supabase/trip-coordination.sql` | 已驗證的車隊階段、公告、集合任務和同車抵達回報。 |
+| `coordination.js`、`coordination.css`、`supabase/trip-coordination.sql`、`supabase/coordination-hotfix.sql` | 已驗證的車隊階段、公告、集合任務和同車抵達回報。 |
 | `boarding.js`、`entry.js`、`entry.css`、`assets/christmas/invitation.svg`、`bough.svg` | 邀請卡、輸入與通關狀態、登出及場景。角色共用原有 `cast.svg`。 |
 | `guide-data.js` | 版本與更新日期、登記提醒與記事本連結、禮物要求、預設清單、旅宿備品、天氣地區及已取得公開同意的回憶網址。 |
 | `design-system.css`、`assets/fonts/` | 色票、字級、間距、圓角、操作高度、動態參數及字型授權。 |

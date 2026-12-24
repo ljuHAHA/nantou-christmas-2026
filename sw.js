@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = '71388da6e1d9';
+const RELEASE = '5cba4b106492';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -22,12 +22,12 @@ const SHELL = [
   "whispers.css?v=5c385fc201",
   "whispers.js?v=4cf4a30d0c",
   "member-data.js?v=99b185d890",
-  "boarding.js?v=31af7e083c",
+  "boarding.js?v=d1a77751ca",
   "coordination.css?v=294df5bde0",
-  "coordination.js?v=eccaf38247",
+  "coordination.js?v=d2cbca3244",
   "entry.js?v=4285f54625",
   "trip-data.js?v=b2db22e872",
-  "guide-data.js?v=f6c2b2a537",
+  "guide-data.js?v=2a18968ef5",
   "travel-core.js?v=82ad542c67",
   "field-guide.js?v=1b0d748202",
   "menu-reader.js?v=ca1d6fb3dc",
