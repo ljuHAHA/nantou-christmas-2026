@@ -53,7 +53,6 @@ document.addEventListener('handbook-open', () => {
   function render() {
     if (!dialog.open) return;
     network();
-    show('test',snapshot?.scope==='test');
     show('person',!!person);
     show('dashboard',open());
     show('operator',allowed() && mode==='share');
@@ -107,13 +106,14 @@ document.addEventListener('handbook-open', () => {
   }
 
   function payload(extra={}) {
-    return {scope:snapshot?.scope,member:fleetMemberId(person),from:stage(),stage:stage(),car:ride(stage()).vehicle,...extra};
+    return {scope:snapshot?.scope,revision:snapshot?.revision,member:fleetMemberId(person),from:stage(),stage:stage(),car:ride(stage()).vehicle,...extra};
   }
   function identify(name) {
     reset();
     if (!name) { say('旅程已結束，定位已關閉。'); return; }
     person=name;
     mode=localRecords.get('convoy.mode.'+name)==='share'?'share':'view';
+    if(Boarding.controls?.gps.on===false)return accept({error:'closed'});
     render();
     refresh();
   }
@@ -122,8 +122,11 @@ document.addEventListener('handbook-open', () => {
     if (res.error) {
       if (res.error==='closed' || res.error==='mismatch' || res.error==='denied') {
         halt(); sync.disconnect(); board.clear();
+        clearTimeout(debounce);debounce=null;retryStop=null;stopping=false;
         snapshot={phase:'closed'};
-        say(res.error==='closed'?'目前未開放定位。正式活動為 12/25 07:00 至 12/26 23:59。':'授權或車輛已變更，請重新整理確認。');
+        el('report').open=false;el('last').textContent='';
+        const ended=Boarding.archive||now()>=Date.parse('2026-12-26T23:59:00+08:00');
+        say(res.error==='closed'?(ended?'活動已結束，定位已關閉。':'聖誕車隊暫時休息中，等等再一起出發！'):'授權或車輛已變更，請重新整理確認。');
       } else if (res.error==='day') {
         halt(); say('已跨日，請確認當天的行程階段，再開始分享。'); scheduleRead();
       } else if (res.error==='lost') {
@@ -157,11 +160,20 @@ document.addEventListener('handbook-open', () => {
     render();
   }
 
+  document.addEventListener('trip-gps',e=>{
+    retryStop=null;
+    if(!dialog.open||!person)return;
+    // A changed revision also covers a pause and resume missed while offline.
+    // Discard all requests, consent and local samples from the previous lease.
+    identify(person);
+    if(e.detail.on)say('定位已開放，分享位置請重新確認。');
+  });
+
   function scheduleRead() {
     if (!debounce) debounce=setTimeout(()=>{debounce=null;refresh();},650);
   }
   async function refresh() {
-    if (!person || !dialog.open || document.hidden || !navigator.onLine) return;
+    if (!person || !dialog.open || document.hidden || !navigator.onLine || Boarding.controls?.gps.on===false) return;
     if (stopping) { if (!busy) stop(); return; }
     if (reading || busy) { scheduleRead(); return; }
     const current=session;
@@ -263,7 +275,7 @@ document.addEventListener('handbook-open', () => {
       if (board.data && (board.plan.time!==fleetSchedule(now()).time ||
           snapshot.cars.some(c=>fleetFreshness(c,board.now)!==fleetFreshness(c,now())))) render();
       if (Date.now()-lastSuccess>60000 && !failed) { failed=true; network(); }
-      if (sharing && navigator.onLine) {
+      if (sharing && watch!==null && navigator.onLine) {
         if (Date.now()-lastSample>=spacing()) once();
         flush();
       }
@@ -367,7 +379,7 @@ document.addEventListener('handbook-open', () => {
     const state=button.dataset.report;
     if ((await act('report',{state}))?.phase==='open') say('已回報 · '+fleetReports[state]);
   };
-  window.addEventListener('offline',()=>{ sync.disconnect(); connected=false; failed=true; network(); });
+  window.addEventListener('offline',()=>{ detach();sync.disconnect(); connected=false; failed=true; network(); });
   window.addEventListener('online',()=>{ retryStop?.(); refresh(); });
   document.addEventListener('visibilitychange',()=>{
     if (!dialog.open) return;

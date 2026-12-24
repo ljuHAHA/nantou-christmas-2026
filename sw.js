@@ -1,7 +1,7 @@
 'use strict';
 
 // 由 tools/release.py 更新本機資源的內容版本。
-const RELEASE = '4a46692dccbe';
+const RELEASE = 'a078489395a4';
 const SHELL = [
   "index.html",
   "offline.html",
@@ -13,19 +13,19 @@ const SHELL = [
   "design-system.css?v=b4a839d484",
   "style.css?v=d834d2f4a8",
   "activities.css?v=c12e8bb605",
-  "entry.css?v=5b05c8a899",
+  "entry.css?v=d74ebfaaa7",
   "poster.css?v=21085d7b97",
-  "fleet.css?v=55936042d1",
+  "fleet.css?v=3fd7bd4525",
   "fleet-sync.js?v=b44510f579",
   "fleet-map.js?v=7813d15c61",
-  "fleet.js?v=43db3f4af8",
+  "fleet.js?v=d11f65db40",
   "whispers.css?v=5c385fc201",
-  "whispers.js?v=6a95716e69",
+  "whispers.js?v=4cf4a30d0c",
   "member-data.js?v=99b185d890",
-  "boarding.js?v=d4af7629f1",
-  "entry.js?v=9c861223c5",
+  "boarding.js?v=6d50a974c5",
+  "entry.js?v=4285f54625",
   "trip-data.js?v=b2db22e872",
-  "guide-data.js?v=5efd0a05e2",
+  "guide-data.js?v=28353d02f0",
   "travel-core.js?v=82ad542c67",
   "field-guide.js?v=1b0d748202",
   "menu-reader.js?v=ca1d6fb3dc",

@@ -48,9 +48,9 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
     document.dispatchEvent(new Event('handbook-lock'));
     // Reload also disposes the map, timers and event listeners from this visit.
     book.hidden = true;
-    find('opening-note').hidden = true;
+    find('opening-note').hidden = false;
     book.inert = true;
-    entry.hidden = false;
+    entry.hidden = true;
     document.body.classList.add('at-entry');
     window.location.reload();
   }
@@ -106,13 +106,11 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
     try {
       await loadScripts();
     } catch {
-      find('opening-note').hidden = true; entry.hidden = false;
-      feedback.replaceChildren(document.createTextNode('手冊載入未完成。'));
-      const retry = document.createElement('button');
-      retry.type = 'button'; retry.className = 'plain-action'; retry.textContent = '重新載入手冊';
-      retry.addEventListener('click', () => location.reload());
-      feedback.append(retry); form.hidden = true; entry.dataset.state = 'idle';
-      retry.focus(); return;
+      find('opening-text').textContent = '手冊載入未完成，請確認網路後重試。';
+      const retry = find('opening-retry');
+      retry.hidden = false;
+      retry.onclick = () => location.reload();
+      return;
     }
     if (!currentPass()) { lockBook(); return; }
     listenForLogout();
@@ -261,7 +259,7 @@ const handbookRegistration = ('serviceWorker' in navigator && ['http:', 'https:'
       savePass({version:pass.version, issuedAt, expiresAt:issuedAt + pass.lifetime});
     }
     openBook();
-  },()=>{savePass(null);lockBook();}).finally(()=>{
+  },()=>{savePass(null);lockBook();},()=>!!currentPass()).finally(()=>{
     checking=false;
     if(!opening && input.value.length===4)validate();
   });

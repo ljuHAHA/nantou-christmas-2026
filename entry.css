@@ -74,7 +74,14 @@ body.at-entry {padding:0;background:var(--paper)}
 .entry[data-state="success"] :is(.entry-left-arm,.entry-right-arm) {opacity:0}
 .entry[data-state="success"] .entry-cheer {opacity:1}
 .entry[data-state="success"] :is(#pin-form label,#pin-reveal,.entry-submit) {display:none}
-#opening-note {margin:0;min-height:100vh;display:grid;place-items:center;color:#fff8e2;background:#173f35}
+#opening-note:not([hidden]) {
+  min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;
+  padding:24px;gap:12px;text-align:center;color:var(--pine);background:var(--paper);
+}
+#opening-note svg{width:100px}
+#opening-text{max-width:19em;line-height:1.7;text-wrap:balance}
+#opening-retry{min-height:44px;color:var(--berry)}
+#opening-note[hidden],#opening-retry[hidden]{display:none!important}
 .entry[data-state="success"] :is(.entry-confetti,.entry-lamps) {opacity:1;animation:entry-glow .75s ease-in-out alternate 2}
 .entry[data-state="success"] .entry-lid {transform-origin:1px 8px;transform:translateY(-5px) rotate(-21deg);transition:transform .3s ease-out}
 .entry[hidden],#handbook[hidden] {display:none!important}
@@ -131,4 +138,8 @@ body.at-entry {padding:0;background:var(--paper)}
 .admin-row button,#admin-body>button{min-height:40px;font-size:14px;background:white;color:var(--pine);padding:7px 11px;border:1px solid #bfd3bc;border-radius:13px}
 .admin-row button:disabled{opacity:.62}
 .admin-row button.active{color:white;background:var(--pine);opacity:1}
+.admin-row .service-label{line-height:1.55;font-weight:600}
+.admin-row .service-label small{display:block;font-weight:400;color:var(--brown,#704725);font-size:13px}
+.admin-row button[aria-pressed]{min-height:44px;min-width:76px}
+.admin-row button[aria-pressed=false]{background:var(--pine);color:white}
 .admin-row button.warn{color:var(--berry);border-color:#dabfb2}

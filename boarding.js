@@ -13,13 +13,44 @@ const Boarding = (() => {
   const note=$('check-status'), again=$('check-again'), santa=$('check-santa');
   const picture=santa.getAttribute('href').split('#')[0];
   let session=get(), identity, member, ready, revoke, timer, working=false, confirming=false, replacing=false, waiting=false, enrolling=false;
+  let canArchive, retry, dirty=false, state='initializing', connectedOnce=false;
+  const changes=new FleetSync(()=>{
+    // The first join follows an authenticated read. Recheck on reconnect or a broadcast.
+    if(!connectedOnce){connectedOnce=true;return;}
+    if(working)dirty=true;
+    else check();
+  },()=>{});
+  function screen(next,text=''){
+    state=document.body.dataset.auth=next;
+    const pinScreen=next==='unauthenticated'||next==='rebind_required';
+    $('opening-note').hidden=next!=='initializing'&&next!=='connection_error';
+    $('opening-text').textContent=text||'正在準備你的聖誕旅程…';
+    $('opening-retry').hidden=next!=='connection_error';
+    $('entry').hidden=!pinScreen;
+    $('checkin').hidden=next!=='identity_required';
+    if(next==='rebind_required')$('entry-feedback').textContent='這部裝置需要重新授權，請重新通關。換機請向佳淯申請。';
+  }
+  function updateControls(next){
+    if(!identity||!next)return;
+    const prev=identity.controls;
+    // A management reply and a status read can arrive out of order.
+    if(prev)for(const key of ['room','gps']){
+      if(Date.parse(prev[key].changed)>Date.parse(next[key].changed))next[key]=prev[key];
+    }
+    identity.controls=next;
+    if(!document.hidden)changes.connect(next.channel);
+    for(const key of ['room','gps']){
+      if(prev?.[key]?.changed!==next[key].changed || prev?.[key]?.on!==next[key].on)
+        document.dispatchEvent(new CustomEvent('trip-'+key,{detail:next[key]}));
+    }
+  }
   function store(v) {
     localStorage.setItem(key,JSON.stringify(v));
     session=v;
   }
   function clear(){
     if(get().token===session.token) store({device:session.device});
-    identity=null; clearInterval(timer);
+    identity=null; clearInterval(timer);clearTimeout(retry);changes.disconnect();
   }
   async function call(op,data={}) {
     const {device,token}=session;
@@ -34,13 +65,15 @@ const Boarding = (() => {
       if(!res.ok)throw Error('network');
       const v=await res.json();
       if(session.token!==token)throw Error('changed');
-      if(identity && (v.error==='revoked'||v.phase==='ended')){clear();revoke();throw Error('revoked');}
+      if(identity && (v.error==='revoked'||v.phase==='ended')){
+        if(v.error==='revoked')try{sessionStorage.setItem(key+'.revoked','1');}catch{}
+        clear();revoke();throw Error('revoked');
+      }
       return v;
     }finally{clearTimeout(timeout);}
   }
   function show(){
-    $('entry').hidden=true;
-    $('checkin').hidden=false;
+    screen('identity_required');
     window.scrollTo(0,0);
   }
   function message(text,art=4) {
@@ -65,16 +98,20 @@ const Boarding = (() => {
     }
     // Do not expose a half-finished PIN ticket to another tab restoring a session.
     try{store({device});session={device,token:random()};}catch{return {error:'storage'};}
-    return call('pin',{pin:value});
+    const response=await call('pin',{pin:value});
+    // Reuse a valid ten-minute ticket across reloads. It cannot open the handbook.
+    if(response.phase==='name')store({...session,ticket:true});
+    return response;
   }
   function open(v){
-    identity=v; waiting=enrolling=false; clearInterval(timer);
-    $('checkin').hidden=true;
+    identity=v; waiting=enrolling=false; clearInterval(timer);clearTimeout(retry);
+    screen('authenticated');
     if(v.archive)store({device:session.device});
     else{
       localStorage.removeItem(legacy);
       localStorage.removeItem('nantou.travel.v1.convoy.device');
       timer=setInterval(check,20000);
+      updateControls(v.controls);
     }
     ready();
   }
@@ -92,23 +129,43 @@ const Boarding = (() => {
   }
   async function check(){
     if(working||enrolling||document.hidden||identity?.archive||!session.token)return;
+    clearTimeout(retry);
     working=true;
     try{
       const v=await call('status');
       if(v.phase==='in' && names.has(v.member)){
-        if(!identity) open(v);
-        else if(identity.member!==v.member)revoke();
-        else identity=v;
+        if(!identity){
+          if(session.ticket){delete session.ticket;store(session);}
+          open(v);
+        }else if(identity.member!==v.member)revoke();
+        else{
+          updateControls(v.controls);
+          identity=v;
+        }
       }else if(v.phase==='pending'){
         if(!waiting)pending(v);
-      }else if(!identity){
+      }else if(v.phase==='name'&&!identity){
+        enrolling=true;resetName();show();
+      }else if(!identity && (v.error==='revoked'||v.phase==='ended')){
+        const archive=v.phase==='ended'&&canArchive();
+        const expired=session.ticket;
         clear();
-        if(waiting){message('申請未核准或已逾時，請重新報到。');again.textContent='回到通關畫面';waiting=false;}
-      }
+        if(archive)open({archive:true});
+        else if(waiting){message('申請未核准或已逾時，請重新報到。');again.textContent='回到通關畫面';waiting=false;}
+        else screen(v.phase==='ended'||expired?'unauthenticated':'rebind_required');
+      }else throw Error('unexpected response');
     }catch{
-      if(!identity&&!waiting)$('entry-feedback').textContent='暫時無法確認登入，請連網後重新整理。';
-    }finally{working=false;}
+      // Timeout, offline, and transient server errors are not a logout.
+      if(!identity&&!waiting && session.token){
+        screen('connection_error','暫時無法確認登入，請確認網路。連線恢復後會自動重試。');
+        retry=setTimeout(check,6500);
+      }
+    }finally{
+      working=false;
+      if(dirty){dirty=false;check();}
+    }
   }
+  $('opening-retry').onclick=check;
   form.onsubmit=async e=>{
     e.preventDefault();if(working||waiting)return;
     const who=canonicalName(name.value);
@@ -129,7 +186,7 @@ const Boarding = (() => {
       const attempt=call('login',{member,pin:pin.value,confirm:confirming,replace:replacing});
       pin.value='';
       const v=await attempt;
-      if(v.phase==='in'||v.phase==='pending')store(session);
+      if(v.phase==='in'||v.phase==='pending'){delete session.ticket;store(session);}
       if(v.phase==='in' && names.has(v.member))return open(v);
       if(v.phase==='pending')return pending(v);
       if(v.phase==='confirm' && v.member===member && pin.hidden){
@@ -168,13 +225,21 @@ const Boarding = (() => {
     if(enrolling&&!current.token&&current.device===session.device)return;
     if(session.token!==current.token)location.reload();
   });
-  document.addEventListener('visibilitychange',check);
+  document.addEventListener('visibilitychange',()=>document.hidden?changes.disconnect():check());
+  window.addEventListener('pagehide',()=>changes.disconnect());
   window.addEventListener('online',check);
   window.addEventListener('pageshow',e=>{if(e.persisted)check();});
   return {
     get name(){return names.get(identity?.member)||null;},get host(){return !!identity?.host;},
     get stage(){return identity?.stage??0;},get archive(){return !!identity?.archive;},
-    init(onOpen,onLock){ready=onOpen;revoke=onLock;return check();},
+    get controls(){return identity?.controls;},updateControls,
+    async init(onOpen,onLock,hasPass){
+      ready=onOpen;revoke=onLock;canArchive=hasPass;
+      if(valid(session.device)&&valid(session.token)){screen('initializing');return check();}
+      let revoked=false;
+      try{revoked=sessionStorage.getItem(key+'.revoked');sessionStorage.removeItem(key+'.revoked');}catch{}
+      screen(revoked?'rebind_required':'unauthenticated');
+    },
     enter, show, call, archiveBook(){open({archive:true});},
     async logout(){if(!identity.archive&&(await call('logout')).phase!=='out')throw Error('logout');clear();}
   };
@@ -183,7 +248,7 @@ document.addEventListener('handbook-open',()=>{
   if(!Boarding.host)return;
   const panel=byId('boarding-admin'), body=byId('admin-body'), notice=byId('admin-note');
   const names=new Map(memberNames.map(n=>[fleetMemberId(n),n]));
-  let busy=false, last='',expiry;
+  let busy=false, queued, last='',expiry;
   panel.hidden=false;
   const button=(label,what,data={},question='',cls='')=>{
     const b=element('button',cls,label);
@@ -207,19 +272,29 @@ document.addEventListener('handbook-open',()=>{
       row(label,button(replace?'核准換機':'核准','approve',{tag},'已和 '+label+' 核對？'+(replace?'舊裝置將立即失效。':'')),
         button('拒絕','reject',{tag},'拒絕 '+label+' 的申請？','warn'));
     }
-    title((v.trip?'正式':'測試')+'車隊階段');
+    title('正式活動開關');
+    const time=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    if(v.controls){
+      const ended=Date.parse(v.now)>=Date.parse(v.controls.until);
+      for(const [key,label] of [['room','聖誕車隊悄悄話'],['gps','車隊 GPS 即時定位']]){
+        const {on,changed}=v.controls[key];
+        const status=ended?'活動已結束':on?'開放中':'暫停開放';
+        const b=button(ended?'已結束':on?'暫停':'開啟',key,{on:!on,revision:changed},
+          on&&key==='gps'?'暫停定位並清除所有車輛的位置？重新開啟後，旅伴需要再次同意分享。':'',on?'warn':'');
+        b.disabled=ended;
+        b.setAttribute('aria-label',label);
+        b.setAttribute('aria-pressed',String(on&&!ended));
+        const info=element('span','service-label',label+' · '+status);
+        info.append(element('small','','最後修改 '+time.format(new Date(changed))),
+          element('small','','開放至 '+time.format(new Date(v.controls.until))));
+        row('',info,b);
+      }
+    }else out.append(element('p','','正式活動尚未開放。'));
+    title('車隊階段');
     row('',...['午餐前','午餐後','回程'].map((label,stage)=>{
       const b=button(label,'stage',{stage},'確認切換至'+label+'？所有車輛需要重新同意分享定位。',stage===v.stage?'active':'');
       b.disabled=stage===v.stage;return b;
     }));
-    title('測試開關');
-    for(const [key,label,what] of [['gpsTest','GPS','gps'],['chatTest','悄悄話','room']]){
-      const [on,available,closes]=v[key];
-      const until=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(closes));
-      const b=button(!available?'已截止':on?'停止測試':'開放測試',what,{on:!on},on?'停止並清除本次'+label+'測試資料？':'在原期限內開放'+label+'測試？');
-      b.disabled=!available;
-      row(label+' · 至 '+until,b);
-    }
     const count=v.roster.filter(x=>x.bound).length;
     title('已報到 '+count+' · 尚未報到 '+(v.roster.length-count)+' · 在線 '+v.roster.filter(x=>x.online).length);
     for(const {id,bound,online} of v.roster){
@@ -237,10 +312,19 @@ document.addEventListener('handbook-open',()=>{
   }
   function empty(){last='';body.replaceChildren();clearTimeout(expiry);}
   async function manage(what='read',data={}){
-    if(!panel.open||busy||document.hidden)return;
-    busy=true;
+    if(!panel.open||document.hidden)return;
+    if(busy){
+      // Keep a tap made during the automatic roster refresh. Never queue a
+      // second mutation or drop the revision that the host actually saw.
+      if(busy==='read'&&what!=='read'&&!queued)queued=()=>manage(what,data);
+      return;
+    }
+    busy=what;
+    const toggling=what==='room'||what==='gps';
+    if(toggling){notice.textContent='正在更新…';body.inert=true;}
     try{
       const v=await Boarding.call('manage',{...data,what});
+      if(v.controls)Boarding.updateControls(v.controls);
       if(!panel.open||document.hidden)return;
       if(v.phase!=='admin'){
         notice.textContent=v.error==='day'?'請在 12/26 確認回程，去程只能選午餐前或午餐後。':'狀態已改變，請更新後再確認。';return;
@@ -251,9 +335,12 @@ document.addEventListener('handbook-open',()=>{
         clearTimeout(expiry);
         expiry=setTimeout(empty,Math.max(0,Date.parse(v.until)-Date.parse(v.now)));
       }
-      notice.textContent=what==='read'?'':'已更新。';
+      if(what!=='read')notice.textContent=toggling?(what==='room'?'悄悄話':'車隊定位')+(data.on?'已開啟。':'已暫停。'):'已更新。';
     }catch{notice.textContent='暫時無法確認，請重新整理後核對。';}
-    finally{busy=false;}
+    finally{
+      busy=false;body.inert=false;
+      const follow=queued;queued=null;follow?.();
+    }
   }
   panel.ontoggle=()=>panel.open?manage():empty();
   document.addEventListener('visibilitychange',()=>document.hidden?empty():manage());

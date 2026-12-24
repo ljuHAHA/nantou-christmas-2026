@@ -13,7 +13,7 @@ const topics=['今天哪一車最吵？','誰最有可能在車上睡著？','�
 const stickers=['開慢一點啦！','哈囉～','哈哈哈！','真的嗎？','讚啦！','晚安～','肚子餓啦！','叮叮噹～','聖誕快樂！','噓～～～','到了嗎？','愛你們！','阿們！','耶！','傻眼！','嗨嗨！'];
 const reactions=['哈哈','愛心','讚','傻眼','驚訝','阿們'];
 const faces=[3,12,5,15,4,13];
-const end=Date.parse('2026-12-26T23:59:00+08:00'), start=Date.parse('2026-12-25T07:00:00+08:00');
+const end=Date.parse('2026-12-26T23:59:00+08:00');
 const format=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hourCycle:'h23',hour:'2-digit',minute:'2-digit'});
 const paths={
  send:'M3 3l18 9-18 9 3-9zm3 9h15',
@@ -48,7 +48,7 @@ document.addEventListener('handbook-open',()=>{
    if(graphic)b.prepend(art(graphic));return b;
  };
  const show=(key,on)=>{el(key).hidden=!on;};
- let generation=0,scope,me,device,closing=0,skew=0,slot=null,account=null,trial=false;
+ let generation=0,scope,me,device,closing=0,skew=0,slot=null,account=null;
  let reading=false,sending=false,offline=false,connected=false,locked=false,active=false;
  let nextRead=Infinity,stable=false,queued=false,failPacket=null,seen=new Set(),posts=[],picked=null;
  let sound=localRecords.get('whispers.sound')===true,ctx,mutedUntil=0,toastTimer,debounce,animTimer,compose=false;
@@ -81,7 +81,7 @@ document.addEventListener('handbook-open',()=>{
    el('toast').textContent=s;show('toast',true);
    toastTimer=setTimeout(()=>show('toast',false),2850);
  }
- const problems={limit:'先休息一下，過幾秒再試。',denied:'這支手機尚未綁定或授權已撤銷。',mismatch:'手機與選取的組員不符。',bad_key:'測試憑證不正確。',invalid:'請檢查內容，文字限 1～200 字。',exists:'這一輪已經有投票囉！',moved:'搭車階段已改變，請確認後重送。',expired:'這一輪已經結束，沒有送出。'};
+ const problems={limit:'先休息一下，過幾秒再試。',denied:'這支手機尚未綁定或授權已撤銷。',mismatch:'手機與選取的組員不符。',invalid:'請檢查內容，文字限 1～200 字。',exists:'這一輪已經有投票囉！',moved:'搭車階段已改變，請確認後重送。',expired:'這一輪已經結束，沒有送出。'};
  function setSound(){
    el('sound').replaceChildren(art(sound?'on':'off','icon'));
    el('sound').setAttribute('aria-pressed',String(sound));
@@ -166,15 +166,20 @@ document.addEventListener('handbook-open',()=>{
    nextRead=Date.now()+10000;
  }
  function closed(){
-   clearSession();loginScreen(now()>=end?'聖誕旅程結束啦！謝謝每一位可愛的旅伴，下次再一起出遊！':
-     now()<start?'正式悄悄話於 12/25 07:00 開放。':'悄悄話目前未開放。');
-   if(now()<end)nextRead=Date.now()+(now()<start?Math.max(2000,Math.min(60000,start-now())):30000);
+   const ended=Boarding.archive||now()>=end;
+   clearSession(!ended);
+   el('hero').replaceChildren(art(ended?2:6));
+   loginScreen(ended?'聖誕旅程結束啦！謝謝每一位可愛的旅伴，下次再一起出遊！':
+     '悄悄話暫時休息中，晚點再一起聊天唷！');
+   if(!ended&&!Boarding.controls)nextRead=Date.now()+15000;
  }
+ document.addEventListener('trip-room',e=>e.detail.on?startSession():closed());
  async function startSession(force=false){
    if(locked||document.hidden)return;
    clearSession(true);
    const token=generation;
-   if(Boarding.archive)return closed();
+   if(Boarding.archive||Boarding.controls?.room.on===false)return closed();
+   el('hero').replaceChildren(art(1));
    me=fleetMemberId(selectedPerson);
    loginScreen('正在核對活動授權…');
    try{
@@ -182,7 +187,7 @@ document.addEventListener('handbook-open',()=>{
      if(generation!==token)return;
      skew=Date.parse(c.now)-(then+Date.now())/2;
      if(!c.scope)return closed();
-     scope=c.scope;trial=scope==='trial';closing=Date.parse(c.closes);
+     scope=c.scope;closing=Date.parse(c.closes);
      device=true;
      active=true;await refresh();
    }catch{if(token===generation){offline=true;status();loginScreen('暫時無法確認授權，將自動重試。');nextRead=Date.now()+4200;}}
@@ -207,7 +212,7 @@ document.addEventListener('handbook-open',()=>{
      setText(el('online'),'在線旅伴 '+res.online+' 人 ›');
      el('online').setAttribute('aria-label','查看在線旅伴，共 '+res.online+' 人');
      el('me').dataset.vehicle=res.vehicle;
-     setText(el('me'),(trial?'測試 · ':'')+names.get(me)+'｜'+car(res.vehicle,res.stage));
+     setText(el('me'),names.get(me)+'｜'+car(res.vehicle,res.stage));
      render(records||[]);
      if(picked==='me'&&el('options').dataset.roster!==rosterKey())details();
    }
@@ -241,9 +246,6 @@ document.addEventListener('handbook-open',()=>{
      switchSlot(current);schedule();
    }
    if(account&&dialog.open){
-     if(!trial&&account.stage!==2&&t>=Date.parse('2026-12-26T00:00:00+08:00')){
-       lockedScreen({phase:'confirm'});return;
-     }
      const sec=Math.ceil((Math.min(closing,(current+1)*600000)-t)/1000);
      setText(el('time'),[Math.floor(sec/60),sec%60].map(i=>String(i).padStart(2,'0')).join(':'));
      el('count').classList.toggle('soon',sec<=30);

@@ -108,14 +108,12 @@ body:has(#fleet-dialog[open]) {overflow:hidden}
 .fl-pin.paused span {font-size:12px;padding-inline:3px;white-space:nowrap}
 #fl-stage {min-width:0}
 /* Device approval and the current ride use the existing handbook type and colours. */
-.personal-fleet,#fl-ride,.fl-greeting,.fl-find,#fl-options,#fl-test {
+.personal-fleet,#fl-ride,.fl-greeting,.fl-find,#fl-options {
   display:flex;align-items:center;gap:var(--s2);
 }
-.personal-fleet,#fl-test {color:var(--pine);font-weight:650}
+.personal-fleet {color:var(--pine);font-weight:650}
 .personal-fleet[data-vehicle="pine"] .icon {color:var(--ride-ink)}
 .personal-fleet {font-size:.95rem;min-height:var(--tap);margin-bottom:6px}
-#fl-test {justify-content:center;color:var(--brown);background:#fbeac1;
-  font:650 .91rem/1.5 var(--font-numeric);border-radius:var(--radius-control);padding:6px 10px}
 #fl-search {margin-bottom:14px}
 .fl-find {margin:7px 0}
 #fleet-dialog .fl-find button {width:auto;min-width:68px}
@@ -164,7 +162,6 @@ body:has(#fleet-dialog[open]) {overflow:hidden}
 #fleet-dialog .fl-greeting h3 {display:block;text-wrap:balance;white-space:pre-line}
 @media(max-width:510px) { #fl-question wbr {display:block} }
 #fl-ride p:empty {display:none}
-#fl-test {letter-spacing:.02em}
 .personal-fleet a {display:flex;align-items:center;justify-content:center;min-height:44px;flex:1;text-align:center}
 .personal-fleet a+a {border-left:1px solid var(--champagne)}
 .personal-fleet .icon {flex-shrink:0}
