@@ -25,12 +25,14 @@
   <link rel="stylesheet" href="./poster.css?v=21085d7b97">
   <link rel="stylesheet" href="./fleet.css?v=3fd7bd4525">
   <script defer src="./fleet-sync.js?v=b44510f579"></script>
-  <script defer src="./fleet-map.js?v=7813d15c61"></script>
-  <script defer src="./fleet.js?v=d11f65db40"></script>
+  <script defer src="./fleet-map.js?v=40c11fc849"></script>
+  <script defer src="./fleet.js?v=6e0c730dd9"></script>
   <link rel="stylesheet" href="./whispers.css?v=5c385fc201">
   <script defer src="./whispers.js?v=4cf4a30d0c" data-sprite="./assets/christmas/whispers.svg?v=41fbe84a76"></script>
   <script defer src="./member-data.js?v=99b185d890"></script>
-  <script defer src="./boarding.js?v=6d50a974c5"></script>
+  <script defer src="./boarding.js?v=31af7e083c"></script>
+  <link rel="stylesheet" href="./coordination.css?v=294df5bde0">
+  <script defer src="./coordination.js?v=eccaf38247"></script>
   <script defer src="./entry.js?v=4285f54625"></script>
 </head>
 <body id="top" class="at-entry">
@@ -202,8 +204,10 @@
         <img class="park-land" src="./assets/christmas/night.svg?v=6c15f8971b" alt="">
       </div>
     </section>
+    <aside id="trip-heads-up" class="trip-panel" aria-live="polite" hidden></aside>
     <div class="layout">
       <aside class="side" aria-label="旅行資訊">
+        <section id="trip-news" class="trip-panel" hidden></section>
         <section class="ticket" aria-labelledby="meet-title">
           <div class="ticket-body">
             <div class="ticket-label"><h2 id="meet-title"><svg class="icon"><use href="#i-pin"/></svg>集合地點</h2><time id="meet-date"></time></div>
@@ -218,6 +222,7 @@
           <div class="ticket-foot"><a id="meet-map" class="departure-map" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>開啟地圖</span><svg class="icon"><use href="#i-external"/></svg></a></div>
           <div class="upcoming-summary" id="upcoming-summary" hidden></div>
         </section>
+        <div id="trip-summary" class="trip-panel" hidden></div>
         <a class="fleet-link" href="#fleet">
           <svg class="fleet-scene" aria-hidden="true" viewBox="0 0 172 90">
       <path d="M1 70Q14 45 50 54T106 50Q146 29 172 54V90H0Z" fill="#c2d6bb"/>
@@ -275,11 +280,43 @@
         <section class="members" id="members" aria-labelledby="members-title">
           <h2 id="members-title"><svg class="icon"><use href="#i-users"/></svg>我的旅行資訊</h2>
           <details id="boarding-admin" hidden><summary>主辦人管理中心</summary>
-            <p id="admin-note" role="status"></p><div id="admin-body"></div>
+            <p id="admin-note" role="status"></p>
+            <div id="admin-body">
+              <details open><summary>正式活動開關</summary><div id="admin-live"></div><div id="admin-chat"></div></details>
+              <details><summary>車隊階段</summary><div id="admin-stage" class="trip-panel"></div></details>
+              <details><summary>即時公告</summary>
+                <form id="trip-editor" class="trip-panel">
+                  <label>快捷範本<select id="trip-template"></select></label>
+                  <label>類型<select name="kind"></select></label>
+                  <label>標題<input name="headline" maxlength="50" required></label>
+                  <label>內容<textarea name="message" rows="3" maxlength="400" required></textarea></label>
+                  <label>發布對象<select name="audience"></select></label>
+                  <label>發布時間 · 台灣時間，留空立即發布<input type="datetime-local" name="starts" max="2026-12-26T23:58"></label>
+                  <label>有效至 · 最晚 12/26 23:59<input type="datetime-local" name="expires" max="2026-12-26T23:59" required></label>
+                  <div class="trip-buttons">
+                    <label><input type="checkbox" name="important">重要</label>
+                    <label><input type="checkbox" name="pinned">置頂</label>
+                    <label><input type="checkbox" name="ask" checked>提供「收到」</label>
+                  </div>
+                  <div class="trip-buttons"><button type="submit">確認發布</button><button type="reset" class="light">清除草稿</button></div>
+                </form>
+                <div id="admin-news" class="trip-panel"></div>
+              </details>
+              <details id="admin-stops"><summary>車隊抵達總覽</summary>
+                <div id="admin-arrivals" class="trip-panel"></div>
+                <form id="trip-goal" class="trip-panel">
+                  <label>下一個集合目的地<select name="destination"></select></label>
+                  <div id="trip-expected" class="trip-buttons"></div>
+                  <button type="submit">確認新一站</button>
+                </form>
+              </details>
+              <details><summary>組員及裝置管理</summary><div id="admin-members"></div></details>
+            </div>
           </details>
           <form id="person-form" class="inline-form"><label class="sr-only" for="member-search">搜尋組員名字</label><input type="search" id="member-search" placeholder="輸入姓名，查集合、搭車與房間" autocomplete="off" maxlength="60"><button>查詢</button></form>
           <p id="person-message" aria-live="polite"></p><div id="suggestions" aria-label="符合的組員"></div>
           <div id="personal-card" hidden></div>
+          <div id="trip-personal" class="trip-panel" hidden></div>
           <h3 id="allocation-title">搭車與住宿</h3>
           <div class="member-links" id="member-links"></div>
           <section id="member-panel" class="member-panel" aria-label="組員查詢結果" hidden>
@@ -369,8 +406,8 @@
       <span><svg class="icon" aria-hidden="true"><use href="#i-tree"/></svg>湘涵小組・聖誕去旅行</span>
       <details>
         <summary id="version-label"></summary>
-        <p>重新開啟手冊時，會先確認原本的報到狀態。</p>
-        <p>悄悄話和車隊定位已開放至 12/26 23:59，佳淯可分別暫停。</p>
+        <p>公告可點開閱讀，「收到！」和抵達回報都由你決定。</p>
+        <p>同日同車可延續分享，換車或隔天請再次確認。互動服務至 12/26 23:59。</p>
         <p>iPhone 可在 Safari 點「分享」→「加入主畫面」。</p>
         <p id="offline-status"></p>
         <button id="apply-update" type="button" class="plain-action" hidden>套用新版</button>
@@ -471,6 +508,7 @@
         <button data-report="home">已安全返回高雄</button>
       </div>
     </details>
+    <div id="trip-fleet" class="trip-panel" hidden></div>
     <div id="fl-dashboard" hidden>
       <p id="fl-empty" hidden>聖誕車隊還沒出發呢！</p>
       <button id="fl-focus" class="fl-main">聚焦我的車輛</button>
@@ -698,7 +736,7 @@
   </template>
   <template id="handbook-scripts">
   <script defer src="./trip-data.js?v=b2db22e872"></script>
-  <script defer src="./guide-data.js?v=28353d02f0"></script>
+  <script defer src="./guide-data.js?v=f6c2b2a537"></script>
   <script defer src="./travel-core.js?v=82ad542c67"></script>
   <script defer src="./field-guide.js?v=1b0d748202"></script>
   <script defer src="./menu-reader.js?v=ca1d6fb3dc"></script>

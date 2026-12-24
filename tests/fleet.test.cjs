@@ -57,3 +57,19 @@ test('報到及查詢共用 20 個唯一身分，別名和空白不增加組員'
   assert.equal(run("fleetMemberId('宜嫻')===fleetMemberId('小嫻')"),true);
   assert.equal(run("fleetMemberId('佳淯')"),658652);
 });
+
+test('集合任務從既有接送來源預選車輛，已提前返程者不列入後續等待',()=>{
+  const expected=(key,destination,early=[])=>run(
+    'memberAssignments.'+key+'.filter(r=>fleetExpected("'+destination+'",r,'+JSON.stringify(early)+')).map(r=>r.vehicle).join()');
+  assert.equal(expected('rides','douliu'),'loan,snow');
+  assert.equal(expected('rides','lunch'),'pine,star,loan,bell,snow');
+  assert.equal(expected('afterLunchRides','bike'),'pine,star,loan,bell,snow');
+  assert.equal(expected('returnRides','hsr'),'star,loan');
+  for(const goal of ['craft','green','pear'])assert.equal(expected('returnRides',goal),'pine,star,loan,bell');
+  assert.equal(expected('returnRides','church',['snow']),'pine,star,loan,bell');
+});
+
+test('集合目的地優先於時間推算，支線不套用至其他車輛',()=>{
+  assert.equal(run("fleetDestination(memberAssignments.rides[0],{confirmed:true,expected:['loan','snow'],next:'douliu'},{})"),null);
+  assert.equal(run("fleetDestination(memberAssignments.rides[2],{confirmed:true,expected:['loan','snow'],next:'douliu'},{})"),'douliu');
+});

@@ -1,0 +1,63 @@
+/* Reuse the paper, lettering, vehicle paint and touch sizing of the handbook. */
+.trip-panel {min-width:0;overflow-wrap:anywhere;color:var(--ink);line-height:1.6;font-size:var(--text-base);text-align:left}
+.trip-panel:not([hidden]) {display:grid;gap:10px}
+.trip-panel :is(p,h3,summary,small,strong){margin:0;line-height:1.55}
+.trip-panel h3 {display:flex;gap:8px;align-items:center;font-size:var(--text-lg);color:var(--pine)}
+.trip-panel h3 .icon {flex:none;color:var(--clay)}
+.trip-panel p {white-space:pre-line}
+.trip-panel small {display:block;font-size:var(--text-sm);color:var(--muted)}
+#trip-news,#trip-summary,#trip-personal,#trip-heads-up,#trip-fleet {
+  padding:16px;border:var(--border);border-radius:var(--radius-card);background:var(--card)
+}
+#trip-heads-up {margin-block:14px;background:#fff4d8;border-color:var(--champagne)}
+#trip-heads-up h3,.trip-post.marked summary strong {color:var(--berry)}
+#trip-personal,#trip-fleet {margin-block:14px;background:#f5f3e4}
+#trip-summary {gap:3px}
+.trip-buttons {display:flex;flex-wrap:wrap;min-width:0;gap:8px;align-items:center}
+.trip-buttons strong {flex:1;min-width:5em}
+.trip-panel :is(button,a),#fleet-dialog #trip-fleet button,#admin-body>details>div>button {
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  border-radius:13px;background:var(--pine);color:var(--card);font:600 var(--text-sm)/1.45 var(--font-body);
+  min-height:44px;padding:9px 13px;border:1px solid transparent;text-decoration:none
+}
+.trip-panel button.light {background:#fffdf6;color:var(--pine);border-color:var(--line)}
+.trip-panel button.light:disabled {opacity:.55}
+.trip-panel button:disabled {cursor:default}
+.trip-panel summary,#admin-body>details>summary {cursor:pointer;padding-block:10px;min-height:44px;color:var(--pine);font-weight:600}
+#admin-body>details,.trip-post,.trip-stop {border-top:1px dashed var(--line);min-width:0}
+#admin-body>details[open] {padding-bottom:12px}
+#admin-body>details[open]>summary {color:var(--berry)}
+#admin-body>details>summary {padding:12px 0}
+#admin-body h3 {font-size:var(--text-base)}
+#admin-body .trip-panel {margin-block:10px}
+#admin-body .trip-panel h3 {margin:4px 0}
+.trip-post summary small {display:inline;color:var(--clay)}
+.trip-post summary strong {display:block;font-weight:650}
+.trip-post[open]>*+* {margin-bottom:9px}
+.trip-post[open] p {white-space:pre-wrap}
+.trip-stop {padding:8px 0 0}
+.trip-stop .trip-buttons {gap:6px}
+.trip-stop .trip-buttons strong {color:var(--ride-ink,var(--pine))}
+.trip-stop .fl-car,.trip-cheer .fl-car {width:38px}
+.trip-stop .done,.trip-cheer,.trip-panel p.done {color:var(--pine);font-weight:700}
+.trip-stop .done {padding:3px 10px;border-radius:12px;background:var(--pine-tint)}
+#admin-body .trip-stop summary {font-size:var(--text-sm);font-weight:500;color:var(--brown);padding:10px 0}
+.trip-panel form,.trip-panel label,.trip-panel select,.trip-panel option {min-width:0;max-width:100%}
+.trip-panel label {color:var(--brown);font-size:var(--text-sm);font-weight:600}
+.trip-panel :is(input:not([type=checkbox]),select,textarea) {
+  display:block;box-sizing:border-box;appearance:none;background:#fffdf9;color:var(--ink);
+  border:var(--border);font:400 16px/1.5 var(--font-body);border-radius:12px;margin-top:4px;
+  width:100%;min-width:0;max-width:100%;min-height:46px;padding:9px;text-overflow:ellipsis
+}
+.trip-panel select {appearance:auto}
+.trip-panel textarea {resize:vertical}
+.trip-buttons label {display:flex;align-items:center;gap:6px;min-height:44px;padding-inline:4px}
+.trip-buttons input[type=checkbox] {width:20px;height:20px;accent-color:var(--pine)}
+.trip-flash {
+  position:fixed;inset:auto 12px calc(84px + env(safe-area-inset-bottom,0px));margin:auto;
+  z-index:2000;width:fit-content;max-width:calc(100% - 24px);padding:10px 16px;border-radius:16px;
+  pointer-events:none;background:var(--deep);color:var(--card);font-size:var(--text-sm);line-height:1.55
+}
+@media (prefers-reduced-motion:no-preference){
+  .trip-cheer .fl-car {animation:fl-bob .62s ease-in-out 2}
+}

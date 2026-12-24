@@ -30,6 +30,15 @@ const Boarding = (() => {
     $('checkin').hidden=next!=='identity_required';
     if(next==='rebind_required')$('entry-feedback').textContent='這部裝置需要重新授權，請重新通關。換機請向佳淯申請。';
   }
+  function updateCoord(meta){
+    const controls=identity?.controls;
+    if(!meta || !controls || (controls.coord && (meta.version<controls.coord.version ||
+      Date.parse(meta.now)<Date.parse(controls.coord.now))))return;
+    const previous=controls.coord;
+    controls.coord=meta;
+    identity.stage=meta.stage;
+    document.dispatchEvent(new CustomEvent('trip-coord',{detail:{previous,meta}}));
+  }
   function updateControls(next){
     if(!identity||!next)return;
     const prev=identity.controls;
@@ -37,7 +46,9 @@ const Boarding = (() => {
     if(prev)for(const key of ['room','gps']){
       if(Date.parse(prev[key].changed)>Date.parse(next[key].changed))next[key]=prev[key];
     }
-    identity.controls=next;
+    const meta=next.coord;
+    identity.controls={...next,coord:prev?.coord};
+    updateCoord(meta);
     if(!document.hidden)changes.connect(next.channel);
     for(const key of ['room','gps']){
       if(prev?.[key]?.changed!==next[key].changed || prev?.[key]?.on!==next[key].on)
@@ -140,7 +151,7 @@ const Boarding = (() => {
         }else if(identity.member!==v.member)revoke();
         else{
           updateControls(v.controls);
-          identity=v;
+          if(!v.controls?.coord)identity.stage=v.stage;
         }
       }else if(v.phase==='pending'){
         if(!waiting)pending(v);
@@ -232,7 +243,7 @@ const Boarding = (() => {
   return {
     get name(){return names.get(identity?.member)||null;},get host(){return !!identity?.host;},
     get stage(){return identity?.stage??0;},get archive(){return !!identity?.archive;},
-    get controls(){return identity?.controls;},updateControls,
+    get controls(){return identity?.controls;},updateControls,updateCoord,
     async init(onOpen,onLock,hasPass){
       ready=onOpen;revoke=onLock;canArchive=hasPass;
       if(valid(session.device)&&valid(session.token)){screen('initializing');return check();}
@@ -257,7 +268,7 @@ document.addEventListener('handbook-open',()=>{
     return b;
   };
   function render(v){
-    const out=document.createDocumentFragment();
+    let out=document.createDocumentFragment();
     const title=text=>out.append(element('h3','',text));
     const row=(label,...actions)=>{
       const line=element('div','admin-row');
@@ -272,7 +283,8 @@ document.addEventListener('handbook-open',()=>{
       row(label,button(replace?'核准換機':'核准','approve',{tag},'已和 '+label+' 核對？'+(replace?'舊裝置將立即失效。':'')),
         button('拒絕','reject',{tag},'拒絕 '+label+' 的申請？','warn'));
     }
-    title('正式活動開關');
+    const members=out;
+    out=document.createDocumentFragment();
     const time=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
     if(v.controls){
       const ended=Date.parse(v.now)>=Date.parse(v.controls.until);
@@ -290,11 +302,8 @@ document.addEventListener('handbook-open',()=>{
         row('',info,b);
       }
     }else out.append(element('p','','正式活動尚未開放。'));
-    title('車隊階段');
-    row('',...['午餐前','午餐後','回程'].map((label,stage)=>{
-      const b=button(label,'stage',{stage},'確認切換至'+label+'？所有車輛需要重新同意分享定位。',stage===v.stage?'active':'');
-      b.disabled=stage===v.stage;return b;
-    }));
+    byId('admin-live').replaceChildren(out);
+    out=members;
     const count=v.roster.filter(x=>x.bound).length;
     title('已報到 '+count+' · 尚未報到 '+(v.roster.length-count)+' · 在線 '+v.roster.filter(x=>x.online).length);
     for(const {id,bound,online} of v.roster){
@@ -302,15 +311,17 @@ document.addEventListener('handbook-open',()=>{
       const unbind=button('解除綁定','unbind',{target:id},'解除 '+label+' 的裝置並撤銷登入權限？下次報到需再核准換機。','warn');
       row(label+' · '+(online?'在線':bound?'已綁定':'尚未報到'),...(bound&&label!==Boarding.name?[unbind]:[]));
     }
+    byId('admin-members').replaceChildren(out);
+    out=document.createDocumentFragment();
     title('悄悄話 · '+(!v.room?'未開放':v.posts.length+' 則'));
     if(v.posts.length)out.append(button('清空這一輪','clear',{bucket:v.bucket},'清空本輪悄悄話、投票和反應？'));
     for(const [id,m,kind,body] of v.posts){
       row(names.get(m)+' · '+(kind==='say'?body:({poll:'投票',topic:'話題',quick:'快捷語',sticker:'貼圖'})[kind]+' #'+body),
         button('刪除','remove',{id,bucket:v.bucket},'刪除這則訊息及相關互動？','warn'));
     }
-    body.replaceChildren(out);
+    byId('admin-chat').replaceChildren(out);
   }
-  function empty(){last='';body.replaceChildren();clearTimeout(expiry);}
+  function empty(){last='';for(const id of ['admin-live','admin-chat','admin-members'])byId(id).replaceChildren();clearTimeout(expiry);}
   async function manage(what='read',data={}){
     if(!panel.open||document.hidden)return;
     if(busy){
@@ -329,7 +340,7 @@ document.addEventListener('handbook-open',()=>{
       if(v.phase!=='admin'){
         notice.textContent=v.error==='day'?'請在 12/26 確認回程，去程只能選午餐前或午餐後。':'狀態已改變，請更新後再確認。';return;
       }
-      const next=JSON.stringify({...v,now:null});
+      const next=JSON.stringify({...v,now:null,controls:{...v.controls,coord:null}});
       if(next!==last){
         render(v);last=next;
         clearTimeout(expiry);

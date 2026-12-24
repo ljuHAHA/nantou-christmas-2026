@@ -17,7 +17,19 @@ function fleetSchedule(now) {
   return {stage,next,time,day};
 }
 
+// Defaults only. The host confirms actual participants for each new stop.
+function fleetExpected(destination, ride, early) {
+  const branch=destination==='douliu'?memberAssignments.rides:destination==='hsr'?memberAssignments.returnRides:null;
+  if(early.includes(ride.vehicle))return false;
+  if(branch){
+    const assigned=branch.find(r=>r.vehicle===ride.vehicle);
+    return (assigned.pickup||assigned.dropoff)?.place===destination;
+  }
+  return !ride.earlyReturn || !['craft','green','pear'].includes(destination);
+}
+
 function fleetDestination(ride, plan, car) {
+  if (plan.confirmed)return plan.expected.includes(ride.vehicle)?plan.next:null;
   if (ride.earlyReturn || car.state === 'home') return null;
   if (ride.pickup && !plan.day && plan.next === 'lunch' && !['picked','arrived'].includes(car.state)) return ride.pickup.place;
   if (ride.dropoff && plan.day && !plan.next && car.state !== 'arrived') return ride.dropoff.place;
@@ -90,6 +102,9 @@ class FleetMap {
     this.data=data;
     this.now=now;
     this.plan=fleetSchedule(now);
+    const goal=typeof TripBoard!=='undefined' && TripBoard?.goal();
+    if(goal)Object.assign(this.plan,goal,{confirmed:true});
+    byId('fl-target').previousElementSibling.textContent=goal?'目前集合目的地':'共同下一站 · 依預定行程';
     this.stage=rideStages[stage ?? this.plan.stage];
     this.render();
     this.load();
@@ -108,7 +123,7 @@ class FleetMap {
       this.flag?.remove();
       if (target) this.flag=L.marker(target.coords,{title:target.name,icon:L.divIcon({
         className:'fl-flag',html:icon('pin'),iconSize:[32,32],iconAnchor:[16,32]
-      })}).bindPopup(element('b','','預定下一站 · '+target.name)).addTo(map);
+      })}).bindPopup(element('b','',(plan.confirmed?'集合目的地 · ':'預定下一站 · ')+target.name)).addTo(map);
     }
     let count=0;
     for (const ride of memberAssignments[stage.key]) {
@@ -146,7 +161,7 @@ class FleetMap {
       if (car.state) badges.append(element('strong','',fleetReports[car.state]+' · '+fleetTime(car.reported_at)));
       updated.textContent=car.fixed_at ? 'GPS '+fleetTime(car.fixed_at)+(car.accuracy!=null ? ' · 精確度約 '+Math.ceil(car.accuracy)+' 公尺':'') : '';
       details.lastChild.textContent=ride.passengers.join('、');
-      dist.textContent=car.state==='home' ? '' : destination ? '預定 '+destination.name : '高雄下車點依各車安排';
+      dist.textContent=car.state==='home' ? '' : destination ? (plan.confirmed?'集合 ':'預定 ')+destination.name : plan.confirmed && !plan.expected.includes(id)?'此車另有安排':'高雄下車點依各車安排';
       if (map && fresh && destination) dist.textContent+=' · 直線 '+formatDistance(map.distance(pos,destination.coords));
       let marker=this.markers.get(id);
       if (!valid || !map) {
